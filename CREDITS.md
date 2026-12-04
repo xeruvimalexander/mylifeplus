@@ -14,8 +14,6 @@
 Снимки с изменённым цветом и кадром, CC0:
 
 - The best 7am this year., Felix Russell-Saw, https://commons.wikimedia.org/?curid=58835232 (bereg)
-- Pink sunset couple, Harli Marten, https://commons.wikimedia.org/?curid=61708410 (razgovor)
-- SILHOUETTE SKY, Hudson Hintze, https://commons.wikimedia.org/?curid=61670952 (vmeste, вырезаны силуэты)
 
 Фотографии команды взяты с официального сайта центра, портрет психиатра-нарколога из материалов проекта, портреты терапевта и гепатолога с открытых страниц врачей в социальных сетях.
 

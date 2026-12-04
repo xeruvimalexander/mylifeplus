@@ -41,12 +41,12 @@ export function layout({ root, home, title, desc, body, v, site, ver = 0 }) {
 <link rel="icon" href="${root}img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${root}fonts/head-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site.css?v=${v}">
-${ver === 5 ? `<link rel="stylesheet" href="${root}five.css?v=${v}">\n` : ''}<script src="${root}guard.js?v=${v}"></script>
+<script src="${root}guard.js?v=${v}"></script>
 <script src="${root}site.js?v=${v}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root}v3/"${ver === 3 ? ' aria-current="page"' : ''}><em>версия </em>3<span>, рассвет</span></a> <a href="${root || './'}"${ver === 4 ? ' aria-current="page"' : ''}><em>версия </em>4<span>, плюс</span></a> <a href="${root}v5/"${ver === 5 ? ' aria-current="page"' : ''}><em>версия </em>5<span>, на выбор</span></a></span></aside>
+<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root}v3/"${ver === 3 ? ' aria-current="page"' : ''}><em>версия </em>3<span>, рассвет</span></a> <a href="${root || './'}"${ver === 4 ? ' aria-current="page"' : ''}><em>версия </em>4<span>, плюс</span></a></span></aside>
 <header class="top">
 <a class="logo" href="${home || './'}" aria-label="MyLife+, на главную">${logo}</a>
 <nav class="nav" aria-label="Разделы">${links}</nav>
@@ -255,65 +255,6 @@ ${form('', 'Записаться или просто спросить')}
 ${CONTACTS()}</div></section>
 ${ASK()}
 ${app(root)}`;
-
-// ===== Версия 5. Выжимка: у каждого блока несколько оформлений, выбор делается пультом внизу экрана =====
-const bare = s => s.replace(/ (id|aria-labelledby)="[^"]*"/g, ''), still = (s, v) => s.replace(/<p class="pick.*?<.p>\n/s, '').replace('data-v="1"', `data-v="${v}"`);
-const block = (name, vars, id = '', n = 0) => `<div class="f"${id ? ` id="${id}"` : ''} data-v="1" data-n="${n || vars.length}" data-name="${name}">\n${n ? vars[0] : map(vars, (x, i) => `<div class="v${i + 1}">\n${x}\n</div>`)}\n</div>`;
-const docs = f => map(inGroup('doc'), ([s, [n]]) => f(s, n, C.PAGES[s])), port = (p, root) => `<img src="${root}img/${shot(p)}.webp" alt="" width="645" height="860" loading="lazy">`;
-const TALK = root => `<section class="talk">
-<div class="talk-sky"><picture><source media="(max-width:699px)" srcset="${root}img/razgovor-tel.webp" width="1000" height="1170"><img src="${root}img/razgovor-2600.webp" srcset="${root}img/razgovor-1400.webp 1400w, ${root}img/razgovor-2600.webp 2600w" sizes="100vw" alt="" width="2600" height="1168" fetchpriority="high"></picture>
-<div class="talk-tx"><h1>${t('Поговорите с врачом, который не осудит')}</h1>
-<p>${t('Психиатр-нарколог, психолог, терапевт и гепатолог принимают в одном центре в Кишинёве. На учёт не ставим.')}</p>
-<p class="acts"><a class="btn" href="#zapis">Записаться</a>${tel('btn w')}</p></div></div>
-<ul>${map(C.ENTRY, ([a, s]) => `<li><a href="${where(s, root)}"><b>${t(a)}</b>${GO}</a></li>`)}</ul>
-</section>`;
-const CALLME = root => `<section class="cb">
-<div class="cb-tx"><h1>${t('Оставьте номер, и мы подскажем, к кому идти')}</h1>
-<form class="req" data-service="" autocomplete="off"><div class="js-only">
-<label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-<label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-<label>Когда удобно<select name="w">${map(['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'], x => `<option>${x}</option>`)}</select></label>
-<button class="btn">Перезвоните мне</button></div>
-<p class="small" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p><p class="cb-tel">Или позвоните сами: ${tel('')}</p></form></div>
-<ul>${docs((s, n, p) => `<li><a href="${where(s, root)}">${port(p, root)}<span><b>${n}</b><em>${t(whom(p))}</em></span>${GO}</a></li>`)}</ul>
-</section>`;
-const WHO = root => `<section class="who5"><h2 class="wrap">${t('С кем хотите поговорить?')}</h2>
-<ul>${docs((s, n, p) => `<li><a href="${where(s, root)}">${port(p, root)}<span><b>${n}</b><em>${t(whom(p))}</em><i>${t(p.say)}</i></span>${GO}</a></li>`)}</ul></section>`;
-const SAYS = root => `<section class="say5 wrap"><h2>${t('Что из этого про вас?')}</h2>
-<ul>${docs((s, n, p) => `<li><a href="${where(s, root)}"><b>«${t(C.SAYS[s])}»</b>${port(p, root)}<span>${n}<em>${t(whom(p))}</em></span>${GO}</a></li>`)}</ul></section>`;
-const KEYS = root => `<section class="services wrap"><h2>${t('С кем хотите поговорить?')}</h2>
-<ul class="calls">${docs((s, n, p) => `<li><a href="${where(s, root)}" class="pic">${port(p, root)}<span><b>${n}</b><i>${t(p.say)}</i><em>${t(whom(p))}</em></span>${GO}</a></li>`)}</ul></section>`;
-const SRC = root => `<p class="st-end wrap"><a class="btn" href="${root}reabilitaciya/">Как проходит реабилитация</a><span class="src">${t('С 2005 года, данные организации «Позитивная инициатива», positivepeople.md')}</span></p>`;
-const HILL = root => `<section class="hill"><div class="hill-sky"><p class="hill-n"><b class="run">695</b></p><img src="${root}img/vmeste.webp" alt="" width="2168" height="350" loading="lazy"></div>
-<div class="hill-in"><h2 class="wrap">${t('Столько людей уже прошли реабилитацию')}</h2><ul class="st-row wrap">${map(C.AFTER, x => `<li>${num(x)}</li>`)}</ul>${SRC(root)}</div></section>`;
-const AXIS = root => `<section class="axis"><h2 class="wrap">${t('Реабилитация в цифрах')}</h2><ul>${map([['695', 'человек прошли этот путь'], ...C.AFTER], x => `<li>${num(x)}</li>`)}</ul>${SRC(root)}</section>`;
-const SMS = root => `<section class="sms wrap"><div class="sms-in"><div><h2>${t('Ответ врача между приёмами')}</h2><p class="lead">${t('Напишите в приложении MyLife+. Специалист ответит там же, а запись сама попадёт в напоминания.')}</p>${get(root)}</div>
-<div class="sms-ph" aria-hidden="true"><b>MyLife+</b>${map(C.SMS, (x, i) => `<p${i % 2 ? '' : ' class="me"'}>${t(x)}</p>`)}<div><svg viewBox="0 0 24 24"><path d="${C.ICONS.day}"/></svg><span><b>Четверг, 16:30</b>Психолог, по видео</span></div></div></div></section>`;
-const QA = () => `<section class="qa5 wrap"><h2>Что спрашивают до&nbsp;первого звонка</h2><div>${map(C.FAQ, ([q, a]) => `<div><h3>${t(q)}</h3><p>${t(a)}</p></div>`)}</div></section>`;
-const two = (s, a, b) => s.replace(`<label>${a}<`, `<label><span><i class="s1">${a}</i><i class="s2">${b}</i></span><`);
-const FORM5 = () => [['Имя', 'Меня зовут'], ['Телефон', 'Перезвоните мне на'], ['К кому', 'К кому записать?'], ['Когда удобно', 'Когда?']].reduce((s, x) => two(s, ...x), form('', 'Записаться или просто спросить').replace('<div class="js-only">', `<ul class="why">${map(C.WHY, x => `<li>${t(x)}</li>`)}</ul>$&`));
-export const home5 = root => `${block('Первый экран', [TALK(root), DAWN(root), CALLME(root)])}
-
-${block('Врачи', [WHO(root), SAYS(root), KEYS(root)], 'uslugi')}
-
-${block('Всё в одном месте', [still(bare(DAY(root)), 1), bare(CROSS(root)), still(bare(DAY(root)), 2)])}
-
-${block('Опрос', [POLL()], '', 2)}
-
-${block('Реабилитация', [bare(STATS(root)), HILL(root), AXIS(root)], 'reabilitaciya')}
-
-${block('Команда', [short(bare(TEAM(root).replace(PEOPLE_POP(root), '')))], 'komanda', 2)}
-${PEOPLE_POP(root)}
-
-${block('Вопрос нейросети', [CHAT4()], '', 2)}
-
-${block('Приложение', [bare(app(root)), SMS(root)], 'prilozhenie')}
-
-${block('Частые вопросы', [ASK(), QA()])}
-
-${block('Заявка', [`<section class="book" id="zapis"><div class="wrap">
-${FORM5()}
-${CONTACTS()}</div></section>`], '', 3)}`.replaceAll(SIGN, '');
 
 const others = (slug, root) => `<nav class="others wrap" aria-label="Другие услуги"><h2>Другие услуги</h2><p>${map(Object.entries(SERVICES).filter(([s]) => s !== slug), ([s, [n]]) => `<a href="${where(s, root)}">${t(n)}</a>`)}</p></nav>`;
 
