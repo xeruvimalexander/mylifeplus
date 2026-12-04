@@ -187,7 +187,9 @@ ${PEOPLE_BOX(root)}
 </section>`;
 // та же команда стеной лиц; на телефоне остаётся первая роль
 const short = s => s.replace(/<span>([^,<]+)(,[^<]+)<.span>/g, '<span>$1<i>$2</i></span>');
-const WALL = root => short(TEAM(root).replace('class="team wrap"', 'class="team wrap wall"'));
+// окно о человеке стоит снаружи: стили стены на него не действуют
+const WALL = root => `${short(TEAM(root).replace(PEOPLE_POP(root), '').replace('class="team wrap"', 'class="team wrap wall"'))}
+${PEOPLE_POP(root)}`;
 const ASK = () => `<section class="ask wrap"><h2>Что спрашивают до&nbsp;первого звонка</h2>${faq(C.FAQ)}</section>`;
 const CHAT4 = () => CHAT().replace(/<h2>.*?<.h2>/, `<h2>${SIGN} ${t('Ответ на вопрос, который неловко задать вслух')}</h2>`);
 

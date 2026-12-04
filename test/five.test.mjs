@@ -14,4 +14,8 @@ test('версия 5: каждая заявка честно говорит, ч�
 test('версия 5: нет встроенных стилей и обработчиков, 112 на месте, ссылки врачей ведут к врачам', () => {
   assert.ok(!/ style="| on[a-z]+="|<style/.test(html)); assert.ok(html.includes('tel:112')); for (const s of ['narkolog', 'psiholog', 'terapevt', 'gepatolog', 'testy', 'konsultaciya']) assert.ok(html.includes(`uslugi/${s}/`), s);
 });
+test('окно о человеке не лежит внутри стены лиц', () => {
+  const h = fs.readFileSync(new URL('../docs/v3/index.html', import.meta.url), 'utf8'), i = h.indexOf('team wrap wall'); assert.ok(i > 0);
+  assert.ok(!h.slice(i, h.indexOf('</section>', i)).includes('who-box')); assert.equal(h.split('class="who-box"').length, 2);
+});
 test('пульт ничего не запоминает и никуда не отправляет', () => { assert.ok(!/localStorage|sessionStorage|fetch|location|history|cookie/.test(fs.readFileSync(new URL('../src/js/five.js', import.meta.url), 'utf8'))); });
