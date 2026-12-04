@@ -185,6 +185,9 @@ const TEAM = root => `<section class="team wrap" id="komanda">
 ${plusHead('Люди, которые будут рядом', 'Нажмите на человека, чтобы узнать, чем он поможет.')}
 ${PEOPLE_BOX(root)}
 </section>`;
+// та же команда стеной лиц; на телефоне остаётся первая роль
+const short = s => s.replace(/<span>([^,<]+)(,[^<]+)<.span>/g, '<span>$1<i>$2</i></span>');
+const WALL = root => short(TEAM(root).replace('class="team wrap"', 'class="team wrap wall"'));
 const ASK = () => `<section class="ask wrap"><h2>Что спрашивают до&nbsp;первого звонка</h2>${faq(C.FAQ)}</section>`;
 const CHAT4 = () => CHAT().replace(/<h2>.*?<.h2>/, `<h2>${SIGN} ${t('Ответ на вопрос, который неловко задать вслух')}</h2>`);
 
@@ -202,7 +205,7 @@ ${POLL()}
 
 ${STATS(root)}
 
-${TEAM(root)}
+${WALL(root)}
 
 ${CHAT4()}
 
@@ -297,7 +300,7 @@ ${block('Опрос', [POLL()], '', 2)}
 
 ${block('Реабилитация', [bare(STATS(root)), HILL(root), AXIS(root)], 'reabilitaciya')}
 
-${block('Команда', [bare(TEAM(root).replace(PEOPLE_POP(root), '')).replace(/<span>([^,<]+)(,[^<]+)<.span>/g, '<span>$1<i>$2</i></span>')], 'komanda', 2)}
+${block('Команда', [short(bare(TEAM(root).replace(PEOPLE_POP(root), '')))], 'komanda', 2)}
 ${PEOPLE_POP(root)}
 
 ${block('Вопрос нейросети', [CHAT4()], '', 2)}
