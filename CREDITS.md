@@ -1,0 +1,22 @@
+# Источники
+
+Фотографии с Wikimedia Commons, лицензия CC0:
+
+- In the wild., Pablo Heimplatz, CC0, https://commons.wikimedia.org/?curid=61707081 (psiholog)
+- Man reading in office, Bethany Legg, CC0, https://commons.wikimedia.org/?curid=61362361 (gepatolog)
+- Person holding to-go coffee, Karen Cantú, CC0, https://commons.wikimedia.org/?curid=61716129 (terapevt)
+- Sunrise in Greece, Anastasia Taioglou, CC0, https://commons.wikimedia.org/?curid=62061855 (kapelnicy)
+- Lost Boy, Braden Barwich, CC0, https://commons.wikimedia.org/?curid=61847636 (detoks)
+- Dresden, Germany, Jonas Weckschmied, CC0, https://commons.wikimedia.org/?curid=61707131 (reabilitaciya)
+
+- Hazy mountaintops at dusk, Fré Sonneveld, CC0, https://commons.wikimedia.org/?curid=61649306 (первый экран третьей версии, цвет изменён)
+
+Снимки с изменённым цветом и кадром, CC0:
+
+- The best 7am this year., Felix Russell-Saw, https://commons.wikimedia.org/?curid=58835232 (bereg)
+- Pink sunset couple, Harli Marten, https://commons.wikimedia.org/?curid=61708410 (razgovor)
+- SILHOUETTE SKY, Hudson Hintze, https://commons.wikimedia.org/?curid=61670952 (vmeste, вырезаны силуэты)
+
+Фотографии команды взяты с официального сайта центра, портрет психиатра-нарколога из материалов проекта, портреты терапевта и гепатолога с открытых страниц врачей в социальных сетях.
+
+Шрифт Commissioner, SIL Open Font License 1.1, текст лицензии в `src/fonts/OFL.txt`.

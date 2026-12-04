@@ -1,0 +1,14 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { CHECKS } from '../src/js/checks-data.js'; import { scoreCheck, nextQuestion } from '../src/js/score.js';
+const fill = (id, total) => { const q = CHECKS[id].questions; const a = q.map(() => 0); let left = total; for (let i = 0; i < q.length && left > 0; i++) { const vals = q[i].a.map(x => x[1]); const best = Math.max(...vals.filter(v => v <= left)); a[i] = vals.indexOf(best); left -= best; } assert.equal(left, 0, id + ' cannot reach ' + total); return a; };
+const level = (id, total) => scoreCheck(id, fill(id, total)).level;
+test('AUDIT: границы зон ВОЗ', () => { assert.deepEqual([0, 7, 8, 15, 16, 19, 20, 40].map(t => level('alcohol', t)), [0, 0, 1, 1, 2, 2, 3, 3]); });
+test('GAD-7: границы', () => { assert.deepEqual([0, 4, 5, 9, 10, 14, 15, 21].map(t => level('anxiety', t)), [0, 0, 1, 1, 2, 2, 3, 3]); });
+test('PHQ-9: границы', () => { assert.deepEqual([4, 5, 9, 10, 14, 15, 27].map(t => level('mood', t)), [0, 1, 1, 2, 2, 3, 3]); });
+test('PHQ-9: девятый пункт больше нуля всегда кризис', () => { for (const v of [1, 2, 3]) { const a = [0, 0, 0, 0, 0, 0, 0, 0, v]; assert.equal(scoreCheck('mood', a).crisis, 'suicide'); } assert.equal(scoreCheck('mood', Array(9).fill(0)).crisis, null); });
+test('AUDIT: кто не пьёт, сразу идёт к вопросам 9 и 10', () => { assert.equal(nextQuestion('alcohol', [0]), 8); assert.equal(nextQuestion('alcohol', [1]), 1); assert.equal(nextQuestion('alcohol', [2, 0, 0]), 8); assert.equal(nextQuestion('alcohol', [2, 1, 0]), 3); });
+test('вещества: три и больше «да» это высокий уровень', () => { const l = a => scoreCheck('drugs', a).level; assert.equal(l([0, 1, 1, 1, 1, 1, 1]), 0); assert.equal(l([0, 0, 0, 1, 1, 1, 1]), 1); assert.equal(l([0, 0, 0, 0, 1, 1, 1]), 2); assert.equal(l([0, 0, 0, 0, 0, 0, 0]), 2); assert.equal(l([1]), 0); });
+test('вещества: «нет» в первом вопросе завершает проверку', () => { assert.equal(nextQuestion('drugs', [1]), null); assert.equal(nextQuestion('drugs', [0]), 1); });
+test('близкий: страх рядом с человеком всегда показывает помощь при насилии', () => { const n = CHECKS.close.questions.length; const a = Array(n).fill(1); a[n - 1] = 0; assert.equal(scoreCheck('close', a).crisis, 'violence'); assert.equal(scoreCheck('close', Array(n).fill(1)).crisis, null); });
+test('печень: желтизна это повод к врачу сегодня', () => { const n = CHECKS.liver.questions.length; const a = Array(n).fill(1); a[n - 1] = 0; assert.equal(scoreCheck('liver', a).urgent, true); });
+test('у каждой проверки есть первый вопрос, источник и тексты для всех уровней', () => { for (const [id, c] of Object.entries(CHECKS)) { assert.ok(c.title && c.source && c.questions.length >= 7, id); assert.ok(c.levels.length >= 3, id); for (const l of c.levels) assert.ok(l.title && l.text && l.service, id); } });
