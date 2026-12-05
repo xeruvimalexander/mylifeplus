@@ -250,3 +250,6 @@ html[data-motion="off"] .v5-float, html[data-motion="off"] .v5-float--timer::aft
 @media (prefers-reduced-motion: reduce) { .v5-mark * { animation: none !important; } }
 html[data-motion="off"] .v5-mark * { animation: none !important; }
 @media (max-width: 1023px) { .hero--split .hero__media.v5-brand { min-height: 420px; } }
+/* опрос короткий: секция по высоте содержимого, без пустого экрана под карточкой (просьба заказчика) */
+main > section#proverka { height: auto; min-height: 0; padding-bottom: 0; }
+main > section#proverka > .wrap { height: auto; }
