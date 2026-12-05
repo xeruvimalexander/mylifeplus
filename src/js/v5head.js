@@ -28,9 +28,35 @@
       addEventListener('scroll', () => { if (!id) id = requestAnimationFrame(step); }, { passive: true });
       set(now);
     }
-    const frames = document.querySelectorAll('.v5-brand');
-    if (!('IntersectionObserver' in window)) { frames.forEach(f => f.classList.add('is-on')); return; }
+    const frames = document.querySelectorAll('.v5-brand, .v5-appsec'), parts = document.querySelectorAll('.v5-io');
+    const phone = document.querySelector('.v5-phone');
+    if (!('IntersectionObserver' in window)) { [...frames, ...parts].forEach(f => f.classList.add('is-on')); return; }
     const io = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-on'); io.unobserve(e.target); } }), { threshold: 0.35 });
     frames.forEach(f => io.observe(f));
+    // этапы и карта проявляются, как только край показался: на телефоне блок выше экрана и 35 % может не набраться
+    const io2 = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-on'); io2.unobserve(e.target); } }), { threshold: 0.15 });
+    parts.forEach(f => io2.observe(f));
+    // телефон в блоке приложения: день уведомлений по кругу, только пока телефон виден. Скрипт меняет классы и номер места,
+    // тексты уже в разметке. При «меньше движения» остаётся неподвижный список из четырёх уведомлений
+    if (phone && !calm) {
+      const notes = [...phone.querySelectorAll('.v5-ping')], times = [...phone.querySelectorAll('.v5-phone__time b')], list = phone.querySelector('.v5-notes');
+      let n = 0, timer = 0;
+      const show = () => {
+        notes.forEach((li, i) => { const k = n - i; li.classList.toggle('is-in', k >= 0 && k < 4); li.style.setProperty('--k', String(k < 0 ? 0 : Math.min(k, 4))); });
+        times.forEach((b, i) => b.classList.toggle('on', i === n));
+      };
+      const tick = () => {
+        if (!document.body.childElementCount) return;
+        if (n < notes.length - 1) { n += 1; show(); timer = setTimeout(tick, 2600); return; }
+        list.classList.add('is-out');
+        // новый день: список гаснет, уведомления тихо возвращаются наверх, пока их не видно, потом всё сначала
+        timer = setTimeout(() => {
+          n = 0; notes.forEach(li => { li.classList.remove('is-in'); li.style.setProperty('--k', '0'); });
+          timer = setTimeout(() => { list.classList.remove('is-out'); show(); timer = setTimeout(tick, 2600); }, 650);
+        }, 700);
+      };
+      phone.classList.add('is-live'); show();
+      new IntersectionObserver(([e]) => { clearTimeout(timer); timer = e.isIntersecting ? setTimeout(tick, 1800) : 0; }, { threshold: 0.3 }).observe(phone);
+    }
   });
 })();

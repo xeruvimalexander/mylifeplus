@@ -35,7 +35,9 @@ function set(R, name, w, sizes) {
 const NAV = r => [['Услуги', `${r}#uslugi`], ['Команда', `${r}komanda/`], ['Реабилитация', `${r}reabilitaciya/`], ['Проверить себя', `${r}#proverka`], ['Спросить', `${r}#konsultant`]];
 
 function layout({ r, R, v, w, title, desc, body, here, moments = [] }) {
-  const zapis = ZAPIS(r, R, body);
+  const zapis = `${APP(R)}
+
+  ${VISIT(r, R)}`;
   // короткие предлоги не висят в конце строки ни в одном тексте страницы (скриптов и стилей в разметке нет)
   return page({ r, R, v, w, title, desc, body, here, moments, zapis }).replace(/>([^<]+)</g, (m, s) => `>${nb(s)}<`);
 }
@@ -92,7 +94,7 @@ ${map(NAV(r), ([n, h]) => `      <div class="nav__item"><a class="nav__link" hre
 ${body}
 ${zapis}
 </main>
-${CLOSE(r, R, body + zapis)}
+${CLOSE(r, R)}
 <script src="${R}site.js?v=${v}" defer></script>
 <script type="module" src="${r}kit/system.js"></script>
 <script type="module" src="${r}kit/motion/motion.js"></script>
@@ -141,35 +143,53 @@ const faq = (list, id = 'voprosy', side = '', pic = '') => `<section class="sect
 const SIDE = r => `<p>Не готовы звонить? Задайте вопрос в чате без имени или пройдите короткую самопроверку.</p>
         <p class="v5-links"><a class="link" href="${r}#konsultant">Задать вопрос в чате</a><a class="link" href="${r}#proverka">Пройти самопроверку</a></p>`;
 
-// запись: слева телефоны, адрес и приложение, справа фото, которого ещё нет на странице
-const ZAPIS = (r, R, body) => { const [p, a] = pick([body]); return `<section class="section v5-zapis" id="zapis" aria-labelledby="zapis-h">
+// приложение: телефон с уведомлениями дня; тексты в разметке, скрипт только переключает классы
+const GMAPS = 'https://www.google.com/maps/search/?api=1&query=46.98741%2C28.87115';
+const OSMAP = 'https://www.openstreetmap.org/?mlat=46.98741&mlon=28.87115#map=17/46.98741/28.87115';
+const RIBBON = `<svg class="v5-rib" viewBox="0 0 600 660" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="v5-rib2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FDCD3"/><stop offset="1" stop-color="#0C9C92"/></linearGradient></defs><path class="v5-rib__line" d="${RIB}" pathLength="1" fill="none" stroke="url(#v5-rib2)" stroke-width="30" stroke-linecap="square"/><path class="v5-rib__tip" d="M440 295H515V370H485V325H440Z" fill="#0C9C92"/></svg>`;
+const APP = R => `<section class="section v5-appsec" id="prilozhenie" aria-labelledby="app-h">
+    ${RIBBON}
+    <div class="wrap"><div class="grid grid--top">
+      <div class="span-5 stack-4 v5-appsec__text">
+        <h2 id="app-h">Врач на расстоянии сообщения</h2>
+        <p class="t-lead">Приложение MyLife+ напомнит про приём и лекарство и передаст ответ специалиста.</p>
+        <div class="v5-app"><img class="v5-qr" src="${R}img/app-qr.svg" alt="QR-код приложения MyLife+" width="104" height="104" loading="lazy">
+          <p class="v5-stores"><a href="https://apps.apple.com/md/app/mylife/id6479359654" ${EXT}><img src="${R}img/app-store-ru.svg" alt="Загрузить в App Store" width="156" height="47" loading="lazy"></a><a href="https://play.google.com/store/apps/details?id=md.com.patientcabinetsi" ${EXT}><img src="${R}img/google-play-ru.svg" alt="Скачать в Google Play" width="156" height="47" loading="lazy"></a></p></div>
+      </div>
+      <div class="span-6 start-7 v5-phone-box" aria-hidden="true"><div class="v5-phone"><div class="v5-phone__screen">
+        <p class="v5-phone__time">${map(C.NOTES, ([, h], i) => `<b${i ? '' : ' class="on"'}>${h}</b>`).split('\n').join('')}</p>
+        <ul class="v5-notes">${map(C.NOTES, ([i, h, x, y], k) => `<li class="v5-ping${k ? '' : ' is-in'}"><svg viewBox="0 0 24 24"><path d="${C.ICONS[i]}"/></svg><span><b>${t(x)}</b>${t(y)}</span><time>${h}</time></li>`).split('\n').join('')}</ul>
+      </div></div></div>
+    </div></div>
+  </section>`;
+
+// запись и адрес: телефоны и своя карта из данных OpenStreetMap (файл на этом же сайте, сторонние серверы не грузятся)
+const VISIT = (r, R) => `<section class="section v5-visit" id="zapis" aria-labelledby="zapis-h">
     <div class="wrap"><div class="grid grid--top">
       <div class="span-5">
         <div class="section-head"><h2 id="zapis-h">Запись и адрес центра</h2><p>Администратор подберёт время и назовёт стоимость ещё до записи.</p></div>
         <div class="v5-contacts">
           <div><p class="t-label">Мобильный</p><p class="v5-big"><a href="tel:${F.tel}">${F.phone}</a></p></div>
           <div><p class="t-label">Городской</p><p class="v5-big"><a href="tel:${F.deskTel}">${F.desk}</a></p></div>
-          <div><p class="t-label">Адрес и часы</p><address class="visit__address">бульвар Куза-Водэ 1/5, Кишинёв, приём с ${F.hours.replace('–', ' до ')}</address><p><a class="link" href="${OSM}" ${EXT}>Открыть на карте</a></p></div>
+          <div><p class="t-label">Адрес</p><address class="visit__address">бульвар Куза-Водэ 1/5, Кишинёв, район Ботаника</address></div>
+          <div><p class="t-label">Часы приёма</p><p>${F.hours}</p></div>
         </div>
-        <div class="v5-app"><img class="v5-qr" src="${R}img/app-qr.svg" alt="QR-код приложения MyLife+" width="104" height="104" loading="lazy">
-          <div><p class="t-label">Приложение MyLife+</p><p class="v5-stores"><a href="https://apps.apple.com/md/app/mylife/id6479359654" ${EXT}><img src="${R}img/app-store-ru.svg" alt="Загрузить в App Store" width="156" height="47" loading="lazy"></a><a href="https://play.google.com/store/apps/details?id=md.com.patientcabinetsi" ${EXT}><img src="${R}img/google-play-ru.svg" alt="Скачать в Google Play" width="156" height="47" loading="lazy"></a></p></div></div>
+        <p class="v5-maplinks"><a class="btn btn--primary" href="tel:${F.tel}">${CALL}</a><a class="link" href="${OSMAP}" ${EXT}>Открыть карту</a><a class="link" href="${GMAPS}" ${EXT}>Google Карты</a></p>
+        <p class="v5-mapnote">Google Карты могут сохранить поиск в истории вашего аккаунта.</p>
       </div>
-      <div class="frame frame--photo span-6 start-7 v5-tall">${img(R, p, a, ' loading="lazy" data-source="client"')}</div>
+      <figure class="v5-map span-6 start-7 v5-io"><img src="${R}img/map-cuza.svg" alt="Карта: центр MyLife+ на бульваре Куза-Водэ 1/5, район Ботаника" width="1000" height="750" loading="lazy">
+        <span class="v5-map__street v5-map__street--cuza" aria-hidden="true">бульвар Куза-Водэ</span><span class="v5-map__street v5-map__street--sarm" aria-hidden="true">улица Сармизеджетуса</span>
+        <span class="v5-map__pin" aria-hidden="true"><svg viewBox="0 0 40 52"><path d="M20 51C20 51 2 31 2 19a18 18 0 0 1 36 0c0 12-18 32-18 32z" fill="#06302f"/><path d="M17 9h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="#e62832"/></svg></span>
+        <span class="v5-map__tag" aria-hidden="true"><b>MyLife+</b>Куза-Водэ 1/5</span>
+      </figure>
     </div></div>
-  </section>`; };
+  </section>`;
 
 const GROUPS = [['Врачи', ['narkolog', 'psiholog', 'terapevt', 'gepatolog']], ['Лечение', ['detoks', 'kapelnicy', 'stacionar', 'reabilitaciya']], ['Тесты и поддержка', ['testy', 'analizy', 'obsledovanie', 'konsultaciya']]];
 const ENDS = [['terapevt-1600', 'Руки в вязаном свитере держат стакан горячего чая'], ['kapelnicy-1600', 'Волны в открытом море'], ['rassvet-2400', 'Рассвет над горными хребтами'], ['bereg-den-2400', 'Человек стоит на скале над морем'], ['detoks-1600', 'Человек в капюшоне смотрит на море'], ['gepatolog-1600', 'Человек читает у большого светлого окна'], ['psiholog-1600', 'Двое обнялись и смотрят на осеннее поле'], ['reabilitaciya-1600', 'Двое у воды на закате']];
 const pick = used => ENDS.find(([x]) => !used.some(u => u.includes(x)));
-const CLOSE = (r, R, body) => `<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+const CLOSE = (r, R) => `<footer class="footer closing footer--dark ground-inverse" id="contact" aria-label="Разделы сайта">
   <div class="wrap">
-    <div class="closing__cta close--photo">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Приём у врача в центре MyLife+</h2><p class="t-lead">Бульвар Куза-Водэ, приём с ${F.hours.replace('–', ' до ')}.</p></div>
-        <a class="btn btn--primary" href="#zapis">${MAIN}${ARROW}</a>
-      </div>
-      <div class="close__media">${(([p, a]) => img(R, p, a, ' loading="lazy" data-source="client"', '(max-width: 1023px) 190vw, 100vw'))(pick([body]))}</div>
-    </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4"><a class="nav__logo" href="${r || './'}" aria-label="MyLife+, главная">${logo}</a>
@@ -177,7 +197,7 @@ const CLOSE = (r, R, body) => `<footer class="footer closing footer--dark ground
 ${map(GROUPS, ([g, list]) => `        <div class="span-2 footer__col"><h3>${g}</h3><ul>${map(list, s => `<li><a href="${at(s, r)}">${t(SERVICES[s][0].replace(/, .*$/, ''))}</a></li>`)}</ul></div>`)}
         <div class="span-2 footer__col"><h3>Сайт</h3><ul><li><a href="${r}komanda/">Команда</a></li><li><a href="${R}">Версия 4</a></li><li><a href="${R}v3/">Версия 3</a></li></ul></div>
       </div>
-      <div class="footer__legal"><span>© 2026 MyLife+</span><span>Фотографии: Wikimedia Commons (CC0) и сотрудники центра. Шрифты Source Serif 4 и Commissioner (OFL).</span></div>
+      <div class="footer__legal"><span>© 2026 MyLife+</span><span>Фотографии: Wikimedia Commons (CC0) и сотрудники центра. Карта: © участники OpenStreetMap (ODbL). Шрифты Source Serif 4 и Commissioner (OFL).</span></div>
     </div>
   </div>
 </footer>`;
@@ -243,10 +263,10 @@ export const home5 = (r, R) => `${hero({ R, kicker: `Приём с ${F.hours.rep
     </div>
   </section>
 
-  <section class="section" id="put" data-moment="photo-chapters" aria-labelledby="put-h">
-    <div class="wrap mo-ph">
-      <div class="mo-ph__head"><h2 id="put-h">Реабилитация в Берёзках: 9 месяцев</h2><p>Терапевтическое сообщество в 30 км от Кишинёва. Программа только добровольная. <a class="link" href="${r}reabilitaciya/">Читать о программе</a></p></div>
-      <ol class="mo-ph__list">${map(CHAPTERS, ([p, alt, h, x]) => `<li class="mo-ph__ch"><figure class="mo-ph__pic">${img(R, p, alt, ' loading="lazy" data-source="client"', '(max-width: 1023px) 190vw, 100vw')}</figure><h3>${t(h)}</h3><p>${t(x)}</p></li>`)}</ol>
+  <section class="section v5-stages" id="put" aria-labelledby="put-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="put-h">Реабилитация в Берёзках: 9 месяцев</h2><p>Терапевтическое сообщество в 30 км от Кишинёва. Программа только добровольная. <a class="link" href="${r}reabilitaciya/">Читать о программе</a></p></div>
+      <ol class="v5-stages__list">${map(CHAPTERS, ([p, alt, h, x], i) => `<li class="v5-stage v5-io"><figure class="v5-stage__pic">${img(R, p, alt, ' loading="lazy" data-source="client"', '(max-width: 1023px) 100vw, 34vw')}</figure><p class="v5-stage__n" aria-hidden="true">${i + 1}</p><h3>${t(h)}</h3><p>${t(x)}</p></li>`)}</ol>
     </div>
   </section>
 

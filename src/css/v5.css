@@ -273,3 +273,87 @@ main > section#proverka > .wrap { height: auto; }
 /* Наведение на главную кнопку темнеет к цвету текста, а не светлеет к фону: светлый бирюзовый
    с белым текстом давал контраст 3,8:1, тёмный держит больше 4,5:1. На тёмном фоне кнопка светлая и остаётся светлой */
 html:not([data-motion="off"]) .btn--primary:hover, .btn--primary:hover { background: color-mix(in oklab, var(--action) 80%, var(--ink)); }
+
+/* ——— реабилитация в Берёзках: три этапа обычной прокруткой, на телефоне один под другим.
+   Каждый этап один раз проявляется, когда доходит до экрана (класс is-on ставит v5head.js) */
+.v5-stages__list { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--card-gap, 24px); }
+.v5-stage { display: grid; align-content: start; gap: var(--s-2); }
+.v5-stage__pic { margin: 0 0 var(--s-2); border-radius: var(--r-md); overflow: hidden; aspect-ratio: 4 / 3; background: #b6e8e3; }
+.v5-stage__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v5-stage__n { margin: 0; font: var(--display-weight, 400) 40px/1 var(--font-display); color: #0c9c92; }
+.v5-stage h3 { margin: 0; font-size: var(--t-card); }
+.v5-stage p:not(.v5-stage__n) { margin: 0; max-width: 40ch; }
+@media (max-width: 1023px) { .v5-stages__list { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); } .v5-stage__n { font-size: 32px; } }
+
+.v5-io { transition: opacity 500ms ease-out, transform 700ms cubic-bezier(0.23, 1, 0.32, 1); }
+.mo-js .v5-io:not(.is-on) { opacity: 0; transform: translateY(16px); }
+.v5-stage:nth-child(2) { transition-delay: 80ms; } .v5-stage:nth-child(3) { transition-delay: 160ms; }
+@media (prefers-reduced-motion: reduce) { .v5-io { transition: opacity 300ms ease-out; } .mo-js .v5-io:not(.is-on) { transform: none; } }
+html[data-motion="off"] .v5-io { transition: none; opacity: 1; transform: none; }
+
+/* ——— приложение: морской фон бренда, лента поднимается за телефоном, на экране идёт день уведомлений */
+.v5-appsec { background: #b6e8e3; overflow: hidden; }
+.v5-rib { position: absolute; right: 2%; bottom: 0; height: 92%; width: auto; aspect-ratio: 600 / 660; pointer-events: none; }
+.v5-rib__line { stroke-dasharray: 1; }
+.v5-appsec__text { position: relative; z-index: 1; align-self: center; }
+.v5-appsec .t-lead { max-width: 30ch; }
+.v5-appsec .v5-app { grid-template-columns: auto auto; justify-content: start; align-items: center; gap: var(--s-5); }
+.v5-appsec .grid, .v5-visit .grid { align-items: center; height: 100%; }
+.v5-phone-box { position: relative; z-index: 1; display: grid; place-items: center; }
+.v5-phone { width: 290px; height: 590px; padding: 10px; border-radius: 46px; background: #06302f; box-shadow: 0 40px 60px -40px rgba(6, 48, 47, .6); }
+.v5-phone__screen { position: relative; height: 100%; padding: 58px 12px 0; border-radius: 37px; overflow: hidden; color: #f4f9f9;
+  background: linear-gradient(180deg, #0c9c92 0%, #0a6f69 45%, #06302f 100%); }
+.v5-phone__screen::before { content: ""; position: absolute; top: 12px; left: 50%; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: #06302f; }
+.v5-phone__time { display: grid; margin: 0; text-align: center; font: 300 64px/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.v5-phone__time b { grid-area: 1 / 1; font-weight: inherit; opacity: 0; transition: opacity 400ms ease-out; }
+.v5-phone__time b.on { opacity: 1; }
+.v5-notes { display: grid; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+.v5-ping { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 11px 12px; border-radius: 18px;
+  background: rgba(244, 249, 249, .95); color: #06302f; font-size: 13px; line-height: 1.3; }
+.v5-ping svg { width: 32px; height: 32px; padding: 6px; border-radius: 9px; background: #0c9c92; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.v5-ping b { display: block; font-weight: 600; }
+.v5-ping time { font-size: 11px; color: #3f6664; }
+.v5-ping:nth-child(n+5) { display: none; }
+/* живой режим (ставит скрипт, когда движение разрешено): новое уведомление приходит сверху, старые уходят вниз */
+.v5-phone.is-live .v5-notes { position: relative; display: block; height: 330px; transition: opacity 500ms ease-out; }
+.v5-phone.is-live .v5-notes.is-out { opacity: 0; }
+.v5-phone.is-live .v5-ping { display: grid; position: absolute; top: 0; left: 0; right: 0; opacity: 0;
+  transform: translateY(calc(var(--k, 0) * 80px - 14px)) scale(.96);
+  transition: transform 600ms cubic-bezier(0.23, 1, 0.32, 1), opacity 400ms ease-out; }
+.v5-phone.is-live .v5-ping.is-in { opacity: 1; transform: translateY(calc(var(--k, 0) * 80px)) scale(calc(1 - var(--k, 0) * .03)); }
+@media (max-width: 1023px) {
+  .v5-appsec .grid { row-gap: var(--s-7); }
+  .v5-rib { right: -10%; height: 58%; }
+  .v5-phone { width: 270px; height: 540px; }
+}
+.mo-js .v5-appsec:not(.is-on) .v5-rib__line { stroke-dashoffset: 1; }
+.v5-appsec.is-on .v5-rib__line { animation: v5-mark-rib 1300ms cubic-bezier(0.65, 0, 0.35, 1) 200ms both; }
+.mo-js .v5-appsec:not(.is-on) .v5-rib__tip { opacity: 0; }
+.v5-rib__tip { transition: opacity 300ms ease-out 1400ms; }
+@media (prefers-reduced-motion: reduce) { .v5-appsec .v5-rib * { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; transition: none; } }
+html[data-motion="off"] .v5-appsec .v5-rib * { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+
+/* ——— запись и адрес: своя карта (файл сайта), подписи улиц и метка поверх, метка опускается один раз */
+.v5-visit .v5-contacts { grid-template-columns: 1fr 1fr; gap: var(--s-4) var(--s-5); }
+.v5-maplinks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin: 0; }
+.v5-mapnote { margin: var(--s-3) 0 0; font-size: var(--t-small); color: var(--p-muted); max-width: 40ch; }
+.v5-map { position: relative; margin: 0; aspect-ratio: 4 / 3; border-radius: var(--r-lg); overflow: hidden; background: #e3f3f1; align-self: start; }
+.v5-map > img { display: block; width: 100%; height: 100%; }
+.v5-map__street { position: absolute; transform: translate(-50%, -50%) rotate(var(--a)); white-space: nowrap; font: 500 13px/1 var(--font-text); letter-spacing: .02em; color: #1f5753; }
+.v5-map__street--cuza { left: 25%; top: 64.5%; --a: -44deg; }
+.v5-map__street--sarm { left: 75%; top: 69.5%; --a: 46deg; }
+.v5-map__pin { position: absolute; left: 50%; top: 50%; width: 40px; height: 52px; transform: translate(-50%, -100%); }
+.v5-map__pin svg { display: block; width: 100%; height: 100%; }
+.v5-map__tag { position: absolute; left: calc(50% + 28px); top: calc(50% - 58px); padding: 8px 12px; border-radius: 12px; background: #fff; color: #06302f;
+  font-size: 13px; line-height: 1.3; box-shadow: 0 10px 24px -14px rgba(6, 48, 47, .5); }
+.v5-map__tag b { display: block; font-weight: 600; }
+.v5-map .v5-map__pin { transition: transform 600ms cubic-bezier(0.23, 1, 0.32, 1) 300ms, opacity 300ms ease-out 300ms; }
+.v5-map .v5-map__tag { transition: opacity 400ms ease-out 700ms; }
+.mo-js .v5-map:not(.is-on) .v5-map__pin { opacity: 0; transform: translate(-50%, calc(-100% - 28px)); }
+.mo-js .v5-map:not(.is-on) .v5-map__tag { opacity: 0; }
+@media (max-width: 639px) { .v5-map__street { font-size: 11px; } .v5-visit .v5-contacts { grid-template-columns: minmax(0, 1fr); } .v5-map__tag { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .mo-js .v5-map:not(.is-on) .v5-map__pin { transform: translate(-50%, -100%); } }
+html[data-motion="off"] .v5-map :is(.v5-map__pin, .v5-map__tag) { transition: none; opacity: 1; }
+
+/* подвал теперь только ссылки: высота по содержимому, а не экран */
+footer.closing.footer--dark { height: auto; min-height: 0; }

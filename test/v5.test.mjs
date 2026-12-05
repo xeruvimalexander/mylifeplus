@@ -47,3 +47,21 @@ test('версия 5: чат и опрос на главной, защищённ
   for (const u of srcs) if (!u.pathname.endsWith('/docs/site.js')) assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/.test(fs.readFileSync(u, 'utf8')), u.pathname);
   assert.equal((fs.readFileSync(new URL('../site.js', d), 'utf8').match(/\bfetch\(/g) ?? []).length, 1);
 });
+test('версия 5: всё, что браузер грузит сам, лежит на этом сайте; карта своя, без iframe', () => {
+  for (const f of pages) {
+    const h = read(f);
+    assert.ok(!/<iframe/i.test(h), `${f}: iframe`);
+    const urls = [...h.matchAll(/<(?:img|script)\b[^>]*\ssrc="([^"]+)"/g), ...h.matchAll(/<link\b[^>]*\shref="([^"]+)"/g)].map(m => m[1]);
+    for (const s of h.matchAll(/\ssrcset="([^"]+)"/g)) urls.push(...s[1].split(',').map(x => x.trim().split(' ')[0]));
+    for (const u of urls) assert.ok(!/^(https?:)?\/\//i.test(u), `${f}: внешний адрес ${u}`);
+    assert.match(h, /<img src="(\.\.\/)+img\/map-cuza\.svg"/, `${f}: карта`);
+  }
+});
+test('карта: в SVG только контуры и цвета, ни скриптов, ни ссылок, ни путей с компьютера', () => {
+  const s = fs.readFileSync(new URL('../docs/img/map-cuza.svg', import.meta.url), 'utf8');
+  assert.ok(!/<script|foreignObject|\son[a-z]+=|href|<image|url\(|<!--|<metadata|<title|Users|\|:\//i.test(s.replace('http://www.w3.org/2000/svg', '')), 'запрещённое в SVG');
+  for (const [, k, v] of s.matchAll(/\s([a-z-]+)="([^"]*)"/g)) {
+    if (k === 'd') assert.match(v, /^[-0-9.\sMLZ]*$/, 'контур');
+    else assert.match(`${k}=${v}`, /^(xmlns=http:\/\/www\.w3\.org\/2000\/svg|viewBox=[0-9 ]+|width=\d+|height=\d+|fill=(#[0-9a-f]{6}|none)|stroke=#[0-9a-f]{6}|stroke-width=[0-9.]+|opacity=[0-9.]+|stroke-linecap=round|stroke-linejoin=round)$/, `${k}=${v}`);
+  }
+});

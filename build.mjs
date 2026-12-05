@@ -34,7 +34,7 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
   // метка версии у стилей и head.js: правки видны сразу, а не после 10 минут кэша GitHub
   const w = crypto.createHash('sha1').update(['css/v5.css', 'js/v5head.js', 'v5kit/system.css', 'v5kit/ui/cards.css', 'v5kit/motion/motion.css', 'v5kit/layout/layout.css'].map(f => fs.readFileSync(src(f), 'utf8')).join('')).digest('hex').slice(0, 8);
   const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, v, w, moments, ...o }));
-  go('index.html', '', { title: 'MyLife+: помощь при зависимости в Кишинёве', desc: DESC, body: home5('', '../') }, ['photo-chapters', 'picture-develops']);
+  go('index.html', '', { title: 'MyLife+: помощь при зависимости в Кишинёве', desc: DESC, body: home5('', '../') }, ['picture-develops']);
   for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya' ? '../' : '../../';
     go(`${s === 'reabilitaciya' ? s : `uslugi/${s}`}/index.html`, r, { title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: service5(s, r, `${r}../`), here: s === 'reabilitaciya' ? 'Реабилитация' : 'Услуги' }, ['picture-develops']); }
   go('komanda/index.html', '../', { title: 'Команда центра MyLife+ в Кишинёве', desc: 'Врачи, равные консультанты, социальные работники и руководители программ центра MyLife+.', body: team5('../', '../../'), here: 'Команда' }, []); }
