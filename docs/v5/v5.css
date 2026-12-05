@@ -122,3 +122,18 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v5-people p { margin: 0; }
 @media (max-width: 1023px) { .v5-people, .v5-people--5 { --n: 3; } #g2 { --h: 2; } }
 @media (max-width: 639px) { .v5-people, .v5-people--5 { --n: 2; } .v5-people:not(.v5-people--2) li > p:not(.muted) { display: none; } #g2 { --hm: 2; } }
+
+/* карточка на фото первого экрана: один раз появляется после заголовка; у экспресс-теста под текстом
+   заполняется тонкая полоска, как ход теста. Только transform и opacity, без повторов */
+.v5-float { animation: v5-float-in 420ms cubic-bezier(0.23, 1, 0.32, 1) 650ms both; }
+.v5-float--timer { overflow: hidden; }
+.v5-float--timer::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent);
+  transform-origin: left; animation: v5-float-fill 1600ms cubic-bezier(0.23, 1, 0.32, 1) 1000ms both; }
+@keyframes v5-float-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes v5-float-fill { from { transform: scaleX(0); } }
+@keyframes v5-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .v5-float { animation-name: v5-fade; }
+  .v5-float--timer::after { animation: none; }
+}
+html[data-motion="off"] .v5-float, html[data-motion="off"] .v5-float--timer::after { animation: none; }

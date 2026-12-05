@@ -112,7 +112,7 @@ const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kicker
       </div>
       <div class="hero__media span-6 start-7${pos}">
         ${img(R, photo, alt, ' fetchpriority="high" data-source="client"')}
-        ${float ? `<div class="ly-float"><div class="ly-float__row"><span class="ly-live">${t(float[0])}</span></div><div class="ly-float__title">${t(float[1])}</div></div>` : ''}
+        ${float ? `<div class="ly-float v5-float${float[2] ? ` v5-float--${float[2]}` : ""}"><div class="ly-float__row"><span class="ly-live">${t(float[0])}</span></div><div class="ly-float__title">${t(float[1])}</div></div>` : ''}
       </div>
     </div></div>
   </section>`;
@@ -179,7 +179,7 @@ const CHAPTERS = [
 
 export const home5 = (r, R) => `${hero({ R, kicker: `Приём с ${F.hours.replace('–', ' до ')}, бульвар Куза-Водэ`, h1: 'Помощь при зависимости в Кишинёве',
   lead: 'Психиатр-нарколог, психолог, терапевт и гепатолог в одном центре. Экспресс-тесты на ВИЧ и гепатиты, детокс, дневной стационар и реабилитация в Берёзках.',
-  photo: 'psiholog-1600', alt: 'Двое обнялись и смотрят на осеннее поле', pos: ' v5-pos-couple', kickerPhone: true, float: ['Экспресс-тест на ВИЧ и гепатиты', 'Результат через 15–20 минут'] })}
+  photo: 'psiholog-1600', alt: 'Двое обнялись и смотрят на осеннее поле', pos: ' v5-pos-couple', kickerPhone: true, float: ['Экспресс-тест на ВИЧ и гепатиты', 'Результат через 15–20 минут', 'timer'] })}
 
   <section class="section" id="uslugi" aria-labelledby="uslugi-h">
     <div class="wrap"><div class="grid grid--top">
