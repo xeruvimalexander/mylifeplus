@@ -101,8 +101,18 @@ ${CLOSE(r, R, body + zapis)}
 `;
 }
 
+// фирменная картинка первого экрана по брендбуку: фон «море», лента идёт слева направо и вверх и кончается
+// стрелкой под 45°, над ней логотип. Один раз: лента прорисовывается, проявляется надпись, последним встаёт плюс
+const RIB = 'M-30 560C100 515 210 450 320 425C388 410 418 392 440 370L500 310';
+const BRAND = `<svg class="v5-mark" viewBox="0 0 600 660" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs><linearGradient id="v5-rib" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="510" y2="300"><stop offset="0" stop-color="#7fdcd3" stop-opacity="0"/><stop offset=".4" stop-color="#7fdcd3"/><stop offset="1" stop-color="#0c9c92"/></linearGradient></defs>
+  <path class="v5-mark__rib" d="${RIB}" pathLength="1" fill="none" stroke="url(#v5-rib)" stroke-width="30"/>
+  <path class="v5-mark__tip" d="M440 295H515V370H485V325H440Z" fill="#0c9c92"/>
+  <g transform="translate(64 120) scale(1.5)"><path class="v5-mark__word" fill="#06302f" fill-rule="evenodd" d="${LOGO.word}"/><path class="v5-mark__plus" fill="#e62832" d="${LOGO.plus}"/></g>
+</svg>`;
+
 // первый экран: слева слова, справа фото с одной карточкой факта
-const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kickerPhone = false }) => `<section class="hero hero--split${urgent ? ' v5-hero--urgent' : ''}" data-enter aria-labelledby="hero-h">
+const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kickerPhone = false, brand = false }) => `<section class="hero hero--split${urgent ? ' v5-hero--urgent' : ''}" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <p class="hero__kicker${kickerPhone ? '' : ' v5-kick'}"><span class="dot" aria-hidden="true"></span>${t(kicker)}</p>
@@ -111,8 +121,8 @@ const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kicker
         <div class="btn-row"><a class="btn btn--primary" href="#zapis">${MAIN}${ARROW}</a><a class="btn btn--secondary" href="tel:${F.tel}">${CALL}</a></div>
         ${urgent ? `<p class="v5-urgent">${t(urgent[0])} <a href="tel:${urgent[1]}">${urgent[2]}</a></p>` : ''}
       </div>
-      <div class="hero__media span-6 start-7${pos}">
-        ${img(R, photo, alt, ' fetchpriority="high" data-source="client"')}
+      <div class="hero__media span-6 start-7${brand ? ' v5-brand' : pos}">
+        ${brand ? BRAND : img(R, photo, alt, ' fetchpriority="high" data-source="client"')}
         ${float ? `<div class="ly-float v5-float${float[2] ? ` v5-float--${float[2]}` : ""}"><div class="ly-float__row"><span class="ly-live">${t(float[0])}</span></div><div class="ly-float__title">${float[2] === 'timer' ? '<span class="v5-clock" aria-hidden="true"></span>' : ''}${t(float[1])}</div></div>` : ''}
       </div>
     </div></div>
@@ -208,7 +218,7 @@ const CHAPTERS = [
 
 export const home5 = (r, R) => `${hero({ R, kicker: `Приём с ${F.hours.replace('–', ' до ')}, бульвар Куза-Водэ`, h1: 'Помощь при зависимости в Кишинёве',
   lead: 'Психиатр-нарколог, психолог, терапевт и гепатолог в одном центре. Экспресс-тесты на ВИЧ и гепатиты, детокс, дневной стационар и реабилитация в Берёзках.',
-  photo: 'psiholog-1600', alt: 'Двое обнялись и смотрят на осеннее поле', pos: ' v5-pos-couple', kickerPhone: true, float: ['Экспресс-тест на ВИЧ и гепатиты', 'Результат через 15–20 минут', 'timer'] })}
+  photo: 'psiholog-1600', alt: 'Двое обнялись и смотрят на осеннее поле', pos: ' v5-pos-couple', kickerPhone: true, brand: true, float: ['Экспресс-тест на ВИЧ и гепатиты', 'Результат через 15–20 минут', 'timer'] })}
 
   <section class="section" id="uslugi" aria-labelledby="uslugi-h">
     <div class="wrap"><div class="grid grid--top">
