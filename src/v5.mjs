@@ -34,12 +34,12 @@ function set(R, name, w, sizes) {
 
 const NAV = r => [['Услуги', `${r}#uslugi`], ['Команда', `${r}komanda/`], ['Реабилитация', `${r}reabilitaciya/`], ['Проверить себя', `${r}#proverka`], ['Спросить', `${r}#konsultant`]];
 
-function layout({ r, R, v, title, desc, body, here, moments = [] }) {
+function layout({ r, R, v, w, title, desc, body, here, moments = [] }) {
   const zapis = ZAPIS(r, R, body);
   // короткие предлоги не висят в конце строки ни в одном тексте страницы (скриптов и стилей в разметке нет)
-  return page({ r, R, v, title, desc, body, here, moments, zapis }).replace(/>([^<]+)</g, (m, s) => `>${nb(s)}<`);
+  return page({ r, R, v, w, title, desc, body, here, moments, zapis }).replace(/>([^<]+)</g, (m, s) => `>${nb(s)}<`);
 }
-function page({ r, R, v, title, desc, body, here, moments, zapis }) {
+function page({ r, R, v, w, title, desc, body, here, moments, zapis }) {
   return `<!doctype html>
 <html lang="ru" data-type="service" data-radius="soft" data-buttons="solid" data-motion="on">
 <head>
@@ -61,13 +61,13 @@ function page({ r, R, v, title, desc, body, here, moments, zapis }) {
 <!-- canonical: появится с настоящим доменом центра -->
 <link rel="icon" href="${R}img/favicon.svg" type="image/svg+xml">
 <script src="${R}guard.js"></script>
-<script src="${r}head.js"></script>
+<script src="${r}head.js?v=${w}"></script>
 <link rel="preload" href="${r}fonts/serif-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${r}kit/system.css">
-<link rel="stylesheet" href="${r}kit/ui/cards.css">
-<link rel="stylesheet" href="${r}kit/motion/motion.css">
-<link rel="stylesheet" href="${r}kit/layout/layout.css">
-<link rel="stylesheet" href="${r}v5.css">
+<link rel="stylesheet" href="${r}kit/system.css?v=${w}">
+<link rel="stylesheet" href="${r}kit/ui/cards.css?v=${w}">
+<link rel="stylesheet" href="${r}kit/motion/motion.css?v=${w}">
+<link rel="stylesheet" href="${r}kit/layout/layout.css?v=${w}">
+<link rel="stylesheet" href="${r}v5.css?v=${w}">
 ${moments.length ? `<link rel="modulepreload" href="${r}kit/moments/moments.js">\n<link rel="modulepreload" href="${r}kit/moments/lib.js">\n${map(moments, m => `<link rel="modulepreload" href="${r}kit/moments/${m}/moment.js">`)}` : ''}
 </head>
 <body>

@@ -31,7 +31,9 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
   for (const f of fs.readdirSync(src('v5kit'), { recursive: true })) if (/\.(js|css)$/.test(f)) put(`kit/${f.replaceAll('\\', '/')}`, fs.readFileSync(src(`v5kit/${f}`)));
   for (const f of fs.readdirSync(src('v5fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v5fonts/${f}`)));
   put('v5.css', fs.readFileSync(src('css/v5.css'))); put('head.js', fs.readFileSync(src('js/v5head.js')));
-  const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, v, moments, ...o }));
+  // метка версии у стилей и head.js: правки видны сразу, а не после 10 минут кэша GitHub
+  const w = crypto.createHash('sha1').update(['css/v5.css', 'js/v5head.js', 'v5kit/system.css', 'v5kit/ui/cards.css', 'v5kit/motion/motion.css', 'v5kit/layout/layout.css'].map(f => fs.readFileSync(src(f), 'utf8')).join('')).digest('hex').slice(0, 8);
+  const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, v, w, moments, ...o }));
   go('index.html', '', { title: 'MyLife+: помощь при зависимости в Кишинёве', desc: DESC, body: home5('', '../') }, ['photo-chapters', 'picture-develops']);
   for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya' ? '../' : '../../';
     go(`${s === 'reabilitaciya' ? s : `uslugi/${s}`}/index.html`, r, { title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: service5(s, r, `${r}../`), here: s === 'reabilitaciya' ? 'Реабилитация' : 'Услуги' }, ['picture-develops']); }
