@@ -129,11 +129,19 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v5-float--timer { overflow: hidden; }
 .v5-float--timer::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent);
   transform-origin: left; animation: v5-float-fill 1600ms cubic-bezier(0.23, 1, 0.32, 1) 1000ms both; }
+/* рядом с «Результат через 15–20 минут» — маленький циферблат: минутная стрелка идёт по кругу */
+.v5-float--timer .ly-float__title { display: flex; align-items: center; gap: 8px; }
+.v5-clock { position: relative; flex: none; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--accent); border-radius: 50%; }
+.v5-clock::before, .v5-clock::after { content: ""; position: absolute; background: var(--accent); border-radius: 1px; }
+.v5-clock::before { left: calc(50% - 1px); top: 2px; width: 2px; height: calc(50% - 2px); transform-origin: 50% 100%;
+  animation: v5-clock-spin 4s linear 1000ms infinite; }
+.v5-clock::after { left: calc(50% - 1px); top: calc(50% - 1px); width: 4px; height: 2px; }
+@keyframes v5-clock-spin { to { transform: rotate(360deg); } }
 @keyframes v5-float-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes v5-float-fill { from { transform: scaleX(0); } }
 @keyframes v5-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .v5-float { animation-name: v5-fade; }
-  .v5-float--timer::after { animation: none; }
+  .v5-float--timer::after, .v5-clock::before { animation: none; }
 }
-html[data-motion="off"] .v5-float, html[data-motion="off"] .v5-float--timer::after { animation: none; }
+html[data-motion="off"] .v5-float, html[data-motion="off"] .v5-float--timer::after, html[data-motion="off"] .v5-clock::before { animation: none; }

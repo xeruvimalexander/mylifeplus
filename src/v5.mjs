@@ -112,7 +112,7 @@ const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kicker
       </div>
       <div class="hero__media span-6 start-7${pos}">
         ${img(R, photo, alt, ' fetchpriority="high" data-source="client"')}
-        ${float ? `<div class="ly-float v5-float${float[2] ? ` v5-float--${float[2]}` : ""}"><div class="ly-float__row"><span class="ly-live">${t(float[0])}</span></div><div class="ly-float__title">${t(float[1])}</div></div>` : ''}
+        ${float ? `<div class="ly-float v5-float${float[2] ? ` v5-float--${float[2]}` : ""}"><div class="ly-float__row"><span class="ly-live">${t(float[0])}</span></div><div class="ly-float__title">${float[2] === 'timer' ? '<span class="v5-clock" aria-hidden="true"></span>' : ''}${t(float[1])}</div></div>` : ''}
       </div>
     </div></div>
   </section>`;
