@@ -2,7 +2,7 @@
 <html lang="ru" data-type="service" data-radius="soft" data-buttons="solid" data-motion="on">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src https://text.pollinations.ai/openai; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyLife+: помощь при зависимости в Кишинёве</title>
 <meta name="description" content="Помощь при зависимости, тревоге и усталости, проверка на ВИЧ и гепатиты. Врачи, психологи и реабилитация в одном центре. Без осуждения и постановки на учёт.">
@@ -44,8 +44,8 @@
       <div class="nav__item"><a class="nav__link" href="#uslugi">Услуги</a></div>
       <div class="nav__item"><a class="nav__link" href="komanda/">Команда</a></div>
       <div class="nav__item"><a class="nav__link" href="reabilitaciya/">Реабилитация</a></div>
-      <div class="nav__item"><a class="nav__link" href="#voprosy">Вопросы</a></div>
-      <div class="nav__item"><a class="nav__link" href="#zapis">Запись</a></div>
+      <div class="nav__item"><a class="nav__link" href="#proverka">Проверить себя</a></div>
+      <div class="nav__item"><a class="nav__link" href="#konsultant">Спросить</a></div>
     </nav>
     <div class="nav__actions"><a class="btn btn--primary" href="#zapis">Записаться на приём</a></div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Меню">
@@ -86,6 +86,17 @@
     </div></div>
   </section>
 
+  <section class="section v5-poll-sec" id="proverka" aria-labelledby="proverka-h">
+    <div class="wrap"><div class="grid grid--top">
+      <div class="span-5 stack-4"><h2 id="proverka-h">Узнайте своё состояние за пару минут</h2><p class="t-lead">Вопросы, которыми пользуются врачи. Ответы остаются на вашем экране и нигде не сохраняются.</p><p>В конце будет понятно, к кому записаться. Это не диагноз, его ставит врач.</p></div>
+      <div class="span-6 start-7">
+        <div class="tiles v5-poll js-only"><div class="q4-in"><p class="q4-ask">Когда вы в последний раз <span class="q4-roll"><b class="on">спали всю ночь?</b><b aria-hidden="true">думали о себе?</b><b aria-hidden="true">отдыхали без бокала?</b><b aria-hidden="true">радовались просто так?</b><b aria-hidden="true">проверяли здоровье?</b></span></p><button type="button" class="btn btn--primary q4-go">Начать опрос</button></div>
+        <div class="quiz" role="region" aria-label="Проверка" translate="no" hidden></div></div>
+        <p class="no-js">Опрос работает с включёнными скриптами. Можно сразу позвонить: <a href="tel:+37360750555">060 750 555</a>.</p>
+      </div>
+    </div></div>
+  </section>
+
   <section class="section" id="komanda" aria-labelledby="komanda-h">
     <div class="wrap">
       <div class="section-head"><h2 id="komanda-h">Команда центра: 10 человек</h2><p>Врачи, равные консультанты и социальные работники. Равные консультанты сами прошли путь восстановления.</p></div>
@@ -123,10 +134,25 @@
     </div></div>
   </section>
 
+  <section class="section v5-ask" id="konsultant" aria-labelledby="konsultant-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="konsultant-h">Спросите то, о чём неловко спросить вслух</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без имени и без осуждения.</label></p></div>
+      <div class="grid grid--top js-only">
+        <form class="say span-5">
+          <div class="pad"><textarea id="say" rows="4" maxlength="600" placeholder="Был секс без презерватива. Я мог заразиться?" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="pad-foot"><button type="button" class="link wipe">Стереть</button><button class="btn btn--primary">Спросить</button></p></div>
+          <div class="chips"><button type="button" value="Был секс без презерватива. Я мог заразиться ВИЧ?">Был секс без презерватива. Я мог заразиться ВИЧ?</button><button type="button" value="Муж пьёт каждый вечер, а я уже не сплю">Муж пьёт каждый вечер, а я уже не сплю</button><button type="button" value="Накрывает паника. К кому идти?">Накрывает паника. К кому идти?</button></div>
+          <p class="v5-note">Если опасно прямо сейчас, звоните <a href="tel:112">112</a>. Поговорить с человеком: <a href="tel:+37360750555">060 750 555</a></p>
+        </form>
+        <div class="route span-6 start-7"><div class="log" aria-live="polite" translate="no"></div></div>
+      </div>
+      <p class="no-js">Чат работает с включёнными скриптами. Позвоните, ответит живой человек: <a href="tel:+37360750555">060 750 555</a>.</p>
+    </div>
+  </section>
+
   <section class="section v5-faq" id="voprosy" aria-labelledby="voprosy-h">
     <div class="wrap"><div class="grid grid--top">
-      <div class="span-5 stack-4"><h2 id="voprosy-h">Вопросы до первого звонка</h2><p>Не готовы звонить? На основной версии сайта можно задать вопрос в чате или пройти короткую самопроверку.</p>
-        <p class="v5-links"><a class="link" href="../#konsultant">Задать вопрос в чате</a><a class="link" href="../#proverka">Пройти самопроверку</a></p></div>
+      <div class="span-5 stack-4"><h2 id="voprosy-h">Вопросы до первого звонка</h2><p>Не готовы звонить? Задайте вопрос в чате без имени или пройдите короткую самопроверку.</p>
+        <p class="v5-links"><a class="link" href="#konsultant">Задать вопрос в чате</a><a class="link" href="#proverka">Пройти самопроверку</a></p></div>
       <div class="faq span-6 start-7"><div class="faq__item"><h3>Меня поставят на учёт?</h3><p>Нет. Мы соблюдаем медицинскую тайну. О вашем обращении никому не сообщают без вашего согласия.</p></div>
 <div class="faq__item"><h3>Что будет, когда я позвоню?</h3><p>Специалист выслушает и поможет разобраться в ситуации. Если нужна встреча или обследование, предложит время. Дальше вместе составите план. Без вашего согласия ничего не начнётся.</p></div>
 <div class="faq__item"><h3>Можно без документов и страховки?</h3><p>Да. Позвоните, и мы подскажем, какие варианты есть в вашей ситуации.</p></div>
@@ -181,6 +207,7 @@
     </div>
   </div>
 </footer>
+<script src="../site.js?v=64f100d1" defer></script>
 <script type="module" src="kit/system.js"></script>
 <script type="module" src="kit/motion/motion.js"></script>
 </body>

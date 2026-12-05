@@ -499,7 +499,7 @@ function sos(type, ro) {
 const forms = $$('.req');
 function formReset(f) { f.reset(); const s = $('[role=status]', f); if (s) s.textContent = 'Тестовая версия: заявка пока никуда не уходит.'; }
 function book(service, time) {
-  const f = $('#zapis .req') ?? forms[0]; if (!f) return; if (service && f.s) f.s.value = service; if (time) f.w.value = time; goTo('zapis');
+  const f = $('#zapis .req') ?? forms[0]; if (!f) return goTo('zapis'); if (service && f.s) f.s.value = service; if (time) f.w.value = time; goTo('zapis');
 }
 forms.forEach(f => f.addEventListener('submit', e => {
   e.preventDefault(); const out = $('[role=status]', f), digits = f.p.value.replace(/\D/g, '');

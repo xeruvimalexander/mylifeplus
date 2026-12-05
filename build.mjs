@@ -31,7 +31,7 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
   for (const f of fs.readdirSync(src('v5kit'), { recursive: true })) if (/\.(js|css)$/.test(f)) put(`kit/${f.replaceAll('\\', '/')}`, fs.readFileSync(src(`v5kit/${f}`)));
   for (const f of fs.readdirSync(src('v5fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v5fonts/${f}`)));
   put('v5.css', fs.readFileSync(src('css/v5.css'))); put('head.js', fs.readFileSync(src('js/v5head.js')));
-  const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, moments, ...o }));
+  const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, v, moments, ...o }));
   go('index.html', '', { title: 'MyLife+: помощь при зависимости в Кишинёве', desc: DESC, body: home5('', '../') }, ['photo-chapters', 'picture-develops']);
   for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya' ? '../' : '../../';
     go(`${s === 'reabilitaciya' ? s : `uslugi/${s}`}/index.html`, r, { title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: service5(s, r, `${r}../`), here: s === 'reabilitaciya' ? 'Реабилитация' : 'Услуги' }, ['picture-develops']); }

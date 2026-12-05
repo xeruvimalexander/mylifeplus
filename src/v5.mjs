@@ -32,19 +32,19 @@ function set(R, name, w, sizes) {
   return ` srcset="${R}img/${small[0]}.webp ${small[1]}w, ${R}img/${name}.webp ${w}w" sizes="${sizes}"`;
 }
 
-const NAV = r => [['Услуги', `${r}#uslugi`], ['Команда', `${r}komanda/`], ['Реабилитация', `${r}reabilitaciya/`], ['Вопросы', '#voprosy'], ['Запись', '#zapis']];
+const NAV = r => [['Услуги', `${r}#uslugi`], ['Команда', `${r}komanda/`], ['Реабилитация', `${r}reabilitaciya/`], ['Проверить себя', `${r}#proverka`], ['Спросить', `${r}#konsultant`]];
 
-function layout({ r, R, title, desc, body, here, moments = [] }) {
+function layout({ r, R, v, title, desc, body, here, moments = [] }) {
   const zapis = ZAPIS(r, R, body);
   // короткие предлоги не висят в конце строки ни в одном тексте страницы (скриптов и стилей в разметке нет)
-  return page({ r, R, title, desc, body, here, moments, zapis }).replace(/>([^<]+)</g, (m, s) => `>${nb(s)}<`);
+  return page({ r, R, v, title, desc, body, here, moments, zapis }).replace(/>([^<]+)</g, (m, s) => `>${nb(s)}<`);
 }
-function page({ r, R, title, desc, body, here, moments, zapis }) {
+function page({ r, R, v, title, desc, body, here, moments, zapis }) {
   return `<!doctype html>
 <html lang="ru" data-type="service" data-radius="soft" data-buttons="solid" data-motion="on">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${csp(false)}">
+<meta http-equiv="Content-Security-Policy" content="${csp(body.includes('id="konsultant"'))}">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${t(title)}</title>
 <meta name="description" content="${t(desc)}">
@@ -93,6 +93,7 @@ ${body}
 ${zapis}
 </main>
 ${CLOSE(r, R, body + zapis)}
+<script src="${R}site.js?v=${v}" defer></script>
 <script type="module" src="${r}kit/system.js"></script>
 <script type="module" src="${r}kit/motion/motion.js"></script>
 </body>
@@ -124,8 +125,8 @@ const faq = (list, id = 'voprosy', side = '', pic = '') => `<section class="sect
     </div></div>
   </section>`;
 
-const SIDE = R => `<p>Не готовы звонить? На основной версии сайта можно задать вопрос в чате или пройти короткую самопроверку.</p>
-        <p class="v5-links"><a class="link" href="${R}#konsultant">Задать вопрос в чате</a><a class="link" href="${R}#proverka">Пройти самопроверку</a></p>`;
+const SIDE = r => `<p>Не готовы звонить? Задайте вопрос в чате без имени или пройдите короткую самопроверку.</p>
+        <p class="v5-links"><a class="link" href="${r}#konsultant">Задать вопрос в чате</a><a class="link" href="${r}#proverka">Пройти самопроверку</a></p>`;
 
 // запись: слева телефоны, адрес и приложение, справа фото, которого ещё нет на странице
 const ZAPIS = (r, R, body) => { const [p, a] = pick([body]); return `<section class="section v5-zapis" id="zapis" aria-labelledby="zapis-h">
@@ -168,6 +169,34 @@ ${map(GROUPS, ([g, list]) => `        <div class="span-2 footer__col"><h3>${g}</
   </div>
 </footer>`;
 
+// ——— опрос и чат: та же разметка-крючки, что у версий 3 и 4, и тот же общий site.js со всеми его защитами
+const TEL = `<a href="tel:${F.tel}">${F.phone}</a>`;
+const POLL = () => `<section class="section v5-poll-sec" id="proverka" aria-labelledby="proverka-h">
+    <div class="wrap"><div class="grid grid--top">
+      <div class="span-5 stack-4"><h2 id="proverka-h">Узнайте своё состояние за пару минут</h2><p class="t-lead">Вопросы, которыми пользуются врачи. Ответы остаются на вашем экране и нигде не сохраняются.</p><p>В конце будет понятно, к кому записаться. Это не диагноз, его ставит врач.</p></div>
+      <div class="span-6 start-7">
+        <div class="tiles v5-poll js-only"><div class="q4-in"><p class="q4-ask">Когда вы в последний раз <span class="q4-roll">${map(C.LAST, (x, i) => `<b${i ? ' aria-hidden="true"' : ' class="on"'}>${t(x)}</b>`).split('\n').join('')}</span></p><button type="button" class="btn btn--primary q4-go">Начать опрос</button></div>
+        <div class="quiz" role="region" aria-label="Проверка" translate="no" hidden></div></div>
+        <p class="no-js">Опрос работает с включёнными скриптами. Можно сразу позвонить: ${TEL}.</p>
+      </div>
+    </div></div>
+  </section>`;
+const CHIPS = ['Был секс без презерватива. Я мог заразиться ВИЧ?', 'Муж пьёт каждый вечер, а я уже не сплю', 'Накрывает паника. К кому идти?'];
+const CHAT = () => `<section class="section v5-ask" id="konsultant" aria-labelledby="konsultant-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="konsultant-h">Спросите то, о чём неловко спросить вслух</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без имени и без осуждения.</label></p></div>
+      <div class="grid grid--top js-only">
+        <form class="say span-5">
+          <div class="pad"><textarea id="say" rows="4" maxlength="600" placeholder="Был секс без презерватива. Я мог заразиться?" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="pad-foot"><button type="button" class="link wipe">Стереть</button><button class="btn btn--primary">Спросить</button></p></div>
+          <div class="chips">${map(CHIPS, s => `<button type="button" value="${s}">${t(s)}</button>`).split('\n').join('')}</div>
+          <p class="v5-note">Если опасно прямо сейчас, звоните <a href="tel:112">112</a>. Поговорить с человеком: ${TEL}</p>
+        </form>
+        <div class="route span-6 start-7"><div class="log" aria-live="polite" translate="no"></div></div>
+      </div>
+      <p class="no-js">Чат работает с включёнными скриптами. Позвоните, ответит живой человек: ${TEL}.</p>
+    </div>
+  </section>`;
+
 // ——— главная
 const ROWS = [['narkolog'], ['psiholog'], ['terapevt'], ['gepatolog'], ['testy', '15–20 минут'], ['detoks']];
 const SHORT = { testy: 'Тесты на ВИЧ и гепатиты', detoks: 'Детокс и капельницы' };
@@ -191,6 +220,8 @@ export const home5 = (r, R) => `${hero({ R, kicker: `Приём с ${F.hours.rep
       <div class="frame frame--photo span-6 start-7 v5-tall">${img(R, 'gepatolog-1600', 'Человек читает у большого светлого окна', ' loading="lazy" data-source="client"')}</div>
     </div></div>
   </section>
+
+  ${POLL()}
 
   <section class="section" id="komanda" aria-labelledby="komanda-h">
     <div class="wrap">
@@ -218,7 +249,9 @@ export const home5 = (r, R) => `${hero({ R, kicker: `Приём с ${F.hours.rep
     </div></div>
   </section>
 
-  ${faq(C.FAQ.filter((_, i) => i !== 2 && i !== 5).map(([q, a]) => [q, a.replace(`по телефону ${F.phone}`, 'по телефону')]), 'voprosy', SIDE(R))}`;
+  ${CHAT()}
+
+  ${faq(C.FAQ.filter((_, i) => i !== 2 && i !== 5).map(([q, a]) => [q, a.replace(`по телефону ${F.phone}`, 'по телефону')]), 'voprosy', SIDE(r))}`;
 
 // ——— страница услуги
 const SECOND = { narkolog: 'detoks-1600', psiholog: 'doc-mironov', terapevt: 'terapevt-1600', gepatolog: 'gepatolog-1600', kapelnicy: 'detoks-1600', detoks: 'doc-mironov', testy: 'bereg-den-2400', analizy: 'terapevt-1600', obsledovanie: 'doc-avdeeva', stacionar: 'kapelnicy-1600', konsultaciya: 'team-stolyarenko', reabilitaciya: 'team-dodon' };
@@ -247,7 +280,7 @@ export const service5 = (s, r, R) => {
     </div></div>
   </section>
 
-  ${faq(p.faq, 'voprosy', SIDE(R), p.faq.length < 5 ? `<div class="frame frame--photo v5-faq-pic">${img(R, four[0], four[1], ' loading="lazy" data-source="client"')}</div>` : '')}`;
+  ${faq(p.faq, 'voprosy', SIDE(r), p.faq.length < 5 ? `<div class="frame frame--photo v5-faq-pic">${img(R, four[0], four[1], ' loading="lazy" data-source="client"')}</div>` : '')}`;
 };
 
 // ——— команда
