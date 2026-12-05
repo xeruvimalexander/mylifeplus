@@ -8,7 +8,7 @@
 :root {
   --p-bg: #f4f9f9; --p-surface: #e3f1ef; --p-ink: #06302f; --p-muted: #3d5f5d;
   --p-accent: #08766f; --p-accent-ink: #f4f9f9; --p-action: #08766f; --p-action-ink: #f4f9f9;
-  --p-inv-bg: #06302f; --p-inv-surface: #183c3b; --p-inv-ink: #f4f9f9; --p-inv-muted: #95a7a6;
+  --p-inv-bg: #06302f; --p-inv-surface: #183c3b; --p-inv-ink: #f4f9f9; --p-inv-muted: #a9c9c6;
   --p-inv-accent: #f4f9f9; --p-inv-accent-ink: #06302f; --p-inv-action: #f4f9f9; --p-inv-action-ink: #06302f;
   --font-display: "Source Serif 4", Georgia, serif;
   --font-text: Comm, system-ui, sans-serif;
@@ -269,3 +269,7 @@ main > section#proverka > .wrap { height: auto; }
 /* фирменная картинка в «Врачах и услугах»: её анимация ждёт, пока блок появится на экране */
 .v5-brand { position: relative; }
 .mo-js .v5-brand:not(.is-on) .v5-mark * { animation-play-state: paused; }
+
+/* Наведение на главную кнопку темнеет к цвету текста, а не светлеет к фону: светлый бирюзовый
+   с белым текстом давал контраст 3,8:1, тёмный держит больше 4,5:1. На тёмном фоне кнопка светлая и остаётся светлой */
+html:not([data-motion="off"]) .btn--primary:hover, .btn--primary:hover { background: color-mix(in oklab, var(--action) 80%, var(--ink)); }
