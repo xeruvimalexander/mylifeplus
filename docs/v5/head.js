@@ -16,12 +16,17 @@
   document.addEventListener('DOMContentLoaded', () => {
     const plus = document.querySelector('.v5-bigplus'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (plus && !calm) {
-      let queued = false;
-      // плюс собран, когда середина картинки дошла до середины экрана (на компьютере это первые 240 px прокрутки)
-      const span = () => { const r = plus.getBoundingClientRect(); return Math.max(240, r.top + scrollY + r.height / 2 - innerHeight / 2); };
-      const put = () => { queued = false; const p = scrollY / span(); plus.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(3)); };
-      addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(put); } }, { passive: true });
-      put();
+      // логотип собран, когда середина картинки дошла до середины экрана (на компьютере это первые 260 px прокрутки).
+      // Значение догоняет прокрутку плавно, поэтому шаги колеса не дают рывков
+      const span = () => { const r = plus.getBoundingClientRect(); return Math.max(260, r.top + scrollY + r.height / 2 - innerHeight / 2); };
+      const goal = () => Math.min(1, Math.max(0, scrollY / span()));
+      let now = goal(), id = 0;
+      // две части движения: до 45 % прокрутки плюс уменьшается и отходит влево (--a), дальше едет на место и открывает надпись (--b)
+      const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+      const set = v => { plus.style.setProperty('--a', ease(v / 0.45).toFixed(4)); plus.style.setProperty('--b', ease((v - 0.45) / 0.55).toFixed(4)); };
+      const step = () => { const to = goal(); now += (to - now) * 0.12; if (Math.abs(to - now) < 0.0005) { now = to; id = 0; } else id = requestAnimationFrame(step); set(now); };
+      addEventListener('scroll', () => { if (!id) id = requestAnimationFrame(step); }, { passive: true });
+      set(now);
     }
     const frames = document.querySelectorAll('.v5-brand');
     if (!('IntersectionObserver' in window)) { frames.forEach(f => f.classList.add('is-on')); return; }

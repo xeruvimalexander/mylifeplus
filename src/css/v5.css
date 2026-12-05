@@ -254,16 +254,18 @@ html[data-motion="off"] .v5-mark * { animation: none !important; }
 main > section#proverka { height: auto; min-height: 0; padding-bottom: 0; }
 main > section#proverka > .wrap { height: auto; }
 
-/* первый экран: один красный плюс на фоне «море». --p от 0 до 1 пишет head.js по прокрутке:
-   0 — три части разведены и повёрнуты, 1 — плюс собран. Без скрипта и при «меньше движения» он сразу собран */
-.v5-bigplus { --p: 1; background: #b6e8e3; }
+/* первый экран: крупный красный плюс логотипа. По ходу прокрутки head.js пишет --a и --b (0…1, со сглаживанием):
+   --a: плюс уменьшается до своего размера и отходит влево; --b: плюс едет вправо на своё место и открывает за собой
+   надпись «my life». Без скрипта и при «меньше движения» логотип сразу собран (--a и --b равны 1) */
+.v5-bigplus { --a: 1; --b: 1; background: #b6e8e3; }
 .v5-plus__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v5-plus__svg * { transform-box: view-box; }
-.v5-plus__g { --k: calc(1 - var(--p)); transform-origin: 258.6px 22.8px; transform: rotate(calc(var(--k) * -90deg)) scale(calc(1 - var(--k) * 0.14)); }
-.v5-plus__a { transform: translate(0, calc(var(--k) * -16px)); }
-.v5-plus__b { transform: translate(calc(var(--k) * -11px), calc(var(--k) * 11px)); }
-.v5-plus__c { transform: translate(calc(var(--k) * 16px), 0); }
-.v5-plus__g, .v5-plus__g path { transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+/* центр плюса: (141, 50) в 3,2 раза крупнее → (23,4, 22,8) обычного размера → (258,6, 22,8), его место в логотипе */
+.v5-plus__mark { transform-origin: 258.6px 22.8px;
+  transform: translate(calc(-117.6px - 117.6px * var(--a) + 235.2px * var(--b)), calc(27.2px - 27.2px * var(--a))) scale(calc(3.2 - 2.2 * var(--a))); }
+/* правый край открытой части надписи идёт под плюсом */
+.v5-plus__cut { transform: translateX(calc(-4px + 255px * var(--b))); }
+
 /* фирменная картинка в «Врачах и услугах»: её анимация ждёт, пока блок появится на экране */
 .v5-brand { position: relative; }
 .mo-js .v5-brand:not(.is-on) .v5-mark * { animation-play-state: paused; }

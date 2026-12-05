@@ -112,7 +112,7 @@ const BRAND = `<svg class="v5-mark" viewBox="0 0 600 660" preserveAspectRatio="x
 </svg>`;
 
 // первый экран главной: один красный плюс логотипа. Три его части разведены и собираются, пока страницу крутят колесом (head.js пишет --p)
-const PLUS = `<svg class="v5-plus__svg" viewBox="208 -28 101 101" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g class="v5-plus__g" fill="#e62832"><path class="v5-plus__a" d="M252.6 0H263.2V13.4H252.6Z"/><path class="v5-plus__b" d="M235.2 19H263.2V45.6H252.6V29H235.2Z"/><path class="v5-plus__c" d="M268.9 19H282V29H268.9Z"/></g></svg>`;
+const PLUS = `<svg class="v5-plus__svg" viewBox="-40 -60 362 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="v5-wcut"><rect class="v5-plus__cut" x="-400" y="-100" width="400" height="300"/></clipPath></defs><path class="v5-plus__word" clip-path="url(#v5-wcut)" fill="#06302f" fill-rule="evenodd" d="${LOGO.word}"/><path class="v5-plus__mark" fill="#e62832" d="${LOGO.plus}"/></svg>`;
 
 // первый экран: слева слова, справа фото с одной карточкой факта
 const hero = ({ R, kicker, h1, lead, photo, alt, pos = '', float, urgent, kickerPhone = false, plus = false }) => `<section class="hero hero--split${urgent ? ' v5-hero--urgent' : ''}" data-enter aria-labelledby="hero-h">
