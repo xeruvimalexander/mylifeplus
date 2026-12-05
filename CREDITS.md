@@ -18,3 +18,5 @@
 Фотографии команды взяты с официального сайта центра, портрет психиатра-нарколога из материалов проекта, портреты терапевта и гепатолога с открытых страниц врачей в социальных сетях.
 
 Шрифт Commissioner, SIL Open Font License 1.1, текст лицензии в `src/fonts/OFL.txt`.
+
+Версия 5: шрифт Source Serif 4 (Adobe, Frank Grießhammer), SIL Open Font License 1.1, файлы из Google Fonts в `src/v5fonts/`. Стили и скрипты из `src/v5kit/` — часть набора taste-skill 2.5.1 (github.com/Leonxlnx/taste-skill, лицензия MIT), изменённая под политику безопасности сайта.

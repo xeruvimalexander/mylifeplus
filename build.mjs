@@ -1,6 +1,7 @@
 // node build.mjs  ->  docs/ с нуля. Без зависимостей.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { layout, home3, home4, service, rehab, member, notFound, FAVICON } from './src/pages.mjs';
+import { layout5, home5, service5, team5 } from './src/v5.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -25,5 +26,15 @@ page('v4/index.html', { root: '../', home: '', ver: 4, title: TITLE, desc: DESC,
 for (const slug of Object.keys(PAGES)) { const r = slug === 'reabilitaciya', up = r ? '../' : '../../';
   page(`${r ? slug : `uslugi/${slug}`}/index.html`, { root: up, home: up, title: `${SERVICES[slug][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[slug].lead} Телефон ${FACTS.phone}.`, body: r ? rehab() : service(slug) }); }
 for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, { root: '../../', home: '../../', title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member(id) });
+// версия 5: свои страницы, свой набор (src/v5kit, копия taste-skill с правками под CSP), свои шрифты
+{ const v5 = p => out(`v5/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v5(f)), { recursive: true }); fs.writeFileSync(v5(f), s); };
+  for (const f of fs.readdirSync(src('v5kit'), { recursive: true })) if (/\.(js|css)$/.test(f)) put(`kit/${f.replaceAll('\\', '/')}`, fs.readFileSync(src(`v5kit/${f}`)));
+  for (const f of fs.readdirSync(src('v5fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v5fonts/${f}`)));
+  put('v5.css', fs.readFileSync(src('css/v5.css'))); put('head.js', fs.readFileSync(src('js/v5head.js')));
+  const go = (f, r, o, moments) => put(f, layout5({ r, R: `${r}../`, moments, ...o }));
+  go('index.html', '', { title: 'MyLife+: помощь при зависимости в Кишинёве', desc: DESC, body: home5('', '../') }, ['photo-chapters', 'picture-develops']);
+  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya' ? '../' : '../../';
+    go(`${s === 'reabilitaciya' ? s : `uslugi/${s}`}/index.html`, r, { title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: service5(s, r, `${r}../`), here: s === 'reabilitaciya' ? 'Реабилитация' : 'Услуги' }, ['picture-develops']); }
+  go('komanda/index.html', '../', { title: 'Команда центра MyLife+ в Кишинёве', desc: 'Врачи, равные консультанты, социальные работники и руководители программ центра MyLife+.', body: team5('../', '../../'), here: 'Команда' }, []); }
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');

@@ -8,6 +8,6 @@ test('каждая заявка честно говорит, что никуда
   for (const p of ['index.html', 'v3/index.html']) for (const [s] of page(p).matchAll(/<form class="req"[\s\S]*?<\/form>/g)) assert.match(s, /role="status"[^>]*>[^<]*никуда не уходит/);
 });
 test('защита «Скрыть сайт» загружается раньше всего на каждой странице', () => {
-  const d = new URL('../docs/', import.meta.url), all = fs.readdirSync(d, { recursive: true }).map(String).filter(f => f.endsWith('.html')); assert.ok(all.length > 20);
-  for (const f of all) { const h = fs.readFileSync(new URL(f.replaceAll(String.fromCharCode(92), '/'), d), 'utf8'), g = h.indexOf('guard.js'); assert.ok(g > 0 && g < h.indexOf('site.js'), f); }
+  const d = new URL('../docs/', import.meta.url), all = fs.readdirSync(d, { recursive: true }).map(String).filter(f => f.endsWith('.html') && !f.includes('.taste-skill')); assert.ok(all.length > 20);
+  for (const f of all) { const h = fs.readFileSync(new URL(f.replaceAll(String.fromCharCode(92), '/'), d), 'utf8'), first = h.match(/<script\b[^>]*>/); assert.match(first?.[0] ?? '', /src="[^"]*guard\.js(\?[^"]*)?"/, f); }
 });
