@@ -195,7 +195,7 @@ const CLOSE = (r, R) => `<footer class="footer closing footer--dark ground-inver
         <div class="span-4 stack-4"><a class="nav__logo" href="${r || './'}" aria-label="MyLife+, главная">${logo}</a>
           <p class="footer__lede">Центр общественной организации «Позитивная инициатива» в Кишинёве.</p></div>
 ${map(GROUPS, ([g, list]) => `        <div class="span-2 footer__col"><h3>${g}</h3><ul>${map(list, s => `<li><a href="${at(s, r)}">${t(SERVICES[s][0].replace(/, .*$/, ''))}</a></li>`)}</ul></div>`)}
-        <div class="span-2 footer__col"><h3>Сайт</h3><ul><li><a href="${r}komanda/">Команда</a></li><li><a href="${R}">Версия 4</a></li><li><a href="${R}v3/">Версия 3</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Сайт</h3><ul><li><a href="${r}komanda/">Команда</a></li><li><a href="${R}">Версия 4</a></li><li><a href="${R}v3/">Версия 3</a></li><li><a href="${R}v6/">Версия 6</a></li></ul></div>
       </div>
       <div class="footer__legal"><span>© 2026 MyLife+</span><span>Фотографии: Wikimedia Commons (CC0) и сотрудники центра. Карта: © участники OpenStreetMap (ODbL). Шрифты Source Serif 4 и Commissioner (OFL).</span></div>
     </div>
