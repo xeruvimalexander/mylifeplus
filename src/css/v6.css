@@ -106,6 +106,42 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 @keyframes v6-stroke { from { stroke-dashoffset: 1; } }
 @keyframes v6-ink { from { background-color: var(--sheet); color: var(--ink); } }
 
+/* страницы услуг, реабилитации и команды: тот же лист, только талон на приём вместо месяца */
+.v6-hero.v6-sub h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 0.92; }
+.v6-hand { margin-top: 12px; font: 400 clamp(22px, 2vw, 26px)/1.15 var(--f-hand); color: var(--sea-ink); }
+.v6-slip__body { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: clamp(18px, 2.4vw, 28px); padding: clamp(18px, 2.4vw, 26px); align-items: start; }
+.v6-slip__body--bare { grid-template-columns: minmax(0, 1fr); }
+.v6-print { margin: 0; padding: 8px 8px 10px; background: #fff; border: 1px solid var(--rule-2); box-shadow: 0 1px 0 var(--rule), 0 14px 22px -16px rgba(19, 33, 32, 0.45); }
+.v6-print__img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 18%; background: var(--rule-2); }
+.v6-print figcaption { margin-top: 6px; font: 400 19px/1.15 var(--f-hand); color: var(--sea-ink); }
+.v6-print figcaption a { text-decoration: none; }
+.v6-print figcaption a:hover { text-decoration: underline; }
+.v6-slip__rows > div { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 4px 14px; align-items: baseline; padding: 10px 0 12px; border-bottom: 1px solid var(--rule-2); }
+.v6-slip__rows > div:first-child { padding-top: 0; }
+.v6-slip__rows dt { font: 700 14px/1.2 var(--f-num); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.v6-slip__rows dd { margin: 0; font: 400 clamp(21px, 1.9vw, 25px)/1.15 var(--f-hand); color: var(--sea-ink); }
+.v6-slip__rows dd a { text-underline-offset: 3px; }
+.v6-slip__rows small { display: block; margin-top: 3px; font: 400 15px/1.35 var(--f-text); color: var(--muted); }
+.v6-urgent { max-width: 40em; margin-top: 24px; padding: 14px 18px; border: 2px solid var(--red); background: var(--sheet); font-size: 16px; }
+.v6-urgent a { color: var(--red-ink); font-weight: 600; white-space: nowrap; }
+.v6-said__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(28px, 5vw, 72px); align-items: start; }
+.v6-said__head p { margin-top: 16px; max-width: 30em; color: var(--muted); }
+.v6-said__pad { padding: 14px 22px 18px; background: var(--sheet) repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule-2) 33px 34px); background-position: 0 14px; border: 1px solid var(--rule); }
+.v6-said__pad li { font: 400 clamp(20px, 1.8vw, 23px)/34px var(--f-hand); color: var(--sea-ink); }
+.v6-said__pad li::before { content: "«"; }
+.v6-said__pad li::after { content: "»"; }
+.v6-does__list li { position: relative; padding: 14px 0 14px 38px; border-bottom: 1px solid var(--rule-2); font-size: 19px; }
+.v6-does__list li:first-child { border-top: 2px solid var(--ink); }
+/* галочка нарисована маркером: две линии рамки, без значков-символов */
+.v6-does__list li::before { content: ""; position: absolute; left: 4px; top: 21px; width: 16px; height: 8px; border-left: 3px solid var(--marker); border-bottom: 3px solid var(--marker); transform: rotate(-45deg); }
+/* на страницах услуг разделы короче, чем на главной: страница плотнее */
+.v6-sub ~ .v6-sec { padding-block: clamp(44px, 5.5vw, 80px); }
+.v6-steps__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 40px); }
+.v6-steps__list li { padding-top: 14px; border-top: 2px solid var(--ink); }
+.v6-steps__n { display: block; font: 800 clamp(3.2rem, 5vw, 4.4rem)/0.85 var(--f-num); color: var(--sea); font-variant-numeric: tabular-nums; }
+.v6-steps__list h3 { margin-top: 12px; }
+.v6-steps__list p { margin-top: 8px; color: var(--muted); max-width: 30em; }
+
 /* разделы */
 .v6-sec { padding-block: clamp(56px, 8vw, 112px); border-top: 1px solid var(--rule); }
 .v6-sec__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(28px, 5vw, 72px); align-items: end; margin-bottom: clamp(28px, 4vw, 48px); }
@@ -233,7 +269,7 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
 .v6-foot :focus-visible { outline-color: #fff; }
 
 @media (max-width: 1023px) {
-  .v6-hero__in, .v6-sec__head, .v6-notes__grid, .v6-tally { grid-template-columns: minmax(0, 1fr); }
+  .v6-hero__in, .v6-sec__head, .v6-notes__grid, .v6-tally, .v6-said__in { grid-template-columns: minmax(0, 1fr); }
   .v6-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 24px; }
   .v6-dir { grid-template-columns: minmax(0, 1fr); }
   .v6-form__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -260,6 +296,14 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
   /* «позвонить» остаётся названием ссылки, но видна только чёрная клетка: на неё можно нажать */
   .v6-cell__act { font-size: 0; }
   .v6-plan { display: block; }
+  .v6-hero.v6-sub h1 { font-size: 2.4rem; }
+  .v6-slip__body { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 14px; padding: 14px; }
+  .v6-slip__body--bare { grid-template-columns: minmax(0, 1fr); }
+  .v6-slip__rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 0 10px; }
+  .v6-slip__rows dd { font-size: 20px; }
+  .v6-slip__rows small { font-size: 14px; }
+  .v6-steps__list { grid-template-columns: minmax(0, 1fr); }
+  .v6-said__pad { padding-inline: 16px; }
   .v6-months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .v6-stages, .v6-names, .v6-form__fields { grid-template-columns: minmax(0, 1fr); }
   .v6-tally__list { columns: 1; }

@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { layout, home3, home4, service, rehab, member, notFound, FAVICON } from './src/pages.mjs';
 import { layout5, home5, service5, team5 } from './src/v5.mjs';
-import { page6 } from './src/v6.mjs';
+import { page6, shell6, service6, rehab6, member6 } from './src/v6.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -44,6 +44,12 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
   for (const f of fs.readdirSync(src('v6fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v6fonts/${f}`)));
   const css6 = fs.readFileSync(src('css/v6.css'), 'utf8'), head6 = fs.readFileSync(src('js/v6head.js'), 'utf8'), cal6 = fs.readFileSync(src('js/v6cal.js'), 'utf8');
   put('v6.css', css6); put('head.js', head6); put('cal.js', cal6);
-  put('index.html', page6({ v, w: crypto.createHash('sha1').update(css6 + head6 + cal6).digest('hex').slice(0, 8) })); }
+  const w6 = crypto.createHash('sha1').update(css6 + head6 + cal6).digest('hex').slice(0, 8);
+  put('index.html', page6({ v, w: w6 }));
+  // страницы услуг, реабилитации и команды в том же стиле: ссылки с главной v6 остаются в v6
+  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
+    put(`${r ? s : `uslugi/${s}`}/index.html`, shell6({ v, w: w6, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab6(R, S) : service6(s, R, S) })); }
+  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
+    put(`komanda/${id}/index.html`, shell6({ v, w: w6, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member6(id, R, S), zapisHref: `${to}#zapis` })); } }
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');
