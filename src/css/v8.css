@@ -235,7 +235,7 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
 .v8-app__screen { position: relative; height: 100%; padding: 52px 12px 0; overflow: hidden; border-radius: 35px 35px 0 0; background: linear-gradient(170deg, #0f6f6c 0%, #0a4d4e 55%, #083d3e 100%); color: #f2f8f7; }
 .v8-app__screen::before { content: ""; position: absolute; top: 12px; left: 50%; width: 84px; height: 24px; margin-left: -42px; border-radius: 12px; background: #06302f; }
 .v8-app__clock { text-align: center; font: 600 60px/1 var(--f-head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.v8-app__day { margin-top: 4px; text-align: center; font-size: 14px; color: #bfe3df; }
+.v8-app__day { margin-top: 4px; text-align: center; font-size: 14px; color: #dff3f0; }
 .v8-app__notes { display: grid; gap: 8px; margin-top: 22px; }
 .v8-app__notes li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; background: rgba(251, 253, 252, 0.94); color: var(--ink); box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.5); }
 .v8-app__ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--sea-ink); }
