@@ -2,6 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 import { layout, home3, home4, service, rehab, member, notFound, FAVICON } from './src/pages.mjs';
 import { layout5, home5, service5, team5 } from './src/v5.mjs';
+import { page6 } from './src/v6.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -38,5 +39,11 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
   for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya' ? '../' : '../../';
     go(`${s === 'reabilitaciya' ? s : `uslugi/${s}`}/index.html`, r, { title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: service5(s, r, `${r}../`), here: s === 'reabilitaciya' ? 'Реабилитация' : 'Услуги' }, ['picture-develops']); }
   go('komanda/index.html', '../', { title: 'Команда центра MyLife+ в Кишинёве', desc: 'Врачи, равные консультанты, социальные работники и руководители программ центра MyLife+.', body: team5('../', '../../'), here: 'Команда' }, []); }
+// версия 6: страница-календарь, свои стили, шрифты и cal.js; общий site.js (чат, запись, «Скрыть сайт»)
+{ const v6 = p => out(`v6/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v6(f)), { recursive: true }); fs.writeFileSync(v6(f), s); };
+  for (const f of fs.readdirSync(src('v6fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v6fonts/${f}`)));
+  const css6 = fs.readFileSync(src('css/v6.css'), 'utf8'), head6 = fs.readFileSync(src('js/v6head.js'), 'utf8'), cal6 = fs.readFileSync(src('js/v6cal.js'), 'utf8');
+  put('v6.css', css6); put('head.js', head6); put('cal.js', cal6);
+  put('index.html', page6({ v, w: crypto.createHash('sha1').update(css6 + head6 + cal6).digest('hex').slice(0, 8) })); }
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');
