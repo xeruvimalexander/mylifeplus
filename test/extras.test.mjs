@@ -37,8 +37,8 @@ test('версии 6, 7 и 9: на каждой странице реклама 
   }
 });
 test('версия 6: значок MyLife+ на листе календаря', () => {
-  const s = read('v6/index.html'), sheet = s.slice(s.indexOf('id="v6-sheet"'), s.indexOf('class="v6-sheet__head"'));
-  assert.match(sheet, /class="v6-sheet__brand"[\s\S]*class="v6-sheet__logo"[\s\S]*class="v6-logo__plus"/);
+  const s = read('v6/index.html'), sheet = s.slice(s.indexOf('class="v6-sheet__head v6-sheet__head--cal"'), s.indexOf('class="v6-wd"'));
+  assert.match(sheet, /id="v6-month"[\s\S]*class="v6-sheet__brand"[\s\S]*class="v6-sheet__logo"[\s\S]*class="v6-logo__plus"/);
 });
 test('версия 7: в списке услуг значки вместо фотографий, ночь в фирменных цветах', () => {
   const s = read('v7/index.html'), list = s.slice(s.indexOf('id="uslugi"'), s.indexOf('</section>', s.indexOf('id="uslugi"')));

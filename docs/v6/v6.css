@@ -69,12 +69,16 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v6-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
 
 .v6-sheet { background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 24px 40px -28px rgba(19, 33, 32, 0.35); }
-/* шапка настенного календаря: два кольца и знак MyLife+, как у фирменного календаря */
-.v6-sheet__brand { display: flex; justify-content: center; align-items: center; gap: clamp(28px, 6vw, 88px); padding: 14px 22px 12px; color: var(--ink); border-bottom: 1px solid var(--rule); }
-.v6-sheet__logo { display: block; width: 124px; height: auto; }
-.v6-sheet__ring { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 2px 3px rgba(19, 33, 32, 0.45); }
+/* шапка настенного календаря: маленький знак MyLife+ с двумя кольцами прямо на бирюзовой полосе, между месяцем и годом.
+   Знак белый целиком: красный плюс на бирюзовом почти не отличается по яркости */
+.v6-sheet__brand { display: flex; align-items: center; gap: 10px; align-self: center; color: #fff; }
+.v6-sheet__brand .v6-logo__plus { fill: #fff; }
+.v6-sheet__logo { display: block; width: 76px; height: auto; }
+.v6-sheet__ring { width: 9px; height: 9px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 2px rgba(19, 33, 32, 0.5); }
 .x-app { background: var(--paper); } .x-place { background: var(--sheet); border-top: 1px solid var(--rule); }
 .v6-sheet__head { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 22px 14px; background: var(--sea); color: #fff; }
+.v6-sheet__head--cal { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: baseline; gap: 16px; }
+.v6-sheet__head--cal .v6-sheet__year { justify-self: end; }
 .v6-sheet__month { font: 800 clamp(2.4rem, 4.4vw, 4rem)/0.9 var(--f-num); text-transform: uppercase; letter-spacing: 0.01em; }
 .v6-sheet__year { font: 700 clamp(1.4rem, 2.2vw, 2rem)/1 var(--f-num); }
 .v6-wd, .v6-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -287,6 +291,10 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
   .v6-nav { gap: 18px; }
 }
 @media (max-width: 759px) {
+  .v6-sheet__head--cal { grid-template-columns: 1fr auto; grid-template-areas: "brand brand" "month year"; row-gap: 10px; }
+  .v6-sheet__head--cal .v6-sheet__brand { grid-area: brand; justify-self: center; }
+  .v6-sheet__head--cal .v6-sheet__month { grid-area: month; }
+  .v6-sheet__head--cal .v6-sheet__year { grid-area: year; }
   body { font-size: 16px; }
   .v6-safe span { display: none; }
   .v6-bar { flex-wrap: wrap; gap: 4px 16px; min-height: 0; padding-block: 8px; }

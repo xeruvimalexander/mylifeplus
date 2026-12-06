@@ -41,8 +41,7 @@ function sheet(now) {
   const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push('');
   return `<div class="v6-sheet" id="v6-sheet" aria-labelledby="v6-month">
-        <div class="v6-sheet__brand" aria-hidden="true"><span class="v6-sheet__ring"></span><svg class="v6-sheet__logo" viewBox="0 0 282 100" width="124" height="44" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="${LOGO.word}"/><path class="v6-logo__plus" d="${LOGO.plus}"/></svg><span class="v6-sheet__ring"></span></div>
-        <div class="v6-sheet__head"><p class="v6-sheet__month" id="v6-month">${MONTHS[m]}</p><p class="v6-sheet__year" id="v6-year">${y}</p></div>
+        <div class="v6-sheet__head v6-sheet__head--cal"><p class="v6-sheet__month" id="v6-month">${MONTHS[m]}</p><div class="v6-sheet__brand" aria-hidden="true"><span class="v6-sheet__ring"></span><svg class="v6-sheet__logo" viewBox="0 0 282 100" width="76" height="27" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="${LOGO.word}"/><path class="v6-logo__plus" d="${LOGO.plus}"/></svg><span class="v6-sheet__ring"></span></div><p class="v6-sheet__year" id="v6-year">${y}</p></div>
         <div class="v6-wd" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div>
         <ol class="v6-grid" id="v6-grid">${cells.map((d, i) => `<li class="v6-cell${d ? '' : ' v6-cell--off'}${i % 7 > 4 ? ' v6-cell--we' : ''}"><span class="v6-cell__n">${d}</span></li>`).join('')}</ol>
         <ol class="v6-plan" id="v6-plan" aria-label="План на ближайшие дни">
