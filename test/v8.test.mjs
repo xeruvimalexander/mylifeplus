@@ -82,9 +82,14 @@ test('версия 8: поля ввода только в форме запис�
 });
 test('версия 8: фотографии только свои, подпись только из списка команды', () => {
   const names = new Set(Object.values(PEOPLE).map(p => p.name));
+  // реклама приложения в подвале: QR и значки магазинов, свои файлы с точной подписью
+  const APP = { 'app-qr.svg': 'QR-код приложения MyLife+', 'app-store-ru.svg': 'Загрузить в App Store', 'google-play-ru.svg': 'Скачать в Google Play' };
   for (const f of pages) {
     const s = read(f);
+    assert.equal((s.match(/<img\b[^>]*\ssrc="(\.\.\/)+img\/(app-qr|app-store-ru|google-play-ru)\.svg"/g) || []).length, 3, `${f}: реклама приложения`);
     for (const m of s.matchAll(/<img\b[^>]*>/g)) {
+      const one = m[0].match(/\ssrc="(?:\.\.\/)+img\/([a-z-]+\.svg)"/)?.[1];
+      if (one && APP[one]) { assert.ok(m[0].includes(` alt="${APP[one]}"`) && !/\ssrcset=/.test(m[0]), `${f}: ${one}`); continue; }
       const tag = m[0], src = tag.match(/\ssrc="([^"]*)"/)[1], set = (tag.match(/\ssrcset="([^"]*)"/)?.[1] ?? '').split(',').map(x => x.trim().split(' ')[0]).filter(Boolean);
       for (const u of [src, ...set]) assert.match(u, /^(\.\.\/)+img\/(doc|team)-[a-z0-9-]+\.webp$/, `${f}: ${u}`);
       const alt = tag.match(/\salt="([^"]*)"/)?.[1];

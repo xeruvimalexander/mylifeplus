@@ -29,6 +29,37 @@
     needs.forEach(b => b.addEventListener('click', () => choose(b.dataset.v8Need)));
   }
 
+  // реклама приложения: уведомления дня приходят по одному сверху, старые сдвигаются вниз, часы идут к времени уведомления.
+  // Крутится по кругу, только пока блок на экране. Без GSAP и при «уменьшить движение» остаётся готовый кадр из разметки
+  const phone = $('.v8-app__phone');
+  if (phone && g && window.ScrollTrigger && !calm) {
+    const notes = $$('.v8-app__notes li', phone), clock = $('.v8-app__clock', phone);
+    try {
+      const mins = notes.map(li => { const [h, m] = $('time', li).textContent.split(':'); return Number(h) * 60 + Number(m); });
+      const fmt = v => { const m = Math.round(v) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+      phone.classList.add('is-live');
+      const hts = notes.map(li => li.offsetHeight + 8), STEP = 2.4, KEEP = 3;
+      const below = (j, i) => hts.slice(j + 1, i + 1).reduce((a, b) => a + b, 0); // сколько места заняли уведомления новее j
+      g.set(notes, { autoAlpha: 0, y: -28, scale: 0.94 });
+      const o = { m: mins[0] }, tick = () => { clock.textContent = fmt(o.m); };
+      const loop = g.timeline({ paused: true, repeat: -1, repeatDelay: 0.3 });
+      notes.forEach((li, i) => {
+        const at = 0.3 + i * STEP;
+        if (i) loop.to(o, { m: mins[i], duration: 0.9, ease: 'power1.inOut', onUpdate: tick }, at - 0.9);
+        notes.slice(0, i).forEach((p, j) => { const k = i - j; loop.to(p, { y: below(j, i), scale: 1 - k * 0.03, autoAlpha: k < KEEP ? 1 - k * 0.18 : 0, duration: 0.55, ease: 'power3.inOut' }, at); });
+        loop.to(li, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out' }, at);
+      });
+      // ночь: уведомления уходят, часы докручиваются до утра, круг начинается заново
+      const end = 0.3 + notes.length * STEP + 0.8;
+      loop.to(notes, { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, end)
+        .to(o, { m: mins[0] + 1440, duration: 1.1, ease: 'power2.inOut', onUpdate: tick }, end + 0.2)
+        .set(notes, { y: -28, scale: 0.94 }, end + 1.4);
+      window.ScrollTrigger.create({ trigger: phone, start: 'top bottom', end: 'bottom top', onToggle: s => (s.isActive ? loop.play() : loop.pause()) });
+    } catch {
+      phone.classList.remove('is-live'); g.set(notes, { clearProps: 'all' }); clock.textContent = notes[0] ? $('time', notes[0]).textContent : clock.textContent;
+    }
+  }
+
   if (!g || !window.ScrollTrigger || !html.classList.contains('v8-anim')) return;
   const ST = window.ScrollTrigger;
   try {

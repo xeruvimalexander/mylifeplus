@@ -39,10 +39,11 @@ const faceOf = p => { const f = p?.face ?? p?.team?.[2]; return f ? Object.keys(
 const own = (p, id) => Boolean(id) && C.PEOPLE[id].name === p.team[0];
 const named = (p, id, R) => own(p, id) ? `<a href="${who(id, R)}">${t(p.team[0])}</a>` : t(p.team[0]);
 
-// лента из брендбука: поднимается слева направо и переходит в стрелку 45°. Две формы: широкая и для телефона
+// лента из брендбука на заднем фоне первого экрана: поднимается слева направо и переходит в стрелку 45°.
+// Две формы (широкая и для телефона), обе лежат слоем под текстом и не выходят за первый экран
 const RIBBON = {
-  wide: { box: '0 0 520 560', body: 'M30 600 C 70 500, 140 420, 230 350 S 380 200, 460 112', head: 'M372 96 H 478 V 202', w: 52 },
-  narrow: { box: '0 0 400 150', body: 'M-20 146 C 110 146, 210 128, 282 92 S 336 50, 352 34', head: 'M300 24 H 362 V 86', w: 28 },
+  wide: { box: '0 -30 1440 550', body: 'M-80 600 C 240 560, 560 470, 820 340 S 1200 156, 1290 66', head: 'M1182 44 H 1312 V 174', w: 64 },
+  narrow: { box: '0 0 400 640', body: 'M-40 700 C 40 600, 150 520, 200 400 S 270 170, 330 110', head: 'M264 96 H 344 V 176', w: 40 },
 };
 const ribbon = k => { const r = RIBBON[k]; return `<svg class="v8-rib v8-rib--${k}" viewBox="${r.box}" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false"><path class="v8-rib__body" d="${r.body}" stroke-width="${r.w}"/><path class="v8-rib__head" d="${r.head}" stroke-width="${r.w}"/></svg>`; };
 
@@ -58,11 +59,12 @@ const NEEDS = [
 for (const [k, , list] of NEEDS) { safe(k); for (const s of list) if (!SERVICES[s]) throw new Error(`v8: нет услуги ${s}`); }
 const GO = '<svg class="v8-go" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 12 L12 4 M6 4 H12 V10"/></svg>';
 
-const card = (slug, R, S) => {
+// карточка без фотографии: имя врача остаётся строкой
+const card = (slug, R) => {
   const p = C.PAGES[slug], id = faceOf(p), face = p && own(p, id);
   // ранг подходящего направления: data-v8-<ключ>="место в списке"
   const ranks = NEEDS.map(([k, , list]) => list.includes(slug) ? ` data-v8-${k}="${list.indexOf(slug)}"` : '').join('');
-  return `<li class="v8-card${face ? ' v8-card--face' : ''}"${ranks}><a href="${svc(slug, R)}">${face ? photo(id, S, { cls: 'v8-card__ph', alt: false, sizes: '64px' }) : ''}<span class="v8-card__t">${t(SERVICES[slug][0])}</span><span class="v8-card__s">${t(p?.say ?? '')}</span>${face ? `<span class="v8-card__who">${t(C.PEOPLE[id].name)}</span>` : ''}${GO}</a></li>`;
+  return `<li class="v8-card"${ranks}><a href="${svc(slug, R)}"><span class="v8-card__t">${t(SERVICES[slug][0])}</span><span class="v8-card__s">${t(p?.say ?? '')}</span>${face ? `<span class="v8-card__who">${t(C.PEOPLE[id].name)}</span>` : ''}${GO}</a></li>`;
 };
 
 const pick = (R, S) => `<section class="v8-sec v8-pick" id="uslugi" aria-labelledby="uslugi-h">
@@ -70,7 +72,7 @@ const pick = (R, S) => `<section class="v8-sec v8-pick" id="uslugi" aria-labelle
       <div class="v8-head" data-v8-rise><h2 id="uslugi-h">Что беспокоит?</h2><p>Нажмите, и нужные врачи и услуги выйдут вперёд. Ко всем специалистам записывает один администратор: ${tel()}.</p></div>
       <div class="v8-need js-only" role="group" aria-label="Что беспокоит">${map(NEEDS, ([k, n]) => `<button type="button" data-v8-need="${k}" aria-pressed="false">${t(n)}</button>`)}</div>
       <p class="v8-pick__status js-only" id="v8-status" role="status">Показаны все ${Object.keys(SERVICES).length} направлений.</p>
-      <ul class="v8-cards" id="v8-cards">${map(Object.keys(SERVICES), s => card(s, R, S))}</ul>
+      <ul class="v8-cards" id="v8-cards">${map(Object.keys(SERVICES), s => card(s, R))}</ul>
     </div>
   </section>`;
 
@@ -141,7 +143,7 @@ const zapis = (pick = '') => `<section class="v8-sec v8-zapis" id="zapis" aria-l
 // первый экран: на главной лента, на внутренних страницах карточка с фото и строками «к кому», «где»
 const urgent = u => u ? `<p class="v8-urgent">${t(u[0])} <a href="tel:${safe(u[1], DIGITS)}">${t(u[2])}</a></p>` : '';
 const hero = ({ h1, lead, act, actHref = '#zapis', side = '', role = '', note = '', facts = '', sub = true }) => `<section class="v8-hero${sub ? ' v8-hero--sub' : ''}" aria-labelledby="h">
-    ${sub ? '' : ribbon('wide')}
+    ${sub ? '' : ribbon('wide') + ribbon('narrow')}
     <div class="v8-wrap v8-hero__in">
       <div class="v8-hero__text">
         <h1 id="h">${words(h1)}</h1>${role ? `\n        <p class="v8-role" data-v8-hero>${t(role)}</p>` : ''}
@@ -150,7 +152,6 @@ const hero = ({ h1, lead, act, actHref = '#zapis', side = '', role = '', note = 
       </div>
       ${side}
     </div>
-    ${sub ? '' : ribbon('narrow')}
   </section>`;
 
 const FACTS3 = [['Без постановки на учёт', 'медицинская тайна'], ['Тест на ВИЧ за 15–⁠20 минут', 'экспресс-тест из пальца'], ['Детокс в дневном стационаре', 'рядом врач']];
@@ -187,7 +188,7 @@ const steps = list => `<section class="v8-sec v8-path" aria-labelledby="steps-h"
 const more = (R, S, skip) => `<section class="v8-sec v8-pick v8-pick--more" aria-labelledby="more-h">
     <div class="v8-wrap">
       <div class="v8-head" data-v8-rise><h2 id="more-h">Что ещё есть в центре</h2><p>Если понадобится другой специалист, записывает тот же администратор: ${tel()}.</p></div>
-      <ul class="v8-cards">${map(Object.keys(SERVICES).filter(s => s !== skip), s => card(s, R, S))}</ul>
+      <ul class="v8-cards">${map(Object.keys(SERVICES).filter(s => s !== skip), s => card(s, R))}</ul>
     </div>
   </section>`;
 
@@ -229,6 +230,26 @@ export function member8(id, R, S) {
   ${people(R, S, id)}`;
 }
 
+// реклама приложения в подвале: заголовок, QR и магазины доступны всем; телефон с уведомлениями дня только картинка (aria-hidden).
+// Без скриптов и при «уменьшить движение» виден готовый кадр; motion.js по кругу выводит уведомления, пока блок на экране
+const STORES = [['https://apps.apple.com/md/app/mylife/id6479359654', 'app-store', 'Загрузить в App Store'], ['https://play.google.com/store/apps/details?id=md.com.patientcabinetsi', 'google-play', 'Скачать в Google Play']];
+for (const [, k] of STORES) safe(k);
+const app = S => `<section class="v8-app" aria-labelledby="app-h">
+    <div class="v8-wrap"><div class="v8-app__card">
+      <svg class="v8-app__rib" viewBox="0 0 900 420" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M-40 470 C 160 450, 340 400, 470 320 S 610 190, 690 110" stroke-width="44"/><path d="M612 94 H 706 V 188" stroke-width="44"/></svg>
+      <div class="v8-app__text">
+        <p class="v8-app__kick">Приложение MyLife+</p>
+        <h2 id="app-h">Врач на расстоянии сообщения</h2>
+        <p class="v8-app__lead">${t('Напомнит про приём и лекарство и передаст ответ специалиста.')}</p>
+        <div class="v8-app__get"><img class="v8-app__qr" src="${S}img/app-qr.svg" alt="QR-код приложения MyLife+" width="112" height="112" loading="lazy"><div><p>Наведите камеру или скачайте</p><p class="v8-app__stores">${map(STORES, ([u, k, n]) => `<a href="${u}" rel="noopener noreferrer"><img src="${S}img/${k}-ru.svg" alt="${n}" width="156" height="47" loading="lazy"></a>`)}</p></div></div>
+      </div>
+      <div class="v8-app__phone" aria-hidden="true"><div class="v8-app__screen">
+        <p class="v8-app__clock">${t(C.NOTES[0][1])}</p><p class="v8-app__day">Сегодня</p>
+        <ul class="v8-app__notes">${map(C.NOTES, ([i, h, a, b]) => `<li><span class="v8-app__ic"><svg viewBox="0 0 24 24"><path d="${C.ICONS[i]}"/></svg></span><span class="v8-app__msg"><b>${t(a)}</b>${t(b)}</span><time>${t(h)}</time></li>`)}</ul>
+      </div></div>
+    </div></div>
+  </section>`;
+
 // общая оболочка: шапка с 112 и «Скрыть сайт» до меню, подвал, скрипты (guard.js первым, GSAP и motion.js после site.js)
 export function shell8({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) {
   const html = `<!doctype html>
@@ -264,6 +285,7 @@ export function shell8({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
   ${body}
 </main>
 <footer class="v8-foot">
+  ${app(S)}
   <div class="v8-wrap v8-foot__in">
     <div><p class="v8-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
