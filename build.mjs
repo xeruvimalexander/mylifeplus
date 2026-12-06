@@ -4,6 +4,7 @@ import { layout, home3, home4, service, rehab, member, notFound, FAVICON } from 
 import { layout5, home5, service5, team5 } from './src/v5.mjs';
 import { page6, shell6, service6, rehab6, member6 } from './src/v6.mjs';
 import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
+import { build8 } from './src/v8.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -63,5 +64,8 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell7({ v, w: w7, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab7(R, S) : service7(s, R, S) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell7({ v, w: w7, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member7(id, R, S), zapisHref: `${to}#zapis` })); } }
+// версия 8: «Лента и подбор» на GSAP (src/v8vendor — файлы пакета gsap 3.15.1 без изменений); общий site.js и шрифты
+{ const put = (f, s) => { fs.mkdirSync(path.dirname(out(`v8/${f}`)), { recursive: true }); fs.writeFileSync(out(`v8/${f}`), s); };
+  build8({ v, put, read: (f, enc) => fs.readFileSync(src(f), enc), hash: s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8) }); }
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');
