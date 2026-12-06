@@ -272,7 +272,7 @@ export function shell6({ v, w, R, S, title, desc, body, cal = false, zapisHref =
   <div class="v6-wrap v6-foot__in">
     <div><p class="v6-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">Тестовый сайт: <a href="${S}v3/">версия 3</a> · <a href="${S}">версия 4</a> · <a href="${S}v5/">версия 5</a> · ${R ? `<a href="${R}">версия 6</a>` : '<span aria-current="page">версия 6</span>'} · <a href="${S}v7/">версия 7</a> · <a href="${S}v8/">версия 8</a></p></div>
+    <div><p>Опасно прямо сейчас? Звоните <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">Тестовый сайт: <a href="${S}v3/">версия 3</a> · <a href="${S}">версия 4</a> · <a href="${S}v5/">версия 5</a> · ${R ? `<a href="${R}">версия 6</a>` : '<span aria-current="page">версия 6</span>'} · <a href="${S}v7/">версия 7</a> · <a href="${S}v8/">версия 8</a> · <a href="${S}v9/">версия 9</a></p></div>
   </div>
 </footer>
 <script src="${S}site.js?v=${v}" defer></script>${cal ? `\n<script src="${R}cal.js?v=${w}" defer></script>` : ''}
