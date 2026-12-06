@@ -1,5 +1,5 @@
 // Версия 9: «Узел». Первый экран — красно-белый шнур в 3D (knot.js на three.js), завязанный в узел; при прокрутке он распутывается.
-// В разделе о реабилитации — генеративный рисунок из 695 нитей (threads.js). Остальное — спокойные плотные разделы, настоящие фото команды.
+// Реабилитация — спокойный график девяти месяцев: этапы строками, полосы по месяцам. Остальное — плотные разделы, настоящие фото команды.
 // Тексты только из content.mjs и facts.js. Разметка без style= и без встроенных скриптов: так требует CSP сайта.
 // Свои классы начинаются с v9-: общий site.js ищет .log, .say, .pad, .msg, .req, .menu по всей странице.
 // R — путь до docs/v9/, S — путь до docs/ (там guard.js, site.js и фотографии).
@@ -7,6 +7,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
+import { appAd, place, versions } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -65,13 +66,26 @@ const book = (R, skip = '') => `<section class="v9-sec v9-list" id="uslugi" aria
     </div>
   </section>`;
 
-// реабилитация: генеративный рисунок из 695 нитей, этапы и опубликованные итоги
+// реабилитация: график девяти месяцев. Слева этап и что в нём происходит, справа полоса по месяцам (сетка из 36 недель-четвертей),
+// под полосой короткое пояснение. Полосы растут один раз, когда график виден (data-x-grow, общий site.js); без скриптов видны сразу.
+// Ниже — опубликованные итоги: 695 крупно, остальные числа рядом
+const KIND = ['d', 'a', 'p', 'b', 'r']; // детокс, первые три месяца, три дня дома, ещё три месяца, возвращение
+if (C.PATH.length !== KIND.length) throw new Error('v9: этапов реабилитации должно быть пять');
 const nine = (R, more = true) => `<section class="v9-sec v9-path" id="put" aria-labelledby="put-h">
     <div class="v9-wrap">
-      ${head('put-h', 'Девять месяцев в Берёзках', `Реабилитация в терапевтическом сообществе: ${t(F.rehabPlace)}. Программа только добровольная. Её прошли 695 человек: на рисунке по нити на каждого.`, ' v9-head--row')}
-      <div class="v9-threads" aria-hidden="true"><canvas></canvas><ol class="v9-months">${Array.from({ length: 9 }, (_, i) => `<li>${i + 1}</li>`).join('')}</ol></div>
-      <ol class="v9-stages">${map(C.PATH, ([title, , when, text]) => `<li><p class="v9-stages__when">${t(when)}</p><h3>${t(title)}</h3><p>${t(text)}</p></li>`)}</ol>
-      <div class="v9-tally"><h3>Итоги, которые опубликовала организация</h3><ul>${map([['695', 'прошли программу'], ...C.AFTER], ([n, s]) => `<li><b>${t(n)}</b><span>${t(s)}</span></li>`)}</ul></div>
+      ${head('put-h', 'Девять месяцев в Берёзках', `Реабилитация в терапевтическом сообществе: ${t(F.rehabPlace)}. Программа только добровольная. Так она идёт, месяц за месяцем.`, ' v9-head--row')}
+      <div class="v9-plan" data-x-grow>
+        <ol class="v9-plan__months" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<li>${i + 1}<span> мес.</span></li>`).join('')}</ol>
+        <ol class="v9-plan__rows">${map(C.PATH, ([title, short, when, text], i) => `<li class="v9-plan__row">
+          <div class="v9-plan__name"><p class="v9-plan__when">${t(when)}</p><h3>${t(title)}</h3><p>${t(text)}</p></div>
+          <div class="v9-plan__lane"><div class="v9-plan__track" aria-hidden="true"><span class="v9-plan__bar v9-plan__bar--${KIND[i]}"></span></div><p class="v9-plan__note">${t(short)}</p></div>
+        </li>`)}</ol>
+      </div>
+      <div class="v9-sum">
+        <p class="v9-sum__cap">Итоги, которые опубликовала организация</p>
+        <p class="v9-sum__big"><b>695</b><span>человек прошли программу</span></p>
+        <ul class="v9-sum__list">${map(C.AFTER, ([n, s]) => `<li><b>${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+      </div>
       ${more ? `<p class="v9-more"><a class="v9-link" href="${R}reabilitaciya/">Как устроена программа и как на неё попасть</a></p>` : ''}
     </div>
   </section>`;
@@ -200,9 +214,9 @@ export function member9(id, R, S) {
   ${people(R, S, id)}`;
 }
 
-// оболочка: 112 и «Скрыть сайт» первыми, подвал, скрипты. knot.js — только на главной, threads.js — там, где есть рисунок нитей
+// оболочка: 112 и «Скрыть сайт» первыми, подвал, скрипты. knot.js — только на главной
 export function shell9({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) {
-  const knot = body.includes('class="v9-knot"'), threads = body.includes('class="v9-threads"');
+  const knot = body.includes('class="v9-knot"');
   const html = `<!doctype html>
 <html lang="ru">
 <head>
@@ -234,15 +248,17 @@ export function shell9({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 </header>
 <main id="top">
   ${body}
+  ${appAd(S)}
+  ${place(S, 'map-cuza-paper')}
 </main>
 <footer class="v9-foot">
   <div class="v9-wrap v9-foot__in">
     <div><p class="v9-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v9-sos" href="tel:112">112</a></p><p class="v9-foot__small">Тестовый сайт: <a href="${S}v3/">версия 3</a> · <a href="${S}">версия 4</a> · <a href="${S}v5/">версия 5</a> · <a href="${S}v6/">версия 6</a> · <a href="${S}v7/">версия 7</a> · <a href="${S}v8/">версия 8</a> · ${R ? `<a href="${R}">версия 9</a>` : '<span aria-current="page">версия 9</span>'}</p><p class="v9-foot__small">3D: three.js (MIT). Шрифты Literata и Commissioner (OFL).</p></div>
+    <div><p>Опасно прямо сейчас? Звоните <a class="v9-sos" href="tel:112">112</a></p><p class="v9-foot__small">${versions(S, R, '9')}</p><p class="v9-foot__small">3D: three.js (MIT). Шрифты Literata и Commissioner (OFL).</p></div>
   </div>
 </footer>
-<script src="${S}site.js?v=${v}" defer></script>${threads ? `\n<script src="${R}threads.js?v=${w}" defer></script>` : ''}${knot ? `\n<script type="module" src="${R}knot.js?v=${w}"></script>` : ''}
+<script src="${S}site.js?v=${v}" defer></script>${knot ? `\n<script type="module" src="${R}knot.js?v=${w}"></script>` : ''}
 </body>
 </html>
 `;

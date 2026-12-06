@@ -22,8 +22,9 @@ const qr = root => `<img class="qr" src="${root}img/app-qr.svg" alt="QR-код �
 const get = root => `<div class="get">${qr(root)}<div><p>${t('Наведите камеру или скачайте')}</p>${stores(root)}</div></div>`;
 const where = (s, root) => `${root}${s === 'reabilitaciya' ? '' : 'uslugi/'}${s}/`;
 
-export function layout({ root, home, title, desc, body, v, site, ver = 0 }) {
-  const links = map([...(ver ? [NAV] : []), ...REST], ([id, n]) => `<a href="${home}#${id}">${n}</a>`), zapis = `${body.includes('id="zapis"') ? '' : home}#zapis`;
+// nav: false — страница выбора версий: без меню разделов, но с 112, «Скрыть сайт» и подвалом
+export function layout({ root, home, title, desc, body, v, site, ver = 0, nav = true }) {
+  const links = nav ? map([...(ver ? [NAV] : []), ...REST], ([id, n]) => `<a href="${home}#${id}">${n}</a>`) : '', zapis = `${body.includes('id="zapis"') ? '' : home}#zapis`;
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -46,14 +47,14 @@ export function layout({ root, home, title, desc, body, v, site, ver = 0 }) {
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root}v3/"${ver === 3 ? ' aria-current="page"' : ''}><em>версия </em>3<span>, рассвет</span></a> <a href="${root || './'}"${ver === 4 ? ' aria-current="page"' : ''}><em>версия </em>4<span>, плюс</span></a> <a href="${root}v5/"><em>версия </em>5<span>, строгая</span></a> <a href="${root}v6/"><em>версия </em>6<span>, календарь</span></a> <a href="${root}v7/"><em>версия </em>7<span>, ночь</span></a> <a href="${root}v8/"><em>версия </em>8<span>, лента</span></a> <a href="${root}v9/"><em>версия </em>9<span>, узел</span></a></span></aside>
+<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root || './'}"${nav ? '' : ' aria-current="page"'}>все<span> версии</span></a> ${VERSIONS.map(([h, n, name]) => `<a href="${root}${h}"${ver === +n ? ' aria-current="page"' : ''}><em>версия </em>${n}<span>, ${name}</span></a>`).join(' ')}</span></aside>
 <header class="top">
 <a class="logo" href="${home || './'}" aria-label="MyLife+, на главную">${logo}</a>
-<nav class="nav" aria-label="Разделы">${links}</nav>
+${nav ? `<nav class="nav" aria-label="Разделы">${links}</nav>` : ''}
 <a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть<span> сайт</span></a>
 ${tel('tel', ICON + F.phone)}
 <a class="btn s" href="${zapis}">Записаться</a>
-<details class="menu"><summary>Меню</summary><nav aria-label="Меню">${links}<a class="btn" href="${zapis}">Записаться</a><p>«Скрыть сайт» откроет прогноз погоды. История браузера при этом не стирается.</p></nav></details>
+${nav ? `<details class="menu"><summary>Меню</summary><nav aria-label="Меню">${links}<a class="btn" href="${zapis}">Записаться</a><p>«Скрыть сайт» откроет прогноз погоды. История браузера при этом не стирается.</p></nav></details>` : ''}
 </header>
 <main id="main">
 ${body}
@@ -224,37 +225,19 @@ const shot = p => p.face ?? p.shot, whom = p => p.face ? p.team[0] : 'фото �
 const DOCS_M = root => `<div class="d4">
 <ul>${map(inGroup('doc'), ([s, [n]]) => { const p = C.PAGES[s]; return `<li><a href="${where(s, root)}"><img src="${root}img/${shot(p)}.webp" alt="" width="645" height="860" loading="lazy"><span><b>${n}</b><em>${t(whom(p))}</em></span>${GO}</a></li>`; })}</ul></div>`;
 
-// ===== Версия 4. «Моя жизнь +»: страница складывается, как сумма =====
-export const home4 = root => `<section class="sum">
-<h1>Моя жизнь ${SIGN}</h1>
-<div class="sum-pic" aria-hidden="true">${map(C.WISHES, (w, i) => pic(w.pic, root, '(min-width:900px) 72vw, 140vw', i ? '' : ' class="grow"'))}</div>
-<div class="panes">${map(C.WISHES, (w, i) => `<div class="pane${i ? '' : ' on'}"><p class="big">${t(w.name)}</p><p class="lead">${t(w.say)}</p><p class="acts"><a class="btn" href="${where(w.to, root)}#zapis">Записаться<span>&nbsp;${SERVICES[w.to][1]}</span></a>${tel('btn w')}</p></div>`)}</div>
-<div class="wish js-only" role="group" aria-label="Чего не хватает">${map(C.WISHES, (w, i) => `<button type="button" aria-pressed="${!i}"><b>${t(w.name)}</b><span>${t(w.who)}</span>${GO}</button>`)}</div>
-</section>
-
-<section class="rows wrap" id="uslugi">
-<div>${plusHead('Врач, который не осудит', 'Выберите, с кем поговорить. Можно прийти без диагноза и без направления.')}
-<div class="docs4">${map(inGroup('doc'), ([s, [n]]) => { const p = C.PAGES[s]; return `<figure><img class="notch" src="${root}img/${shot(p)}.webp" alt="" width="645" height="860" loading="lazy"><figcaption><b>${t(whom(p))}</b> <span>${n}</span></figcaption></figure>`; })}</div></div>
-<ul>${map(inGroup('doc'), ([s, [n]]) => `<li><a href="${where(s, root)}"><b>${n}</b><span>${t(C.PAGES[s].say)}</span>${GO}</a></li>`)}</ul>
-</section>
-${DOCS_M(root)}
-
-${CROSS(root)}
-
-${POLL()}
-
-${STATS(root)}
-
-${TEAM(root)}
-
-${CHAT4()}
-
-<section class="book total" id="zapis"><div class="wrap">
-<h2 class="total-h"><i aria-hidden="true">=</i>${t('Жизнь, в которой вы не одни')}</h2>
-${form('', 'Записаться или просто спросить')}
-${CONTACTS()}</div></section>
-${ASK()}
-${app(root)}`;
+// ===== Главная: выбор тестовой версии. Версии 4 и 5 удалены по просьбе пользователя (2026-12-06) =====
+export const VERSIONS = [
+  ['v3/', '3', 'рассвет', 'Берег от ночи до утра на первом экране, опрос о самочувствии, команда стеной.'],
+  ['v6/', '6', 'календарь', 'Трезвость считают по дням: лист месяца, план приёма, справочник телефонов.'],
+  ['v7/', '7', 'ночь', 'Сообщение в три часа ночи: чат на первом экране, услуги списком, фирменные цвета.'],
+  ['v8/', '8', 'лента', 'Фирменная стрелка и подбор услуг по тому, что беспокоит.'],
+  ['v9/', '9', 'узел', 'Объёмный шнур на первом экране, спокойные разделы, фотографии команды.'],
+];
+export const chooser = root => `<section class="pick-v wrap" aria-labelledby="pick-h">
+<h1 id="pick-h">Тестовые версии сайта MyLife+</h1>
+<p class="lead">${t('Выберите версию. Тексты и врачи везде одни и те же, отличаются оформление и порядок блоков.')}</p>
+<ul class="pick-v__list">${map(VERSIONS, ([h, n, name, say]) => `<li><a href="${root}${h}"><b>${n}</b><span><strong>${t(`Версия ${n}, ${name}`)}</strong>${t(say)}</span>${GO}</a></li>`)}</ul>
+</section>`;
 
 const others = (slug, root) => `<nav class="others wrap" aria-label="Другие услуги"><h2>Другие услуги</h2><p>${map(Object.entries(SERVICES).filter(([s]) => s !== slug), ([s, [n]]) => `<a href="${where(s, root)}">${t(n)}</a>`)}</p></nav>`;
 

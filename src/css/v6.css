@@ -14,6 +14,11 @@
   --paper: #f2f6f4; --sheet: #fbfdfc; --tint: #e6f3f0; --ink: #132120; --muted: #47524f; --sea: #007a78; --sea-ink: #0b5a5c; --marker: #159a94; --rule: #cbd9d5; --rule-2: #e0ebe8; --red: #e0312b; --red-ink: #bd2019;
   --f-num: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif; --f-text: "Golos Text", "Segoe UI", sans-serif; --f-hand: "Neucha", "Segoe Print", cursive;
   --gut: clamp(16px, 4vw, 56px); --max: 1320px; --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  /* общие блоки «Приложение» и «Как нас найти» (extras.css) */
+  --x-max: var(--max); --x-gut: var(--gut); --x-head: var(--f-num); --x-num: var(--f-num); --x-text: var(--f-text); --x-h2-weight: 800;
+  --x-ink: var(--ink); --x-muted: var(--muted); --x-kick: var(--sea-ink); --x-link: var(--sea-ink); --x-line: var(--rule);
+  --x-card: #b6e8e3; --x-rib: #95d6ce; --x-phone: #06302f; --x-screen-a: #0f7a77; --x-screen-b: #083d3e; --x-icon: var(--sea);
+  --x-map-bg: #e3f3f1; --x-street: #1f5753; --x-pin: #06302f; --x-radius: 0;
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -64,6 +69,11 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v6-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
 
 .v6-sheet { background: var(--sheet); border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 24px 40px -28px rgba(19, 33, 32, 0.35); }
+/* шапка настенного календаря: два кольца и знак MyLife+, как у фирменного календаря */
+.v6-sheet__brand { display: flex; justify-content: center; align-items: center; gap: clamp(28px, 6vw, 88px); padding: 14px 22px 12px; color: var(--ink); border-bottom: 1px solid var(--rule); }
+.v6-sheet__logo { display: block; width: 124px; height: auto; }
+.v6-sheet__ring { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 2px 3px rgba(19, 33, 32, 0.45); }
+.x-app { background: var(--paper); } .x-place { background: var(--sheet); border-top: 1px solid var(--rule); }
 .v6-sheet__head { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 22px 14px; background: var(--sea); color: #fff; }
 .v6-sheet__month { font: 800 clamp(2.4rem, 4.4vw, 4rem)/0.9 var(--f-num); text-transform: uppercase; letter-spacing: 0.01em; }
 .v6-sheet__year { font: 700 clamp(1.4rem, 2.2vw, 2rem)/1 var(--f-num); }

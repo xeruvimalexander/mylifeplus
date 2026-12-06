@@ -7,6 +7,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
+import { appAd, place, versions } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -37,8 +38,23 @@ const faceOf = p => { const f = p?.face ?? p?.team?.[2]; return f ? Object.keys(
 // фото ставим только если в строке «к кому» стоит именно этот человек
 const own = (p, id) => Boolean(id) && C.PEOPLE[id].name === p.team[0];
 const named = (p, id, R) => own(p, id) ? `<a href="${who(id, R)}">${t(p.team[0])}</a>` : t(p.team[0]);
-// круглая «аватарка» без фото: первая буква, как в мессенджере
-const letter = s => `<span class="v7-ava v7-ava--l" aria-hidden="true">${t(s[0])}</span>`;
+// в списке услуг вместо фотографий — свой линейный значок у каждого направления; у реабилитации фирменная стрелка 45°
+const ICONS = {
+  narkolog: 'M6 3v6a5 5 0 0 0 10 0V3M11 14v2a4 4 0 0 0 8 0v-3M19 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  psiholog: 'M4 5h11v8H9l-4 3v-3H4zM15 9h5v8h-1v3l-4-3h-4v-2',
+  terapevt: 'M3 12h4l2-4 3 8 2-4h7',
+  gepatolog: 'M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5',
+  testy: 'M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 11h4',
+  analizy: 'M4 20l4-4M7 13l4 4M8 12l7-7 4 4-7 7zM14 6l4 4M17 3l4 4',
+  obsledovanie: 'M3 5h18v12H3zM8 21h8M6 11h3l1.5-3 3 6 1.5-3H18',
+  stacionar: 'M3 18V7M3 13h18v5M21 18v-3M7 13v-2a2 2 0 0 1 2-2h8a4 4 0 0 1 4 4',
+  detoks: 'M12 21v-8M12 13c0-4 3-7 8-7 0 5-3 7-8 7zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z',
+  kapelnicy: 'M8 3h8v9a4 4 0 0 1-8 0zM12 16v3M12 19c0 1.5 1 2 3 2M10 7h4',
+  konsultaciya: 'M4 5h16v11H11l-5 4v-4H4zM9 10.5h.01M12 10.5h.01M15 10.5h.01',
+  reabilitaciya: 'M5 19L19 5M9 5h10v10',
+};
+for (const s of Object.keys(SERVICES)) if (!ICONS[s]) throw new Error(`v7: нет значка у услуги ${s}`);
+const icon = s => `<span class="v7-ava v7-ava--ic${s === 'reabilitaciya' ? ' v7-ava--go' : ''}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONS[s]}"/></svg></span>`;
 
 // первый экран: часы, заголовок и настоящий чат в панели телефона
 const CHIPS = [
@@ -69,12 +85,12 @@ const phone = () => `<section class="v7-phone" id="konsultant" aria-labelledby="
         <p class="no-js v7-phone__nojs">Чат работает с включёнными скриптами. Позвоните, ответит живой человек: ${tel()}. Если опасно прямо сейчас, звоните <a class="v7-sos" href="tel:112">112</a>.</p>
       </section>`;
 
-// список чатов: группы как плашки-разделители, у врача с фото — его фото, у остальных буква
+// список чатов: группы как плашки-разделители, у каждого направления свой значок (фотографий здесь нет по просьбе пользователя)
 const GROUPS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты и обследования'], ['care', 'Лечение и поддержка']];
 const row = (slug, R, S) => {
   const [title] = SERVICES[slug], p = C.PAGES[slug], id = faceOf(p), face = p && own(p, id);
   const pre = [face ? C.PEOPLE[id].name : '', p?.say ?? ''].filter(Boolean).join(' · ');
-  return `<li><a class="v7-chat" href="${svc(slug, R)}">${face ? photo(id, S, { alt: false }) : letter(title)}<span class="v7-chat__t">${t(title)}</span>${pre ? `<span class="v7-chat__p">${t(pre)}</span>` : ''}${GO}</a></li>`;
+  return `<li><a class="v7-chat" href="${svc(slug, R)}">${icon(slug)}<span class="v7-chat__t">${t(title)}</span>${pre ? `<span class="v7-chat__p">${t(pre)}</span>` : ''}${GO}</a></li>`;
 };
 const book = (R, S, skip = '') => `<section class="v7-sec v7-list" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v7-wrap v7-split">
@@ -237,7 +253,7 @@ export function shell7({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 <meta name="description" content="${t(desc)}">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#141c2c">
+<meta name="theme-color" content="#062b2c">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="${S}img/favicon.svg" type="image/svg+xml">
 <script src="${S}guard.js"></script>
@@ -259,12 +275,14 @@ export function shell7({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 </header>
 <main id="top">
   ${body}
+  ${appAd(S)}
+  ${place(S, 'map-cuza-night')}
 </main>
 <footer class="v7-foot">
   <div class="v7-wrap v7-foot__in">
     <div><p class="v7-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v7-sos" href="tel:112">112</a></p><p class="v7-foot__small">Тестовый сайт: <a href="${S}v3/">версия 3</a> · <a href="${S}">версия 4</a> · <a href="${S}v5/">версия 5</a> · <a href="${S}v6/">версия 6</a> · ${R ? `<a href="${R}">версия 7</a>` : '<span aria-current="page">версия 7</span>'} · <a href="${S}v8/">версия 8</a> · <a href="${S}v9/">версия 9</a></p></div>
+    <div><p>Опасно прямо сейчас? Звоните <a class="v7-sos" href="tel:112">112</a></p><p class="v7-foot__small">${versions(S, R, '7')}</p></div>
   </div>
 </footer>
 <script src="${S}site.js?v=${v}" defer></script>

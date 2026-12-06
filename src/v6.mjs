@@ -6,6 +6,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
+import { appAd, place, versions } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -40,6 +41,7 @@ function sheet(now) {
   const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push('');
   return `<div class="v6-sheet" id="v6-sheet" aria-labelledby="v6-month">
+        <div class="v6-sheet__brand" aria-hidden="true"><span class="v6-sheet__ring"></span><svg class="v6-sheet__logo" viewBox="0 0 282 100" width="124" height="44" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="${LOGO.word}"/><path class="v6-logo__plus" d="${LOGO.plus}"/></svg><span class="v6-sheet__ring"></span></div>
         <div class="v6-sheet__head"><p class="v6-sheet__month" id="v6-month">${MONTHS[m]}</p><p class="v6-sheet__year" id="v6-year">${y}</p></div>
         <div class="v6-wd" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div>
         <ol class="v6-grid" id="v6-grid">${cells.map((d, i) => `<li class="v6-cell${d ? '' : ' v6-cell--off'}${i % 7 > 4 ? ' v6-cell--we' : ''}"><span class="v6-cell__n">${d}</span></li>`).join('')}</ol>
@@ -267,12 +269,14 @@ export function shell6({ v, w, R, S, title, desc, body, cal = false, zapisHref =
 </header>
 <main id="top">
   ${body}
+  ${appAd(S)}
+  ${place(S)}
 </main>
 <footer class="v6-foot">
   <div class="v6-wrap v6-foot__in">
     <div><p class="v6-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">Тестовый сайт: <a href="${S}v3/">версия 3</a> · <a href="${S}">версия 4</a> · <a href="${S}v5/">версия 5</a> · ${R ? `<a href="${R}">версия 6</a>` : '<span aria-current="page">версия 6</span>'} · <a href="${S}v7/">версия 7</a> · <a href="${S}v8/">версия 8</a> · <a href="${S}v9/">версия 9</a></p></div>
+    <div><p>Опасно прямо сейчас? Звоните <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">${versions(S, R, '6')}</p></div>
   </div>
 </footer>
 <script src="${S}site.js?v=${v}" defer></script>${cal ? `\n<script src="${R}cal.js?v=${w}" defer></script>` : ''}

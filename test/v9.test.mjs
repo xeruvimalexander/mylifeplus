@@ -7,6 +7,7 @@ const h = read('index.html');
 // чат определяем по разметке, а не той же проверкой, что в сборке
 const hasChat = s => s.includes('id="say"') || s.includes('class="log');
 
+const EXTRA_IMG = { 'app-qr.svg': 'QR-код приложения MyLife+', 'app-store-ru.svg': 'Загрузить в App Store', 'google-play-ru.svg': 'Скачать в Google Play', 'map-cuza.svg': 'Карта: центр MyLife+ на бульваре Куза-Водэ 1/5, район Ботаника', 'map-cuza-night.svg': 'Карта: центр MyLife+ на бульваре Куза-Водэ 1/5, район Ботаника', 'map-cuza-paper.svg': 'Карта: центр MyLife+ на бульваре Куза-Водэ 1/5, район Ботаника' };
 test('версия 9: главная, все услуги, реабилитация и вся команда', () => {
   assert.equal(pages.length, 1 + Object.keys(PAGES).length + Object.keys(PEOPLE).length);
   for (const s of Object.keys(PAGES)) assert.ok(pages.includes(s === 'reabilitaciya' ? 'reabilitaciya/index.html' : `uslugi/${s}/index.html`), s);
@@ -53,6 +54,9 @@ test('версия 9: фотографии только свои, подпись
   for (const f of pages) {
     const s = read(f);
     for (const m of s.matchAll(/<img\b[^>]*>/g)) {
+      // общие блоки «Приложение» и «Как нас найти» (src/extras.mjs): свои svg с точной подписью
+      const own = m[0].match(/\ssrc="(?:\.\.\/)+img\/([a-z-]+\.svg)"/)?.[1];
+      if (own && EXTRA_IMG[own]) { assert.ok(m[0].includes(` alt="${EXTRA_IMG[own]}"`) && !/\ssrcset=/.test(m[0]), `${f}: ${own}`); continue; }
       const tag = m[0], src = tag.match(/\ssrc="([^"]*)"/)[1], set = (tag.match(/\ssrcset="([^"]*)"/)?.[1] ?? '').split(',').map(x => x.trim().split(' ')[0]).filter(Boolean);
       for (const u of [src, ...set]) assert.match(u, /^(\.\.\/)+img\/(doc|team)-[a-z0-9-]+\.webp$/, `${f}: ${u}`);
       const alt = tag.match(/\salt="([^"]*)"/)?.[1];
@@ -61,8 +65,8 @@ test('версия 9: фотографии только свои, подпись
     }
   }
 });
-test('версия 9: head.js, knot.js и threads.js без сети, хранилища и вставки HTML', () => {
-  for (const f of ['head.js', 'knot.js', 'threads.js']) {
+test('версия 9: head.js и knot.js без сети, хранилища и вставки HTML', () => {
+  for (const f of ['head.js', 'knot.js']) {
     const s = read(f);
     for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'new Function', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'indexedDB', 'cookie', 'Worker', 'location.href']) assert.ok(!s.includes(bad), `${f}: ${bad}`);
     assert.equal((s.match(/sessionStorage/g) || []).length, f === 'head.js' ? 1 : 0, `${f}: sessionStorage`);
@@ -79,12 +83,13 @@ test('версия 9: three.js — файл пакета three 0.170.0 без и
   assert.deepEqual(fs.readdirSync(new URL('../src/v9vendor/', import.meta.url)), ['three.module.min.js']);
   assert.deepEqual(fs.readdirSync(new URL('vendor/', d)), ['three.module.min.js']);
 });
-test('версия 9: 3D-модуль только на главной, нити только на главной и на странице реабилитации', () => {
+test('версия 9: 3D-модуль только на главной, рисунка из нитей больше нет', () => {
   for (const f of pages) {
     const s = read(f), mods = [...s.matchAll(/<script\b[^>]*type="module"[^>]*>/g)].map(m => m[0]);
     assert.deepEqual(mods.map(m => m.match(/src="([^"?]+)/)[1]), f === 'index.html' ? ['knot.js'] : [], `${f}: module`);
     assert.ok(!/nomodule/.test(s), f);
-    assert.equal(/src="[^"]*threads\.js/.test(s), f === 'index.html' || f === 'reabilitaciya/index.html', `${f}: threads.js`);
+    assert.ok(!/threads\.js|v9-threads/.test(s), `${f}: нити`);
+    assert.equal(s.includes('class="v9-plan" data-x-grow'), f === 'index.html' || f === 'reabilitaciya/index.html', `${f}: график девяти месяцев`);
     assert.equal(s.includes('class="v9-knot"'), f === 'index.html', `${f}: сцена`);
   }
 });
