@@ -3,6 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { layout, home3, home4, service, rehab, member, notFound, FAVICON } from './src/pages.mjs';
 import { layout5, home5, service5, team5 } from './src/v5.mjs';
 import { page6, shell6, service6, rehab6, member6 } from './src/v6.mjs';
+import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -51,5 +52,16 @@ for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, {
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell6({ v, w: w6, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab6(R, S) : service6(s, R, S) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell6({ v, w: w6, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member6(id, R, S), zapisHref: `${to}#zapis` })); } }
+// версия 7: «Сообщение в три часа ночи», свои стили, шрифт Onest и head.js; общий site.js (чат, запись, «Скрыть сайт»)
+{ const v7 = p => out(`v7/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v7(f)), { recursive: true }); fs.writeFileSync(v7(f), s); };
+  for (const f of fs.readdirSync(src('v7fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v7fonts/${f}`)));
+  const css7 = fs.readFileSync(src('css/v7.css'), 'utf8'), head7 = fs.readFileSync(src('js/v7head.js'), 'utf8');
+  put('v7.css', css7); put('head.js', head7);
+  const w7 = crypto.createHash('sha1').update(css7 + head7).digest('hex').slice(0, 8);
+  put('index.html', page7({ v, w: w7 }));
+  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
+    put(`${r ? s : `uslugi/${s}`}/index.html`, shell7({ v, w: w7, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab7(R, S) : service7(s, R, S) })); }
+  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
+    put(`komanda/${id}/index.html`, shell7({ v, w: w7, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member7(id, R, S), zapisHref: `${to}#zapis` })); } }
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');

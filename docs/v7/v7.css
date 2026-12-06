@@ -1,0 +1,311 @@
+/* Версия 7: «Сообщение в три часа ночи». Ночной синий экран, янтарный свет действий, красный только у 112. Один шрифт Onest. */
+@font-face { font-family: "Onest"; font-weight: 200; font-display: swap; src: url(fonts/onest-cyrillic-200-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 200; font-display: swap; src: url(fonts/onest-latin-200-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Onest"; font-weight: 400; font-display: swap; src: url(fonts/onest-cyrillic-400-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 400; font-display: swap; src: url(fonts/onest-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url(fonts/onest-cyrillic-600-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url(fonts/onest-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Onest"; font-weight: 800; font-display: swap; src: url(fonts/onest-cyrillic-800-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; font-weight: 800; font-display: swap; src: url(fonts/onest-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+
+:root {
+  --night: #141c2c; --deep: #0f1522; --panel: #1b2538; --bubble: #26324a; --line: #222d44; --line-2: #2c3956; --edge: #4a5878;
+  --text: #e9ecf3; --muted: #b6bfd2; --dim: #98a3ba; --amber: #f0b34a; --amber-ink: #f6e2bd; --amber-tint: rgba(240, 179, 74, 0.12); --amber-line: rgba(240, 179, 74, 0.5); --red: #ff5a4a;
+  --f: "Onest", "Segoe UI", sans-serif;
+  --gut: clamp(16px, 4vw, 64px); --max: 1360px; --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 116px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 17px/1.55 var(--f); text-rendering: optimizeLegibility; caret-color: var(--amber); scrollbar-color: var(--edge) var(--deep); font-variant-numeric: tabular-nums; }
+::selection { background: var(--amber); color: var(--night); }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.v7-wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding-inline: var(--gut); }
+html.gone body, html.gone body * { visibility: hidden !important; }
+.covered body { display: grid; place-items: center; min-height: 100vh; }
+.reopen { border: 0; background: none; color: #999; font: 14px Arial, sans-serif; }
+.js .no-js, html:not(.js) .js-only { display: none !important; }
+.v7-skip { position: absolute; left: -9999px; }
+.v7-skip:focus { left: var(--gut); top: 8px; z-index: 5; background: var(--amber); color: var(--night); padding: 8px 12px; }
+
+/* шапка: строка состояния с 112 и «Скрыть сайт» первой */
+.v7-top { position: sticky; top: 0; z-index: 4; background: var(--night); border-bottom: 1px solid var(--line); }
+.v7-safe { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; font-size: 14px; color: var(--muted); }
+.v7-sos { color: var(--red); font-weight: 600; }
+.v7-sos--box { display: inline-block; margin-left: 4px; padding: 1px 10px; border: 1.5px solid var(--red); border-radius: 999px; font-weight: 800; text-decoration: none; }
+.v7-sos--box:hover { background: var(--red); color: var(--night); }
+.exit { font-size: 14px; color: var(--muted); }
+.exit:hover { color: var(--text); }
+.v7-bar { display: flex; align-items: center; gap: 28px; min-height: 64px; }
+.v7-logo { display: flex; color: #fff; }
+.v7-logo__plus { fill: var(--red); }
+.v7-nav { display: flex; gap: 26px; margin-left: auto; font-weight: 600; font-size: 16px; color: var(--muted); }
+.v7-nav a { text-decoration: none; padding: 12px 0; }
+.v7-nav a:hover { color: var(--text); }
+
+/* кнопки: янтарный свет экрана */
+.v7-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--amber); color: var(--night); font: 800 16px/1 var(--f); text-decoration: none; cursor: pointer; transition: background-color 160ms ease, transform 160ms var(--ease); }
+.v7-btn:hover { background: #f6c66e; }
+.v7-btn:active { transform: scale(0.97); }
+.v7-btn--big { min-height: 60px; padding-inline: 28px; font-size: 19px; }
+.v7-tel { display: inline-flex; align-items: center; min-height: 60px; padding-inline: 24px; border: 2px solid var(--edge); border-radius: 999px; font-weight: 800; font-size: 19px; text-decoration: none; transition: border-color 160ms ease; }
+.v7-tel:hover { border-color: var(--text); }
+.v7-link { font-weight: 600; color: var(--amber); }
+
+/* первый экран: часы и заголовок слева, телефон с чатом справа */
+.v7-hero { padding-block: clamp(20px, 3vw, 40px) clamp(48px, 6vw, 88px); }
+.v7-hero__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: clamp(28px, 6vw, 120px); align-items: start; }
+.v7-hero__text { padding-top: clamp(8px, 2vw, 28px); }
+.v7-clock { font: 200 clamp(5rem, 10vw, 9rem)/0.9 var(--f); letter-spacing: -0.04em; color: #33415f; user-select: none; }
+.v7-hero h1 { margin-top: clamp(20px, 3vw, 40px); max-width: 11.5em; font: 800 clamp(2.5rem, 4.4vw, 4.1rem)/1.03 var(--f); letter-spacing: -0.025em; text-wrap: balance; }
+.v7-lead { margin-top: 24px; max-width: 30em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--muted); }
+.v7-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 36px; }
+
+/* панель телефона с настоящим чатом */
+.v7-phone { display: flex; flex-direction: column; gap: 14px; height: clamp(600px, calc(100svh - 150px), 780px); padding: 20px 22px 18px; border: 1px solid var(--line-2); border-radius: 32px; background: var(--panel); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(255, 255, 255, 0.03) inset; }
+.v7-phone__bar { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+.v7-phone__bar h2 { font: 600 17px/1.2 var(--f); }
+.v7-phone__bar p { font-size: 14px; color: var(--dim); }
+.v7-ava { flex: none; display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; background: var(--bubble); }
+.v7-ava--me { display: grid; place-items: center; width: 44px; height: 44px; }
+.v7-ava__plus { width: 22px; height: 21px; fill: var(--red); }
+.v7-ava--l { display: grid; place-items: center; color: var(--muted); font: 800 22px/1 var(--f); }
+.route { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding-right: 4px; }
+/* сообщения прижаты к полю ввода, как в мессенджере; распорка исчезает, когда ленте тесно */
+.route::before { content: ""; flex: 1 1 0; }
+.log { display: flex; flex-direction: column; gap: 10px; }
+.log > p, .msg p { margin: 0; }
+.log > .wait { padding: 24px 12px; text-align: center; font-size: 15px; color: var(--dim); }
+.v7-phone:has(#say:placeholder-shown) .route:not(:has(.msg)) .log > .wait { display: none; }
+
+/* пример переписки: подписан, выглядит иначе, чем настоящие сообщения, исчезает, когда человек начал печатать */
+.v7-demo { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.v7-phone:has(#say:not(:placeholder-shown)) .v7-demo, .route:has(.msg) .v7-demo { display: none; }
+.v7-day { align-self: center; justify-self: center; width: fit-content; margin-inline: auto; padding: 4px 12px; border-radius: 999px; background: var(--bubble); font-size: 13px; font-weight: 600; color: var(--muted); }
+.v7-b { position: relative; max-width: 84%; padding: 12px 16px 13px; border-radius: 20px; font-size: 18px; line-height: 1.45; }
+.v7-b--a { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 6px; }
+.v7-b--q { align-self: flex-end; max-width: 78%; border: 1.5px dashed var(--amber-line); border-bottom-right-radius: 6px; color: var(--amber-ink); }
+/* ответ в примере тоже пунктиром: настоящие ответы залиты, пример — нет */
+.v7-demo .v7-b--a { background: transparent; border: 1.5px dashed var(--edge); }
+.v7-b__tag { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--dim); }
+.v7-b--q .v7-b__tag { color: #d9b77a; }
+.v7-b a { font-weight: 600; color: var(--amber); white-space: nowrap; }
+.v7-dots { display: none; }
+
+/* настоящие сообщения чата (их строит общий site.js) */
+.msg { align-self: flex-start; max-width: 92%; padding: 12px 16px 13px; border-radius: 20px; border-bottom-left-radius: 6px; background: var(--bubble); font-size: 17px; line-height: 1.5; }
+.msg.me { align-self: flex-end; max-width: 85%; border-radius: 20px; border-bottom-right-radius: 6px; background: var(--amber); color: var(--night); font-weight: 600; }
+.msg p + p { margin-top: 10px; }
+.msg .wait { color: var(--muted); }
+.msg .small { font-size: 14px; color: var(--muted); }
+.msg .small a, .msg > p > a { color: var(--amber); font-weight: 600; }
+.msg .pin { padding: 10px 12px; border: 1.5px solid var(--red); border-radius: 14px; background: rgba(255, 90, 74, 0.1); }
+.msg:has(.alarm) { max-width: 100%; padding: 0; background: none; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 12px; }
+.acts .btn, .alarm .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 2px solid var(--amber); border-radius: 999px; background: var(--amber); color: var(--night); font: 800 16px/1 var(--f); text-decoration: none; cursor: pointer; }
+.acts .btn.w, .alarm .btn.w { background: transparent; color: var(--text); border-color: var(--edge); }
+.acts .btn.w:hover, .alarm .btn.w:hover { border-color: var(--text); }
+.alarm { padding: 16px 18px; border: 2px solid var(--red); border-radius: 20px; background: var(--panel); }
+.alarm h3 { font: 800 22px/1.15 var(--f); color: var(--red); }
+.alarm p:not(.acts) { margin-top: 8px; }
+.alarm .acts .btn:first-child { background: var(--red); border-color: var(--red); color: var(--night); }
+
+/* ввод: подсказки, поле, «Стереть» и «Спросить» в одной строке, как в мессенджере */
+.say { display: flex; flex-direction: column; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 40px; padding: 7px 14px; border: 1.5px solid var(--edge); border-radius: 999px; background: none; font-size: 15px; line-height: 1.2; color: var(--text); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+.chips button:hover { border-color: var(--amber); background: var(--amber-tint); }
+.pad { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: 4px; padding: 6px 6px 6px 4px; border: 1.5px solid var(--edge); border-radius: 26px; background: var(--night); transition: border-color 150ms ease; }
+.pad:focus-within { border-color: var(--amber); }
+.pad textarea { display: block; width: 100%; min-height: 48px; max-height: 160px; padding: 12px 14px; border: 0; background: none; font-size: 17px; line-height: 1.4; resize: none; outline: 0; field-sizing: content; }
+.pad textarea::placeholder { color: var(--dim); opacity: 1; }
+button.link { min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 14px; color: var(--dim); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+button.link:hover { color: var(--text); }
+.v7-send { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--amber); color: var(--night); font-weight: 800; font-size: 16px; cursor: pointer; transition: background-color 150ms ease; }
+.v7-send:hover { background: #f6c66e; }
+.v7-phone__note { font-size: 13px; line-height: 1.45; color: var(--dim); }
+.v7-phone__nojs { margin-top: auto; font-size: 17px; color: var(--muted); }
+
+/* один момент движения: вопрос примера поднимается, потом «печатает…», и пузырь ответа раскрывается из точек */
+@media (prefers-reduced-motion: no-preference) {
+  .v7-js .v7-phone:not(.is-on) .v7-demo > * { opacity: 0; }
+  .v7-phone.is-on .v7-demo .v7-day { animation: v7-in 360ms var(--ease) both; }
+  .v7-phone.is-on .v7-demo .v7-b--q { animation: v7-rise 460ms var(--ease) 200ms both; }
+  .v7-phone.is-on .v7-demo .v7-b--a { animation: v7-rise 360ms var(--ease) 1100ms both, v7-open 560ms var(--ease) 1900ms both; }
+  .v7-phone.is-on .v7-demo .v7-dots { display: flex; gap: 5px; position: absolute; left: 18px; top: 19px; animation: v7-out 160ms ease 1900ms both; }
+  .v7-phone.is-on .v7-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: v7-bob 600ms ease-in-out 1100ms 2; }
+  .v7-phone.is-on .v7-dots i:nth-child(2) { animation-delay: 1250ms; }
+  .v7-phone.is-on .v7-dots i:nth-child(3) { animation-delay: 1400ms; }
+  .v7-phone.is-on .v7-demo .v7-b__txt { animation: v7-in 300ms ease 2000ms both; }
+}
+@keyframes v7-in { from { opacity: 0; } }
+@keyframes v7-out { to { opacity: 0; } }
+@keyframes v7-rise { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes v7-open { from { clip-path: inset(0 calc(100% - 74px) calc(100% - 46px) 0 round 20px 20px 20px 6px); } to { clip-path: inset(0 round 20px 20px 20px 6px); } }
+@keyframes v7-bob { 50% { transform: translateY(-4px); opacity: 0.55; } }
+
+/* разделы ниже: заголовок слева, содержимое справа */
+.v7-sec { padding-block: clamp(56px, 7vw, 104px); border-top: 1px solid var(--line); }
+.v7-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 88px); align-items: start; }
+.v7-head h2 { font: 800 clamp(2rem, 3.4vw, 3.1rem)/1.05 var(--f); letter-spacing: -0.02em; text-wrap: balance; }
+.v7-head p { margin-top: 16px; max-width: 30em; font-size: 18px; color: var(--muted); }
+.v7-head p a { white-space: nowrap; font-weight: 600; color: var(--text); }
+.v7-head--wide { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 88px); align-items: end; margin-bottom: 36px; }
+.v7-head--wide p { margin-top: 0; }
+@media (min-width: 960px) { .v7-split > .v7-head { position: sticky; top: 140px; } }
+
+/* услуги: список чатов */
+.v7-chats { display: flex; flex-direction: column; }
+.v7-chats > .v7-day { margin: 22px auto 8px; }
+.v7-chats > .v7-day:first-child { margin-top: 0; }
+.v7-chat { display: grid; grid-template-columns: 56px minmax(0, 1fr) 10px; grid-template-rows: auto auto; column-gap: 16px; align-items: center; padding: 12px 16px; border-radius: 20px; text-decoration: none; transition: background-color 150ms ease; }
+.v7-chat:hover { background: var(--panel); }
+.v7-chat > .v7-ava { grid-row: 1 / 3; }
+.v7-chat__t { align-self: end; font-weight: 600; font-size: 18px; line-height: 1.3; }
+.v7-chat__p { grid-column: 2; align-self: start; overflow: hidden; font-size: 15px; color: var(--dim); white-space: nowrap; text-overflow: ellipsis; }
+.v7-go { grid-column: 3; grid-row: 1 / 3; fill: none; stroke: var(--edge); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 150ms ease, transform 150ms var(--ease); }
+.v7-chat:hover .v7-go { stroke: var(--amber); transform: translateX(3px); }
+.v7-chats li + li .v7-chat { position: relative; }
+.v7-chats li + li .v7-chat::before { content: ""; position: absolute; top: 0; left: 88px; right: 16px; border-top: 1px solid var(--line); }
+
+/* реабилитация: закреплённый пост */
+.v7-card { padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line-2); border-radius: 28px; background: var(--panel); }
+.v7-card__by { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line-2); }
+.v7-card__by b { font-weight: 600; }
+.v7-card__by span:last-child { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 14px; color: var(--dim); }
+.v7-pin { fill: var(--dim); }
+.v7-thread { display: flex; flex-direction: column; gap: 10px; }
+.v7-thread .v7-b { max-width: 34em; padding-bottom: 26px; font-size: 17px; }
+.v7-thread h3 { font: 600 18px/1.3 var(--f); margin-bottom: 4px; }
+.v7-thread p { color: var(--muted); }
+.v7-time { position: absolute; right: 14px; bottom: 7px; font-size: 12px; color: var(--dim); }
+.v7-tally { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line-2); }
+.v7-tally h3 { font: 600 15px/1.3 var(--f); color: var(--dim); }
+.v7-tally ul { margin-top: 10px; }
+.v7-tally li { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line-2); }
+.v7-tally b { flex: none; min-width: 5ch; font: 800 22px/1.2 var(--f); color: var(--text); }
+.v7-tally span { font-size: 16px; line-height: 1.4; color: var(--muted); }
+
+/* команда: контакты */
+.v7-contacts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 4px 20px; }
+.v7-contact { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; align-items: center; padding: 12px 14px; border-radius: 20px; text-decoration: none; transition: background-color 150ms ease; }
+.v7-contact:hover { background: var(--panel); }
+.v7-contact .v7-ava { grid-row: 1 / 3; width: 64px; height: 64px; }
+.v7-contact__n { align-self: end; font-weight: 600; font-size: 18px; line-height: 1.3; }
+.v7-contact__r { align-self: start; font-size: 15px; line-height: 1.35; color: var(--dim); }
+
+/* вопросы: пузырь справа, ответ слева */
+.v7-qa { display: flex; flex-direction: column; gap: 12px; }
+.v7-qa details { display: flex; flex-direction: column; }
+.v7-qa summary { display: flex; justify-content: flex-end; list-style: none; cursor: pointer; }
+.v7-qa summary::-webkit-details-marker { display: none; }
+.v7-qa summary span { position: relative; max-width: 88%; padding: 12px 44px 13px 18px; border: 1.5px solid var(--amber-line); border-radius: 20px; border-bottom-right-radius: 6px; background: var(--amber-tint); font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--amber-ink); transition: background-color 150ms ease; }
+.v7-qa summary span::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border: solid var(--amber); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); transition: transform 200ms var(--ease); }
+.v7-qa details[open] summary span::after { transform: translateY(-30%) rotate(-135deg); }
+.v7-qa summary:hover span { background: rgba(240, 179, 74, 0.2); }
+.v7-qa summary:focus-visible { outline: 0; }
+.v7-qa summary:focus-visible span { outline: 3px solid var(--amber); outline-offset: 3px; }
+.v7-qa details > .v7-b { margin-top: 10px; max-width: 34em; font-size: 17px; color: var(--text); }
+
+/* запись: карточка-композер */
+.v7-form { padding: clamp(18px, 2.4vw, 28px); border: 1px solid var(--line-2); border-radius: 28px; background: var(--panel); }
+.v7-form__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+.v7-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.v7-form input, .v7-form select { width: 100%; min-height: 52px; padding: 0 16px; border: 1.5px solid var(--edge); border-radius: 16px; background: var(--night); font-size: 17px; font-weight: 400; color: var(--text); }
+.v7-form input::placeholder { color: var(--dim); opacity: 1; }
+.v7-form input:focus, .v7-form select:focus { outline: 0; border-color: var(--amber); }
+.v7-form select option, .v7-form select optgroup { background: var(--panel); color: var(--text); }
+.v7-form .v7-btn { grid-column: 1 / -1; min-height: 56px; font-size: 18px; }
+.v7-form__status { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.v7-form__status a { color: var(--amber); font-weight: 600; }
+.v7-form .no-js { font-size: 18px; }
+
+/* страницы услуг, реабилитации и команды: профиль, как в мессенджере */
+.v7-hero.v7-sub .v7-hero__in { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; }
+.v7-hero.v7-sub h1 { margin-top: 0; max-width: 13em; font-size: clamp(2.4rem, 4.6vw, 4.4rem); }
+.v7-role { margin-top: 12px; font-size: 20px; font-weight: 600; color: var(--muted); }
+.v7-urgent { margin-top: 20px; max-width: 34em; padding: 12px 16px; border: 1.5px solid var(--red); border-radius: 18px; color: var(--text); }
+.v7-urgent a { color: var(--red); font-weight: 800; white-space: nowrap; }
+.v7-profile { display: flex; flex-direction: column; align-items: center; padding: 28px; border: 1px solid var(--line-2); border-radius: 32px; background: var(--panel); text-align: center; }
+.v7-profile__face { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.v7-ava--big { width: 160px; height: 160px; }
+.v7-ava--big.v7-ava--me { width: 120px; height: 120px; }
+.v7-ava--big .v7-ava__plus { width: 54px; height: 51px; }
+.v7-profile figcaption { font-size: 14px; color: var(--dim); }
+.v7-profile figcaption a { color: var(--muted); }
+.v7-profile__t { margin-top: 16px; font: 800 24px/1.2 var(--f); }
+.v7-profile__s { margin-top: 4px; max-width: 26em; font-size: 16px; color: var(--muted); }
+.v7-profile__rows { align-self: stretch; margin-top: 22px; text-align: left; }
+.v7-profile__rows > div { padding: 12px 4px; border-top: 1px solid var(--line-2); }
+.v7-profile__rows dt { font-size: 13px; font-weight: 600; color: var(--dim); }
+.v7-profile__rows dd { font-size: 17px; }
+.v7-profile__rows dd a { font-weight: 600; }
+.v7-profile__rows small { display: block; font-size: 14px; color: var(--muted); }
+
+.v7-said { display: flex; flex-direction: column; gap: 10px; }
+.v7-said .v7-b { max-width: 34em; font-size: 17px; }
+/* «С чем приходят» — слова посетителя, поэтому справа, как его сообщения */
+.v7-said--me { align-items: flex-end; }
+.v7-said--me .v7-b { align-self: flex-end; }
+.v7-said--me .v7-b--a { background: var(--amber-tint); border: 1.5px solid var(--amber-line); border-radius: 20px 20px 6px 20px; color: var(--amber-ink); }
+.v7-steps { display: flex; flex-direction: column; gap: 26px; }
+.v7-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 18px; }
+.v7-steps__n { grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--edge); border-radius: 50%; font-weight: 800; color: var(--text); }
+.v7-steps h3 { align-self: center; font: 600 20px/1.3 var(--f); }
+.v7-steps p { max-width: 36em; margin-top: 4px; color: var(--muted); }
+
+/* подвал */
+.v7-foot { padding-block: 48px 56px; border-top: 1px solid var(--line); background: var(--deep); color: var(--muted); font-size: 16px; }
+.v7-foot__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.v7-foot__in p + p { margin-top: 8px; }
+.v7-foot__big { font: 800 32px/1.1 var(--f); color: var(--text); }
+.v7-foot__big a { text-decoration: none; }
+.v7-foot__small { font-size: 14px; color: var(--dim); }
+
+@media (max-width: 1023px) {
+  .v7-hero__in, .v7-hero.v7-sub .v7-hero__in, .v7-split, .v7-head--wide { grid-template-columns: minmax(0, 1fr); }
+  .v7-phone { height: 620px; }
+  .v7-foot__in { grid-template-columns: minmax(0, 1fr); }
+  .v7-nav { gap: 18px; }
+  .v7-hero.v7-sub .v7-profile { max-width: 520px; }
+}
+@media (max-width: 759px) {
+  body { font-size: 16px; }
+  html { scroll-padding-top: 108px; }
+  .v7-safe span { display: none; }
+  .v7-bar { gap: 12px; min-height: 0; padding-block: 8px; }
+  .v7-bar > .v7-btn { margin-left: auto; }
+  /* на телефоне меню прячется: разделы идут подряд при прокрутке */
+  .v7-nav { display: none; }
+  .v7-clock { font-size: 4.2rem; }
+  .v7-hero h1 { margin-top: 14px; font-size: 2.35rem; }
+  .v7-lead { margin-top: 16px; }
+  .v7-acts { margin-top: 24px; }
+  .v7-btn--big, .v7-tel { min-height: 52px; font-size: 17px; }
+  .v7-phone { height: min(600px, 86svh); padding: 16px 14px 14px; border-radius: 26px; margin-inline: calc(var(--gut) * -0.5); }
+  .v7-b { max-width: 94%; font-size: 16px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; }
+  .chips button { flex: none; }
+  .v7-head h2 { font-size: 1.9rem; }
+  .v7-head p { font-size: 16px; }
+  .v7-chat { padding-inline: 8px; column-gap: 12px; grid-template-columns: 48px minmax(0, 1fr) 10px; }
+  .v7-chat > .v7-ava { width: 48px; height: 48px; }
+  .v7-chats li + li .v7-chat::before { left: 68px; right: 8px; }
+  .v7-form__fields { grid-template-columns: minmax(0, 1fr); }
+  .v7-qa summary span { font-size: 16px; }
+  .v7-ava--big { width: 120px; height: 120px; }
+  .v7-profile { padding: 20px; }
+}
+@media print { .v7-top, .v7-phone, .v7-foot { display: none; } body { background: #fff; color: #000; } }
+@media (max-width: 759px) {
+  /* на телефоне поле ввода во всю ширину, кнопки под ним */
+  .pad { grid-template-columns: minmax(0, 1fr) auto; padding: 4px 6px 6px; }
+  .pad textarea { grid-column: 1 / -1; }
+  .pad .wipe { justify-self: start; }
+}

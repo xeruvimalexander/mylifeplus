@@ -46,7 +46,7 @@ export function layout({ root, home, title, desc, body, v, site, ver = 0 }) {
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root}v3/"${ver === 3 ? ' aria-current="page"' : ''}><em>версия </em>3<span>, рассвет</span></a> <a href="${root || './'}"${ver === 4 ? ' aria-current="page"' : ''}><em>версия </em>4<span>, плюс</span></a> <a href="${root}v5/"><em>версия </em>5<span>, строгая</span></a> <a href="${root}v6/"><em>версия </em>6<span>, календарь</span></a></span></aside>
+<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root}v3/"${ver === 3 ? ' aria-current="page"' : ''}><em>версия </em>3<span>, рассвет</span></a> <a href="${root || './'}"${ver === 4 ? ' aria-current="page"' : ''}><em>версия </em>4<span>, плюс</span></a> <a href="${root}v5/"><em>версия </em>5<span>, строгая</span></a> <a href="${root}v6/"><em>версия </em>6<span>, календарь</span></a> <a href="${root}v7/"><em>версия </em>7<span>, ночь</span></a></span></aside>
 <header class="top">
 <a class="logo" href="${home || './'}" aria-label="MyLife+, на главную">${logo}</a>
 <nav class="nav" aria-label="Разделы">${links}</nav>
