@@ -144,7 +144,7 @@ export function page6({ v, w, now = new Date() }) {
 <meta name="description" content="Психиатр-нарколог, психолог, терапевт, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Без осуждения и постановки на учёт.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1d5f8a">
+<meta name="theme-color" content="#007a78">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <script src="../guard.js"></script>
 <script src="head.js?v=${w}"></script>
