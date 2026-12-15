@@ -71,7 +71,7 @@ a{color:inherit}[href^="tel:"]{white-space:nowrap}img{display:block;max-width:10
 .dawn::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(54% 34% at 24% 62%,rgba(5,62,60,.5),transparent),linear-gradient(0deg,rgba(5,42,41,.74),rgba(5,42,41,.3) 34%,transparent 62%)}
 .dawn canvas{position:absolute;z-index:-2;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}.dawn canvas.on{opacity:1}.js .dawn img{animation:dawn .8s 3s both}.js .dawn.still img{animation:none}@keyframes dawn{from{opacity:0}}
 .dawn h1{max-width:12em;font-size:clamp(2.75rem,5.2vw,6.4rem);margin-left:-.03em}.dawn-tx>p:not(.acts){max-width:30em;margin-top:clamp(14px,1.4vw,26px);font-size:clamp(1.125rem,1.4vw,1.5rem);line-height:1.4}
-.dawn ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(18px,2.2vw,44px);margin-top:clamp(26px,3vw,56px)}.dawn li a{position:relative;display:block;height:100%;padding:16px 0 4px;border-top:2px solid rgba(255,255,255,.4);text-decoration:none;transition:border-color .25s}.dawn li b{display:block;font-size:clamp(1.1875rem,1.4vw,1.5rem);font-weight:620;letter-spacing:-.015em;line-height:1.25}.dawn li span{color:#d6edea}.dawn li a{padding-right:54px}.dawn .go{position:absolute;right:0;top:17px}.dawn li a:hover{border-color:#fff}.dawn li a:hover b{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:2px}
+
 
 /* ===== версия 4: «Моя жизнь +» ===== */
 .sign{display:inline-block;width:.82em;height:.82em;fill:#e62832;vertical-align:-.04em}
@@ -189,7 +189,7 @@ address{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:14px 
 .ask,.consult-grid,.book>.wrap{grid-template-columns:minmax(0,1fr)}
 .route{height:auto;min-height:0;max-height:70svh}
 .way li,.way li:nth-child(n){grid-template-columns:34px minmax(0,1fr);gap:22px;align-items:start}.way li:nth-child(n)>i{grid-column:1;margin-top:8px}.way li:nth-child(n)>div{grid-column:2;text-align:left}.way li:nth-child(n) p{margin-left:0}.band{stroke-width:14}.edge{stroke-width:3;transform:translate(-2.5px,-2.5px)}.way-top .wrap{text-align:left}.way-top .acts{justify-content:start}}
-@media(max-width:699px){.dawn::before{background:linear-gradient(0deg,rgba(5,42,41,.78),rgba(5,42,41,.42) 46%,rgba(5,42,41,.34) 68%,transparent 84%)}.dawn{height:auto;min-height:calc(100svh - 122px);max-height:none;padding-top:166px}.dawn img{object-position:50% 0}.dawn ul{grid-template-columns:minmax(0,1fr)}.dawn li a{padding:11px 0}}
+@media(max-width:699px){.dawn::before{background:linear-gradient(0deg,rgba(5,42,41,.78),rgba(5,42,41,.42) 46%,rgba(5,42,41,.34) 68%,transparent 84%)}.dawn{height:auto;min-height:calc(100svh - 122px);max-height:none;padding-top:166px}.dawn img{object-position:50% 0}}
 @media(max-width:699px){
 html{scroll-padding-top:64px}body{font-size:1.0625rem}.bar{gap:2px 16px}.vers span{display:none}.way-end img{object-position:50% 56%}.top{gap:8px;padding-block:10px}.logo svg{height:34px}.top>.exit{font-size:.9375rem}
 .top>a.tel{display:flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:0}.ic{display:block;width:22px;height:22px}
@@ -275,3 +275,35 @@ html{font-size:93.75%}:root{--h2:1.6rem;--sec:44px}h1{font-size:2.1rem}h3{font-s
 .wall.team.wrap .plus-head h2{max-width:none}
 @media(max-width:399px){.wall.team.wrap a{grid-template-columns:42px minmax(0,1fr);gap:0 8px}.wall.team.wrap img{width:42px;height:54px}}
 @media(max-width:359px){.wall.team.wrap .faces{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== правки по PDF: версия 3 и общие страницы ===== */
+/* красный только у записи: знак «можно нажать» и плюс в вопросах бирюзовые */
+.go{background-color:var(--teal-t)}
+.faq summary::after{background:linear-gradient(var(--teal-t) 0 0) center/100% 3px no-repeat,linear-gradient(var(--teal-t) 0 0) center/3px 100% no-repeat;transition:transform .32s var(--ease-out)}.faq [open] summary::after{background-size:100% 3px,3px 100%;transform:rotate(45deg)}
+/* шапка: после 80px ниже, с размытым фоном и тенью */
+.top{transition:padding .24s var(--ease-out),box-shadow .24s var(--ease-out),background-color .24s}.x-scrolled .top{padding-block:6px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--shadow-1)}
+.nav a{background:linear-gradient(currentColor 0 0) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size .32s var(--ease-out)}.nav a:hover{text-decoration:none;background-size:100% 2px}
+/* первый экран: заголовок по шкале, четыре горячих входа стеклом, медленный наезд и параллакс */
+.dawn{height:auto;min-height:max(620px,calc(100svh - 100px));max-height:none;padding-top:120px}
+.dawn h1{max-width:15em;font-size:clamp(2.5rem,4.8vw,5.5rem);line-height:1.04;letter-spacing:-.03em}
+.dawn .x-hot{margin-top:clamp(24px,3vw,48px)}
+.js .dawn img{animation:dawn .8s 3s both,x-zoom 14s var(--ease-out) both}.js .dawn.still img,.dawn canvas{animation:x-zoom 14s var(--ease-out) both}
+@keyframes x-zoom{from{transform:scale(1.08)}}
+.dawn-sun{position:absolute;z-index:-1;inset:0;background:radial-gradient(30% 36% at 75% 34%,rgba(255,214,160,.85),rgba(255,214,160,0) 70%);mix-blend-mode:screen;opacity:.12;pointer-events:none}
+/* врачи: карточка поднимается, фото чуть приближается */
+.calls a:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px var(--sea),0 11px 0 var(--sea),var(--shadow-2)}.calls .pic img{transition:transform .4s var(--ease-out)}.calls a:hover img{transform:scale(1.04)}
+/* стена команды: подписи не мельче 14px, плюс только при наведении */
+.faces span{font-size:.875rem}
+@media(min-width:700px){.wall.team.wrap span{font-size:.875rem}.wall.team.wrap .go{opacity:0;transition:opacity .24s var(--ease-out)}.wall.team.wrap a:is(:hover,:focus-visible) .go{opacity:1}}
+/* опрос: номер вопроса и мягкий сдвиг экрана */
+.quiz-n{font-size:.875rem;opacity:.8}
+.st-end .src,.src,.small{font-size:.9375rem}
+/* телефон: в шапке логотип, звонок и меню; «Быстрый выход» отдельной плавающей кнопкой */
+@media(max-width:699px){
+.dawn{padding-top:150px}
+.top>.exit{position:fixed;z-index:30;top:108px;right:12px;display:block;min-height:44px;line-height:44px;padding:0 16px;border-radius:99px;background:#fff;box-shadow:var(--shadow-2);color:var(--ink);font-size:.9375rem;font-weight:600;text-decoration:none}
+.x-scrolled .top>.exit{top:70px}.top .menu{margin-left:auto}
+.st-end .src{font-size:.875rem}}
+@media(max-width:359px){.exit span{display:inline}}
+@media(prefers-reduced-motion:reduce){.js .dawn img,.dawn canvas{animation:none}}
+.req .x-privacy{grid-column:1/-1;margin-top:0}

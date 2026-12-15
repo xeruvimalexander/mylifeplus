@@ -6,7 +6,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
-import { appAd, place, versions } from './extras.mjs';
+import { appAd, place, versions, plaque, dock, hot } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -69,7 +69,7 @@ const nine = (R, more = true) => `<section class="v6-sec v6-path" id="put" aria-
       <ol class="v6-stages">${map(C.PATH, ([title, , when, text]) => `<li><h3>${t(title)}</h3><p class="v6-stages__when">${t(when.toLowerCase())}</p><p>${t(text)}</p></li>`)}</ol>
       <div class="v6-tally">
         <h3 class="v6-tally__cap">Итоги, которые опубликовала организация</h3>
-        <ul class="v6-tally__list">${map([['695', 'прошли этот путь'], ...C.AFTER], ([n, s]) => `<li><span>${t(s[0].toUpperCase() + s.slice(1))}</span><i class="v6-dots" aria-hidden="true"></i><b>${t(n)}</b></li>`)}</ul>
+        <ul class="v6-tally__list">${map([['695', 'завершили программу реабилитации'], ...C.AFTER], ([n, s]) => `<li><span>${t(s[0].toUpperCase() + s.slice(1))}</span><i class="v6-dots" aria-hidden="true"></i><b class="x-count">${t(n)}</b></li>`)}</ul>
       </div>
       ${more ? `<p class="v6-more"><a class="v6-link" href="${R}reabilitaciya/">Как устроена программа и как на неё попасть</a></p>` : ''}
     </div>
@@ -78,7 +78,7 @@ const nine = (R, more = true) => `<section class="v6-sec v6-path" id="put" aria-
 const CHIPS = ['Был секс без презерватива. Я мог заразиться ВИЧ?', 'Муж пьёт каждый вечер, а я уже не сплю', 'Накрывает паника. К кому идти?'];
 const chat = () => `<section class="v6-sec v6-notes" id="konsultant" aria-labelledby="konsultant-h">
     <div class="v6-wrap">
-      <div class="v6-sec__head"><h2 id="konsultant-h">Заметки: спросите то, о чём неловко спросить вслух</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без осуждения. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p></div>
+      <div class="v6-sec__head"><h2 id="konsultant-h">Спросите без имени и телефона</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Ответ сформирует ИИ-ассистент на основе материалов центра. Это не консультация врача. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p></div>
       <div class="v6-notes__grid js-only">
         <form class="say">
           <div class="pad"><textarea id="say" rows="5" maxlength="600" placeholder="Был срыв, и стыдно возвращаться. Что делать?" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="pad-foot"><button type="button" class="link wipe">Стереть</button><button class="v6-btn">Спросить</button></p></div>
@@ -105,7 +105,7 @@ const book = (R, skip = '') => `<section class="v6-sec v6-book" aria-labelledby=
 const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
 const people = (R, skip = '') => `<section class="v6-sec v6-people" id="lyudi" aria-labelledby="lyudi-h">
     <div class="v6-wrap">
-      <div class="v6-sec__head"><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Кто будет рядом'}</h2><p>Врачи, равные консультанты, которые сами прошли путь восстановления, и социальные работники.</p></div>
+      <div class="v6-sec__head"><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Команда центра'}</h2><p>Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.</p></div>
       <ul class="v6-names">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li><a href="${who(id, R)}"><span class="v6-names__who">${t(p.name)}</span><span class="v6-names__role">${t(p.role)}</span></a><p>${t(p.say)}</p></li>`; })}</ul>
     </div>
   </section>`;
@@ -120,14 +120,15 @@ const faq = (list, h = 'Что обычно спрашивают', side = false)
 const WHEN = ['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'];
 const zapis = (pick = '') => `<section class="v6-sec v6-zapis" id="zapis" aria-labelledby="zapis-h">
     <div class="v6-wrap v6-zapis__in">
-      <div class="v6-sec__head"><h2 id="zapis-h">Записать в календарь</h2><p>Оставьте телефон, администратор перезвонит и предложит день. Имя можно любое.</p></div>
+      <div class="v6-sec__head"><h2 id="zapis-h">Записать в календарь</h2><p>Оставьте телефон, администратор перезвонит и предложит день. Можно назвать только имя или псевдоним.</p></div>
       <form class="req v6-form" autocomplete="off">
         <div class="js-only v6-form__fields">
-          <label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-          <label>К кому<select name="s"><option value="">Подскажите</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
+          <label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно только имя или псевдоним"></label>
+          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
+          <label>К кому<select name="s"><option value="">Не знаю — подскажет администратор</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
           <label>Когда удобно<select name="w">${map(WHEN, x => `<option>${x}</option>`)}</select></label>
-          <button class="v6-btn">Оставить заявку</button>
+          <button class="v6-btn">Записаться на консультацию</button>
+          <p class="x-privacy">Номер нужен только для обратного звонка.</p>
         </div>
         <p class="v6-form__status" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p>
         <p class="no-js">Запишитесь по телефону ${tel()}.</p>
@@ -179,9 +180,9 @@ const top = ({ h1, lead, act, actHref = '#zapis', side, role = '', note = '' }) 
 export const home6 = (now = new Date()) => `<section class="v6-hero" aria-labelledby="h">
     <div class="v6-wrap v6-hero__in">
       <div class="v6-hero__text">
-        <h1 id="h">Трезвость считают по дням. Первый — сегодня</h1>
-        <p class="v6-lead">Психиатр-нарколог, психолог, терапевт и гепатолог, тесты на ВИЧ и гепатиты, детокс, дневной стационар и реабилитация. Один центр в Кишинёве, без морали и без постановки на учёт.</p>
-        <p class="v6-acts"><a class="v6-btn v6-btn--big" href="#zapis">Записаться на приём</a>${tel('v6-tel')}</p>
+        <h1 id="h"><span class="v6-l">Трезвость считают</span> <span class="v6-l">по дням.</span> <span class="v6-l v6-now">Первый — сегодня</span></h1>
+        <p class="v6-lead">Психиатр-нарколог, психолог, терапевт и гепатолог, тесты на ВИЧ и гепатиты, детокс, дневной стационар и реабилитация. Один центр в Кишинёве. Медицинская тайна. Без постановки на учёт.</p>
+        <p class="v6-acts"><a class="v6-btn v6-btn--big" href="#zapis">Записаться на консультацию</a>${tel('v6-tel')}</p>
       </div>
       ${sheet(now)}
     </div>
@@ -256,7 +257,7 @@ export function shell6({ v, w, R, S, title, desc, body, cal = false, zapisHref =
 </head>
 <body>
 <header class="v6-top">
-  <div class="v6-wrap v6-safe"><p>Опасно<span> прямо сейчас</span>? Звоните <a class="v6-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть сайт</a></div>
+  <div class="v6-wrap v6-safe"><p>Экстренная ситуация — <a class="v6-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. Клавиша Esc делает то же. История браузера не стирается.">Быстрый выход</a></div>
   <div class="v6-wrap v6-bar">
     <a class="v6-skip" href="#top">К содержанию</a>
     <a class="v6-logo" href="${R || './'}" aria-label="MyLife+, главная">${logo}</a>
@@ -275,9 +276,11 @@ export function shell6({ v, w, R, S, title, desc, body, cal = false, zapisHref =
   <div class="v6-wrap v6-foot__in">
     <div><p class="v6-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">${versions(S, R, '6')}</p></div>
+    <div><p>Экстренная ситуация — <a class="v6-sos" href="tel:112">112</a></p><p class="v6-foot__small">${versions(S, R, '6')}</p></div>
   </div>
 </footer>
+${plaque(S, R, '6')}
+${dock(zapisHref)}
 <script src="${S}site.js?v=${v}" defer></script>${cal ? `\n<script src="${R}cal.js?v=${w}" defer></script>` : ''}
 </body>
 </html>
@@ -286,4 +289,4 @@ export function shell6({ v, w, R, S, title, desc, body, cal = false, zapisHref =
 }
 
 // главная для сборки
-export const page6 = ({ v, w, now = new Date() }) => shell6({ v, w, R: '', S: '../', cal: true, title: 'MyLife+: помощь при зависимости в Кишинёве', desc: 'Психиатр-нарколог, психолог, терапевт, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Без осуждения и постановки на учёт.', body: home6(now) });
+export const page6 = ({ v, w, now = new Date() }) => shell6({ v, w, R: '', S: '../', cal: true, title: 'MyLife+: помощь при зависимости в Кишинёве', desc: 'Психиатр-нарколог, психолог, терапевт, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Медицинская тайна. Без постановки на учёт.', body: home6(now) });

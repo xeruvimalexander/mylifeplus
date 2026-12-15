@@ -7,12 +7,10 @@
 @font-face { font-family: "Golos Text"; font-weight: 400; font-display: swap; src: url(fonts/golos-text-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 @font-face { font-family: "Golos Text"; font-weight: 600; font-display: swap; src: url(fonts/golos-text-cyrillic-600-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Golos Text"; font-weight: 600; font-display: swap; src: url(fonts/golos-text-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
-@font-face { font-family: "Neucha"; font-weight: 400; font-display: swap; src: url(fonts/neucha-cyrillic-400-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Neucha"; font-weight: 400; font-display: swap; src: url(fonts/neucha-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 
 :root {
   --paper: #f2f6f4; --sheet: #fbfdfc; --tint: #e6f3f0; --ink: #132120; --muted: #47524f; --sea: #007a78; --sea-ink: #0b5a5c; --marker: #159a94; --rule: #cbd9d5; --rule-2: #e0ebe8; --red: #e0312b; --red-ink: #bd2019;
-  --f-num: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif; --f-text: "Golos Text", "Segoe UI", sans-serif; --f-hand: "Neucha", "Segoe Print", cursive;
+  --f-num: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif; --f-text: "Golos Text", "Segoe UI", sans-serif; --f-hand: "Golos Text", "Segoe UI", sans-serif;
   --gut: clamp(16px, 4vw, 56px); --max: 1320px; --ease: cubic-bezier(0.23, 1, 0.32, 1);
   /* общие блоки «Приложение» и «Как нас найти» (extras.css) */
   --x-max: var(--max); --x-gut: var(--gut); --x-head: var(--f-num); --x-num: var(--f-num); --x-text: var(--f-text); --x-h2-weight: 800;
@@ -112,13 +110,18 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 
 /* один момент движения: прошедшие дни зачёркиваются маркером, потом заливается «сегодня» */
 @media (prefers-reduced-motion: no-preference) {
-  .v6-cal-ready .v6-x path { animation: v6-stroke 240ms var(--ease) both; animation-delay: calc(var(--i, 0) * var(--step, 32ms) + 200ms); }
-  .v6-cal-ready .v6-x path + path { animation-delay: calc(var(--i, 0) * var(--step, 32ms) + 320ms); }
+  .v6-cal-ready .v6-x path { animation: v6-stroke 120ms var(--ease) both; animation-delay: calc(var(--i, 0) * var(--step, 70ms) + 200ms); }
   /* «сегодня» заливается, когда дочерчен последний крест */
-  .v6-cal-ready .v6-cell--today { animation: v6-ink 320ms var(--ease) both; animation-delay: calc(var(--n, 0) * var(--step, 32ms) + 520ms); }
+  .v6-cal-ready .v6-cell--today { animation: v6-ink 320ms var(--ease) both, v6-pulse 900ms var(--ease) both; animation-delay: calc(var(--n, 0) * var(--step, 70ms) + 360ms), calc(var(--n, 0) * var(--step, 70ms) + 700ms); }
+  .v6-cal-ready .v6-cell__note { animation: v6-type 700ms steps(16, end) both; animation-delay: calc(var(--n, 0) * var(--step, 70ms) + 1500ms + var(--k, 0) * 500ms); }
+  /* листки девяти месяцев заполняются, когда до них доходит прокрутка */
+  .v6-cal-ready .v6-months:not(.is-in) .v6-mini__g .v6-k { opacity: 0; transform: scale(.4); }
+  .v6-cal-ready .v6-months.is-in .v6-mini__g .v6-k { transition: opacity 240ms var(--ease), transform 240ms var(--ease); transition-delay: calc(var(--j, 0) * 7ms); }
 }
 @keyframes v6-stroke { from { stroke-dashoffset: 1; } }
 @keyframes v6-ink { from { background-color: var(--sheet); color: var(--ink); } }
+@keyframes v6-pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21, 154, 148, .45); } 45% { transform: scale(1.04); } 100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(21, 154, 148, 0); } }
+@keyframes v6-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* страницы услуг, реабилитации и команды: тот же лист, только талон на приём вместо месяца */
 .v6-hero.v6-sub h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); line-height: 0.92; }
@@ -328,3 +331,23 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
   .v6-faq summary { font-size: 19px; }
   .pad textarea { font-size: 19px; }
 }
+
+/* ===== правки по PDF: один шрифт для текста, Fira только для H1, месяца и цифр календаря ===== */
+.v6-nav, .v6-btn, .acts .btn, .alarm .btn, .v6-form label, .v6-slip__rows dt, .v6-cell__label, .v6-faq summary, .v6-dirsheet__t, .v6-cell__act { font-family: var(--f-text); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.v6-nav { font-size: 17px; } .v6-btn { font-size: 17px; min-height: 56px; padding-inline: 28px; } .v6-bar > .v6-btn { min-height: 48px; } .v6-faq summary { font-size: 20px; } .v6-dirsheet__t { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+.v6-form label { font-size: 15px; } .v6-cell__label { font-size: 14px; } .v6-cell__act { font-size: clamp(14px, 1.1vw, 16px); }
+.v6-hand, .v6-print figcaption, .v6-slip__rows dd, .v6-said__pad li, .pad textarea, .chips button, .log > .wait, .v6-stages__when, .v6-names__role, .v6-cell__note { font-weight: 500; }
+.v6-hand { font-size: 20px; } .v6-print figcaption { font-size: 16px; } .v6-slip__rows dd { font-size: 19px; } .v6-said__pad li { font-size: 19px; } .pad textarea { font-size: 18px; }
+.chips button { font-size: 16px; } .log > .wait { font-size: 17px; } .v6-stages__when, .v6-names__role { font-size: 16px; } .v6-cell__note { font-size: 14px; line-height: 1.15; }
+.v6-sheet__foot { font-size: 14px; }
+/* галочки вместо крестов */
+.v6-x { top: 30%; left: 18%; width: 64%; height: 60%; stroke-width: 3.6; stroke-linejoin: round; }
+/* заголовок в три строки, «Первый — сегодня» бирюзовым */
+.v6-l { display: block; } .v6-now { color: var(--sea); }
+/* шапка ниже после 80px */
+.v6-top { transition: box-shadow .24s var(--ease-out); } .v6-bar { transition: min-height .24s var(--ease-out); }
+.x-scrolled .v6-top { box-shadow: var(--shadow-1); } .x-scrolled .v6-bar { min-height: 54px; }
+/* плюс в вопросах поворачивается */
+.v6-faq summary::after { transition: transform var(--dur-2) var(--ease-out); }
+.v6-hero h1 { font-size: clamp(2.6rem, 4.6vw, 4.5rem); }
+@media (min-width: 760px) { .v6-l { white-space: nowrap; } }

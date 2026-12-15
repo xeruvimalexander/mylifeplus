@@ -91,7 +91,7 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v8-slip__ph img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; background: var(--tint); }
 .v8-slip__ph figcaption { margin-top: 6px; font-size: 14px; }
 .v8-slip dl { display: grid; gap: 12px; min-width: 0; }
-.v8-slip dt { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.v8-slip dt { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .v8-slip dd { font: 600 18px/1.3 var(--f-head); }
 .v8-slip dd small { display: block; font: 400 14px/1.4 var(--f-text); color: var(--muted); }
 .v8-slip dd a { color: var(--sea-ink); }
@@ -121,7 +121,7 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v8-go { position: absolute; right: 16px; top: 18px; fill: none; stroke: var(--sea); stroke-width: 2; }
 .v8-card a:hover { border-color: var(--sea); box-shadow: 0 10px 24px -18px rgba(19, 33, 32, 0.5); }
 .v8-card.is-hit a { border-color: var(--sea); box-shadow: inset 0 0 0 1px var(--sea); }
-.v8-card.is-off { opacity: 0.5; }
+.v8-card.is-off { opacity: 0.35; }
 .v8-card.is-off:hover, .v8-card.is-off:focus-within { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .v8-card { transition: opacity 300ms ease; } }
 .v8-pick--more { background: var(--paper); }
@@ -136,7 +136,7 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v8-stages__line i { position: absolute; inset: 0; background: var(--ribbon); border-radius: 2px; transform-origin: 0 0; }
 .v8-stages li { position: relative; padding-top: 32px; }
 .v8-stages__dot { position: absolute; top: 0; left: 0; width: 18px; height: 18px; border: 4px solid var(--paper); border-radius: 50%; background: var(--sea-ink); }
-.v8-stages__when { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sea-ink); font-weight: 600; }
+.v8-stages__when { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sea-ink); font-weight: 600; }
 .v8-stages h3 { margin: 4px 0 6px; font: 700 20px/1.2 var(--f-head); }
 .v8-stages li p:last-child { font-size: 15px; color: var(--muted); }
 .v8-tally__cap { margin-top: clamp(40px, 5vw, 64px); font: 600 15px/1.3 var(--f-text); color: var(--muted); }
@@ -250,7 +250,7 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
 .v8-foot__big { font: 700 24px/1.2 var(--f-head); }
 .v8-foot__big a { text-decoration: none; }
 .v8-foot .v8-sos { color: #ff8a80; }
-.v8-foot__small { font-size: 13px; color: #b3c2bf; }
+.v8-foot__small { font-size: 14px; color: #b3c2bf; }
 
 /* скрыто до анимации: только под .v8-anim, никогда не шапка, 112, «Скрыть сайт» и телефон в шапке */
 .v8-anim .v8-rib { visibility: hidden; }
@@ -322,3 +322,23 @@ button.link { padding: 0; min-height: 44px; border: 0; background: none; text-de
   .v8-form__fields { grid-template-columns: minmax(0, 1fr); }
   .v8-foot__in { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== правки по PDF ===== */
+/* «Быстрый выход» нейтральной обводкой */
+.exit { background: transparent; color: var(--ink); border: 1.5px solid currentColor; border-radius: 999px; padding: 0 14px; }
+.exit:hover { background: var(--paper); color: var(--sea-ink); }
+/* горячие входы сразу под первым экраном */
+.v8-hot { --x-hot-bg: #fff; --x-hot-bg-h: #fff; --x-hot-line: var(--rule); --x-hot-ink: var(--ink); --x-hot-mute: var(--muted); --x-hot-n: var(--sea-ink); --x-hot-shadow: var(--shadow-2); padding-block: clamp(32px, 4vw, 56px) 0; }
+.v8-hot__h { margin-bottom: 16px; font: 700 clamp(22px, 2vw, 28px)/1.15 var(--f-head); }
+/* точки этапов загораются по очереди */
+.v8-stages__dot { transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+.v8-anim .v8-stages li:not(.is-lit) .v8-stages__dot { background: var(--rule-2); }
+.v8-stages li.is-lit .v8-stages__dot { transform: scale(1.15); }
+.v8-card.is-off { transition: opacity var(--dur-2) var(--ease-out); }
+/* шапка ниже после 80px */
+.v8-top { transition: box-shadow .24s var(--ease-out); } .v8-bar { transition: min-height .24s var(--ease-out); }
+.x-scrolled .v8-top { box-shadow: var(--shadow-1); } .x-scrolled .v8-bar { min-height: 54px; }
+.v8-btn { min-height: 56px; padding-inline: 28px; text-transform: none; }
+/* на телефоне стрелка уходит за текст и бледнеет */
+@media (max-width: 759px) { .v8-rib { opacity: .5; z-index: -1; } .v8-hero { isolation: isolate; } }
+.v8-bar > .v8-btn { min-height: 44px; padding-inline: 20px; }

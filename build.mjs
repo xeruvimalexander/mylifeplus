@@ -10,7 +10,7 @@ import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } fr
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
 const SITE = 'https://xeruvimalexander.github.io/mylifeplus/', BASE = '/mylifeplus/';
-const MODULES = ['facts', 'text', 'checks-data', 'score', 'brain', 'ai-facts', 'ai', 'ui', 'book', 'consult', 'checks', 'dawn', 'numbers', 'team', 'ads', 'way', 'plus', 'many', 'appad'];
+const MODULES = ['facts', 'text', 'checks-data', 'score', 'brain', 'ai-facts', 'ai', 'ui', 'polish', 'book', 'consult', 'checks', 'dawn', 'numbers', 'team', 'ads', 'way', 'plus', 'many', 'appad'];
 
 fs.rmSync(out(''), { recursive: true, force: true }); fs.mkdirSync(out('img'), { recursive: true }); fs.mkdirSync(out('fonts'));
 for (const d of ['img', 'fonts']) for (const f of fs.readdirSync(src(d))) fs.copyFileSync(src(`${d}/${f}`), out(`${d}/${f}`));
@@ -18,12 +18,12 @@ fs.writeFileSync(out('img/favicon.svg'), FAVICON); fs.writeFileSync(out('.nojeky
 
 // модули склеиваются в один файл: меньше запросов, работает и при открытии с диска
 const js = `(() => {\n'use strict';\n${MODULES.map(m => fs.readFileSync(src(`js/${m}.js`), 'utf8').replace(/^import .*$/gm, '').replace(/^export (?=const|let|function|async)/gm, '')).join('\n')}\n})();\n`;
-const css = fs.readFileSync(src('css/site.css'), 'utf8'), guard = fs.readFileSync(src('js/guard.js'), 'utf8');
+const polish = fs.readFileSync(src('css/polish.css'), 'utf8'), css = `${fs.readFileSync(src('css/site.css'), 'utf8')}\n${polish}`, guard = fs.readFileSync(src('js/guard.js'), 'utf8');
 const v = crypto.createHash('sha1').update(js + css + guard).digest('hex').slice(0, 8);
 fs.writeFileSync(out('site.js'), js); fs.writeFileSync(out('site.css'), css); fs.writeFileSync(out('guard.js'), guard);
 
 const page = (file, o) => { fs.mkdirSync(path.dirname(out(file)), { recursive: true }); fs.writeFileSync(out(file), layout({ v, site: SITE, ...o })); };
-const TITLE = 'MyLife+ в Кишинёве: врачи, психолог, детокс и реабилитация', DESC = 'Помощь при зависимости, тревоге и усталости, проверка на ВИЧ и гепатиты. Врачи, психологи и реабилитация в одном центре. Без осуждения и постановки на учёт.';
+const TITLE = 'MyLife+ в Кишинёве: врачи, психолог, детокс и реабилитация', DESC = 'Помощь при зависимости, тревоге и усталости, проверка на ВИЧ и гепатиты. Врачи, психологи и реабилитация в одном центре. Медицинская тайна. Без постановки на учёт.';
 // главная: выбор версии. Версия 3 живёт в /v3/ и на общих страницах услуг, команды и реабилитации, поэтому их меню ведёт в /v3/
 page('index.html', { root: '', home: 'v3/', nav: false, title: 'MyLife+: тестовые версии сайта', desc: DESC, body: chooser('') });
 page('v3/index.html', { root: '../', home: '', ver: 3, title: TITLE, desc: DESC, body: home3('../') });
@@ -31,7 +31,7 @@ for (const slug of Object.keys(PAGES)) { const r = slug === 'reabilitaciya', up 
   page(`${r ? slug : `uslugi/${slug}`}/index.html`, { root: up, home: `${up}v3/`, title: `${SERVICES[slug][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[slug].lead} Телефон ${FACTS.phone}.`, body: r ? rehab() : service(slug) }); }
 for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, { root: '../../', home: '../../v3/', title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member(id) });
 // общие блоки «Приложение» и «Как нас найти» для версий 6, 7 и 9: стили одни, цвета задаёт каждая версия; карта в трёх раскрасках
-const extras = fs.readFileSync(src('css/extras.css'), 'utf8'), MAP = fs.readFileSync(src('img/map-cuza.svg'), 'utf8');
+const extras = `${fs.readFileSync(src('css/extras.css'), 'utf8')}\n${polish}`, MAP = fs.readFileSync(src('img/map-cuza.svg'), 'utf8');
 for (const k of ['night', 'paper']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolor(MAP, k));
 // версия 6: страница-календарь, свои стили, шрифты и cal.js; общий site.js (чат, запись, «Скрыть сайт»)
 { const v6 = p => out(`v6/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v6(f)), { recursive: true }); fs.writeFileSync(v6(f), s); };

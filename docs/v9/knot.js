@@ -142,7 +142,8 @@ function main() {
 
   // размер, прокрутка, указатель
   const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.5 : 2)); renderer.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); layout(); dirty = true; };
-  const goal = () => { if (calm) return 0; const r = hero.getBoundingClientRect(), run = r.height - stage.clientHeight; return run > 0 ? clamp(-r.top / run) : 0; };
+  // на телефоне сцена не закрепляется: узел распутывается, пока первый экран уходит вверх
+  const goal = () => { if (calm) return 0; const r = hero.getBoundingClientRect(), run = r.height - stage.clientHeight; return run > 40 ? clamp(-r.top / run) : clamp(-r.top / r.height); };
   let p = goal(), want = p, dirty = true, on = true, px = 0, py = 0, mx = 0, my = 0;
   new ResizeObserver(size).observe(stage);
   addEventListener('scroll', () => { want = goal(); }, { passive: true });

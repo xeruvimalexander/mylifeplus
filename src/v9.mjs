@@ -7,7 +7,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
-import { appAd, place, versions } from './extras.mjs';
+import { appAd, place, versions, plaque, dock, hot } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -42,13 +42,13 @@ const CHIPS = ['Муж пьёт каждый вечер, а я уже не сп�
 const chat = () => `<section class="v9-sec v9-ask" id="konsultant" aria-labelledby="konsultant-h">
     <div class="v9-wrap v9-ask__in">
       <div class="v9-ask__side">
-        ${head('konsultant-h', 'Спросите письменно то, что неловко сказать вслух')}
-        <p class="v9-ask__lead js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без осуждения. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p>
-        <p class="v9-ask__sos">Опасно прямо сейчас? Звоните <a class="v9-sos" href="tel:112">112</a>. Поговорить с человеком: ${tel()}.</p>
+        ${head('konsultant-h', 'Спросите <em>без</em> имени и телефона')}
+        <p class="v9-ask__lead js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Ответ сформирует ИИ-ассистент на основе материалов центра. Это не консультация врача. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p>
+        <p class="v9-ask__sos">Экстренная ситуация — <a class="v9-sos" href="tel:112">112</a>. Поговорить с человеком: ${tel()}.</p>
       </div>
       <div class="v9-ask__box js-only">
         <form class="say">
-          <div class="pad"><textarea id="say" rows="4" maxlength="600" placeholder="Напишите, как есть…" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="v9-pad__foot"><button type="button" class="link wipe">Стереть</button><button class="v9-btn">Спросить</button></p></div>
+          <div class="pad"><textarea id="say" rows="4" maxlength="600" placeholder="Опишите ситуацию своими словами" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="v9-pad__foot"><button type="button" class="link wipe">Стереть</button><button class="v9-btn">Спросить</button></p></div>
           <div class="chips">${CHIPS.map(s => `<button type="button" value="${t(s)}">${t(s)}</button>`).join('')}</div>
         </form>
         <div class="route"><div class="log" aria-live="polite" translate="no"></div></div>
@@ -61,7 +61,7 @@ const chat = () => `<section class="v9-sec v9-ask" id="konsultant" aria-labelled
 const GROUPS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты и обследования'], ['care', 'Лечение и поддержка']];
 const book = (R, skip = '') => `<section class="v9-sec v9-list" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v9-wrap">
-      ${head('uslugi-h', skip ? 'Что ещё есть в центре' : 'Двенадцать направлений, один администратор', `${skip ? 'Если понадобится другой специалист, записывает тот же администратор' : 'Ко всем специалистам записывают по одному номеру'}: ${tel()}.`, ' v9-head--row')}
+      ${head('uslugi-h', skip ? 'Что ещё есть в центре' : 'Двенадцать направлений, <em>один</em> администратор', `${skip ? 'Если понадобится другой специалист, записывает тот же администратор' : 'Ко всем специалистам записывают по одному номеру'}: ${tel()}.`, ' v9-head--row')}
       <div class="v9-cols">${map(GROUPS, ([g, name]) => `<div class="v9-col"><h3>${name}</h3><ul>${map(Object.keys(SERVICES).filter(s => SERVICES[s][2] === g && s !== skip), s => `<li><a class="v9-row" href="${svc(s, R)}"><span class="v9-row__t">${t(SERVICES[s][0])}</span>${C.PAGES[s]?.say ? `<span class="v9-row__p">${t(C.PAGES[s].say)}</span>` : ''}${GO}</a></li>`)}</ul></div>`)}</div>
     </div>
   </section>`;
@@ -73,7 +73,7 @@ const KIND = ['d', 'a', 'p', 'b', 'r']; // детокс, первые три м�
 if (C.PATH.length !== KIND.length) throw new Error('v9: этапов реабилитации должно быть пять');
 const nine = (R, more = true) => `<section class="v9-sec v9-path" id="put" aria-labelledby="put-h">
     <div class="v9-wrap">
-      ${head('put-h', 'Девять месяцев в Берёзках', `Реабилитация в терапевтическом сообществе: ${t(F.rehabPlace)}. Программа только добровольная. Так она идёт, месяц за месяцем.`, ' v9-head--row')}
+      ${head('put-h', '<em>Девять</em> месяцев в Берёзках', `Реабилитация в терапевтическом сообществе: ${t(F.rehabPlace)}. Программа только добровольная. Так она идёт, месяц за месяцем.`, ' v9-head--row')}
       <div class="v9-plan" data-x-grow>
         <ol class="v9-plan__months" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<li>${i + 1}<span> мес.</span></li>`).join('')}</ol>
         <ol class="v9-plan__rows">${map(C.PATH, ([title, short, when, text], i) => `<li class="v9-plan__row">
@@ -83,8 +83,8 @@ const nine = (R, more = true) => `<section class="v9-sec v9-path" id="put" aria-
       </div>
       <div class="v9-sum">
         <p class="v9-sum__cap">Итоги, которые опубликовала организация</p>
-        <p class="v9-sum__big"><b>695</b><span>человек прошли программу</span></p>
-        <ul class="v9-sum__list">${map(C.AFTER, ([n, s]) => `<li><b>${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+        <p class="v9-sum__big"><b class="x-count">695</b><span>человек завершили программу реабилитации</span></p>
+        <ul class="v9-sum__list">${map(C.AFTER, ([n, s]) => `<li><b class="x-count">${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
       </div>
       ${more ? `<p class="v9-more"><a class="v9-link" href="${R}reabilitaciya/">Как устроена программа и как на неё попасть</a></p>` : ''}
     </div>
@@ -94,7 +94,7 @@ const nine = (R, more = true) => `<section class="v9-sec v9-path" id="put" aria-
 const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
 const people = (R, S, skip = '') => `<section class="v9-sec v9-team" id="lyudi" aria-labelledby="lyudi-h">
     <div class="v9-wrap">
-      ${head('lyudi-h', skip ? 'Вся команда' : 'Кто будет рядом', 'Врачи, равные консультанты, которые сами прошли путь восстановления, и социальные работники.', ' v9-head--row')}
+      ${head('lyudi-h', skip ? 'Вся <em>команда</em>' : 'Команда <em>центра</em>', 'Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.', ' v9-head--row')}
       <ul class="v9-faces">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li><a class="v9-face" href="${who(id, R)}"><span class="v9-face__img">${photo(id, S, { alt: false })}</span><span class="v9-face__n">${t(p.name)}</span><span class="v9-face__r">${t(p.role)}</span></a></li>`; })}</ul>
     </div>
   </section>`;
@@ -109,14 +109,15 @@ const faq = (list, h = 'Что обычно спрашивают') => `<section 
 const WHEN = ['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'];
 const zapis = (pick = '') => `<section class="v9-sec v9-zapis" id="zapis" aria-labelledby="zapis-h">
     <div class="v9-wrap v9-split">
-      ${head('zapis-h', 'Записаться на приём', 'Оставьте телефон, администратор перезвонит и предложит день. Имя можно любое.')}
+      ${head('zapis-h', 'Записаться на <em>консультацию</em>', 'Оставьте телефон, администратор перезвонит и предложит день. Можно назвать только имя или псевдоним.')}
       <form class="req v9-form" autocomplete="off">
         <div class="js-only v9-form__fields">
-          <label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-          <label>К кому<select name="s"><option value="">Подскажите</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
+          <label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно только имя или псевдоним"></label>
+          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
+          <label>К кому<select name="s"><option value="">Не знаю — подскажет администратор</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
           <label>Когда удобно<select name="w">${map(WHEN, x => `<option>${x}</option>`)}</select></label>
-          <button class="v9-btn v9-btn--big">Оставить заявку</button>
+          <button class="v9-btn v9-btn--big">Записаться на консультацию</button>
+          <p class="x-privacy">Номер нужен только для обратного звонка.</p>
         </div>
         <p class="v9-form__status" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p>
         <p class="no-js">Запишитесь по телефону ${tel()}.</p>
@@ -133,7 +134,7 @@ const said = (list, h) => `<section class="v9-sec v9-said" aria-labelledby="said
 
 const steps = list => `<section class="v9-sec v9-steps" aria-labelledby="steps-h">
     <div class="v9-wrap v9-split">
-      ${head('steps-h', 'Как это проходит', 'Без вашего согласия ничего не начнётся.')}
+      ${head('steps-h', 'Как это <em>проходит</em>', 'Без вашего согласия ничего не начнётся.')}
       <ol class="v9-steps__list">${map(list, ([a, b], i) => `<li><span class="v9-steps__n" aria-hidden="true">${i + 1}</span><h3>${t(a)}</h3><p>${t(b)}</p></li>`)}</ol>
     </div>
   </section>`;
@@ -161,16 +162,21 @@ const top = ({ h1, lead, act, actHref = '#zapis', side, role = '', note = '' }) 
 export const home9 = (R = '', S = '../') => `<section class="v9-hero" aria-labelledby="h">
     <div class="v9-stage">
       <div class="v9-knot"><canvas aria-hidden="true"></canvas></div>
+      <div class="v9-wrap v9-rail" aria-hidden="true"><ol class="v9-steps"><li class="is-on">Детокс</li><li>Реабилитация</li><li>Возвращение</li></ol><span class="v9-prog"><i></i></span></div>
+      <p class="v9-hint" aria-hidden="true">Прокрутите</p>
       <div class="v9-wrap v9-hero__in" data-enter>
         <h1 id="h">Узел зависимости можно <em>развязать</em></h1>
-        <p class="v9-lead">Психиатр-нарколог, психолог, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Без морали и без постановки на учёт.</p>
-        <p class="v9-fact">Девятимесячную программу реабилитации прошли 695 человек.</p>
-        <p class="v9-acts"><a class="v9-btn v9-btn--big" href="#zapis">Записаться на приём</a>${tel('v9-tel')}</p>
+        <p class="v9-lead">Психиатр-нарколог, психолог, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Медицинская тайна. Без постановки на учёт.</p>
+        <p class="v9-fact">695 человек завершили программу реабилитации (с 2005 года, данные «Позитивной инициативы»).</p>
+        <p class="v9-acts"><a class="v9-btn v9-btn--big" href="#zapis">Записаться на консультацию</a>${tel('v9-tel')}</p>
       </div>
     </div>
   </section>
-  ${chat()}
+  <section class="v9-sec v9-hot" aria-labelledby="hot-h">
+    <div class="v9-wrap">${head('hot-h', 'С чего <em>начать</em>')}${hot(x => svc(x, R))}</div>
+  </section>
   ${book(R)}
+  ${chat()}
   ${nine(R)}
   ${people(R, S)}
   ${faq(C.FAQ)}
@@ -207,7 +213,7 @@ export function member9(id, R, S) {
   return `${top({ h1: t(p.name), role: t(p.role), lead: t(p.say), act: t(`Записаться ${to}`), actHref: `${svc(p.to, R)}#zapis`, side: card({ id, S, R, rows }) })}
   <section class="v9-sec v9-does" aria-labelledby="does-h">
     <div class="v9-wrap v9-split">
-      ${head('does-h', 'Чем поможет', 'Первый разговор ни к чему не обязывает. Решать, что делать дальше, будете вы.')}
+      ${head('does-h', 'Чем <em>поможет</em>', 'Первый разговор ни к чему не обязывает. Решать, что делать дальше, будете вы.')}
       <ul class="v9-quotes v9-quotes--plain">${map(p.does, x => `<li>${t(x)}</li>`)}</ul>
     </div>
   </section>
@@ -236,7 +242,7 @@ export function shell9({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 </head>
 <body>
 <header class="v9-top">
-  <div class="v9-wrap v9-safe"><p>Опасно<span> прямо сейчас</span>? Звоните <a class="v9-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть сайт</a></div>
+  <div class="v9-wrap v9-safe"><p>Экстренная ситуация — <a class="v9-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. Клавиша Esc делает то же. История браузера не стирается.">Быстрый выход</a></div>
   <div class="v9-wrap v9-bar">
     <a class="v9-skip" href="#top">К содержанию</a>
     <a class="v9-logo" href="${R || './'}" aria-label="MyLife+, главная">${logo}</a>
@@ -255,9 +261,11 @@ export function shell9({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
   <div class="v9-wrap v9-foot__in">
     <div><p class="v9-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v9-sos" href="tel:112">112</a></p><p class="v9-foot__small">${versions(S, R, '9')}</p><p class="v9-foot__small">3D: three.js (MIT). Шрифты Literata и Commissioner (OFL).</p></div>
+    <div><p>Экстренная ситуация — <a class="v9-sos" href="tel:112">112</a></p><p class="v9-foot__small">${versions(S, R, '9')}</p><p class="v9-foot__small">3D: three.js (MIT). Шрифты Literata и Commissioner (OFL).</p></div>
   </div>
 </footer>
+${plaque(S, R, '9')}
+${dock(zapisHref)}
 <script src="${S}site.js?v=${v}" defer></script>${knot ? `\n<script type="module" src="${R}knot.js?v=${w}"></script>` : ''}
 </body>
 </html>

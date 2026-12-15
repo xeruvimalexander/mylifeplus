@@ -8,7 +8,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
-import { versions } from './extras.mjs';
+import { versions, plaque, dock, hot } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -52,10 +52,10 @@ const ribbon = k => { const r = RIBBON[k]; return `<svg class="v8-rib v8-rib--${
 const NEEDS = [
   ['alk', 'Алкоголь, наркотики', ['narkolog', 'detoks', 'kapelnicy', 'stacionar', 'reabilitaciya']],
   ['trev', 'Тревога, бессонница', ['psiholog', 'narkolog']],
-  ['blizk', 'Близкий пьёт или употребляет', ['psiholog', 'konsultaciya', 'reabilitaciya']],
+  ['blizk', 'Зависимость у близкого', ['psiholog', 'konsultaciya', 'reabilitaciya']],
   ['vich', 'ВИЧ, гепатиты', ['testy', 'gepatolog', 'analizy']],
   ['sily', 'Усталость, давление, сахар', ['terapevt', 'obsledovanie', 'analizy']],
-  ['start', 'Не знаю, с чего начать', ['konsultaciya', 'terapevt']],
+  ['start', 'Нужна консультация, чтобы определиться', ['konsultaciya', 'terapevt']],
 ];
 for (const [k, , list] of NEEDS) { safe(k); for (const s of list) if (!SERVICES[s]) throw new Error(`v8: нет услуги ${s}`); }
 const GO = '<svg class="v8-go" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 12 L12 4 M6 4 H12 V10"/></svg>';
@@ -70,8 +70,8 @@ const card = (slug, R) => {
 
 const pick = (R, S) => `<section class="v8-sec v8-pick" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v8-wrap">
-      <div class="v8-head" data-v8-rise><h2 id="uslugi-h">Что беспокоит?</h2><p>Нажмите, и нужные врачи и услуги выйдут вперёд. Ко всем специалистам записывает один администратор: ${tel()}.</p></div>
-      <div class="v8-need js-only" role="group" aria-label="Что беспокоит">${map(NEEDS, ([k, n]) => `<button type="button" data-v8-need="${k}" aria-pressed="false">${t(n)}</button>`)}</div>
+      <div class="v8-head" data-v8-rise><h2 id="uslugi-h">С чем вы обращаетесь?</h2><p>Выберите тему — покажем профильных специалистов. Ко всем специалистам записывает один администратор: ${tel()}.</p></div>
+      <div class="v8-need js-only" role="group" aria-label="С чем вы обращаетесь">${map(NEEDS, ([k, n]) => `<button type="button" data-v8-need="${k}" aria-pressed="false">${t(n)}</button>`)}</div>
       <p class="v8-pick__status js-only" id="v8-status" role="status">Показаны все ${Object.keys(SERVICES).length} направлений.</p>
       <ul class="v8-cards" id="v8-cards">${map(Object.keys(SERVICES), s => card(s, R))}</ul>
     </div>
@@ -79,7 +79,7 @@ const pick = (R, S) => `<section class="v8-sec v8-pick" id="uslugi" aria-labelle
 
 // реабилитация и статистика в одном блоке: линия этапов заполняется по мере чтения, опубликованные числа бегут один раз
 const num = s => String(s).replace(/\D/g, '');
-const tally = () => `<ul class="v8-tally" data-v8-rise>${map([['695', 'прошли этот путь'], ...C.AFTER], ([n, s]) => `<li><b class="v8-num" data-v8-n="${num(n)}">${t(n)}</b><span>${t(s[0].toUpperCase() + s.slice(1))}</span></li>`)}</ul>`;
+const tally = () => `<ul class="v8-tally" data-v8-rise>${map([['695', 'завершили программу реабилитации'], ...C.AFTER], ([n, s]) => `<li><b class="v8-num" data-v8-n="${num(n)}">${t(n)}</b><span>${t(s[0].toUpperCase() + s.slice(1))}</span></li>`)}</ul>`;
 const path = (R, more = true) => `<section class="v8-sec v8-path" id="put" aria-labelledby="put-h">
     <div class="v8-wrap">
       <div class="v8-head" data-v8-rise><h2 id="put-h">Девять месяцев в Берёзках</h2><p>Реабилитация в терапевтическом сообществе: ${t(F.rehabPlace)}. Программа только добровольная.</p></div>
@@ -94,7 +94,7 @@ const path = (R, more = true) => `<section class="v8-sec v8-path" id="put" aria-
 const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
 const people = (R, S, skip = '') => `<section class="v8-sec v8-people" id="lyudi" aria-labelledby="lyudi-h">
     <div class="v8-wrap">
-      <div class="v8-head" data-v8-rise><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Кто будет рядом'}</h2><p>Врачи, равные консультанты, которые сами прошли путь восстановления, и социальные работники.</p></div>
+      <div class="v8-head" data-v8-rise><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Команда центра'}</h2><p>Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.</p></div>
       <ul class="v8-team">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li data-v8-rise><a href="${who(id, R)}">${photo(id, S, { alt: false })}<span class="v8-team__n">${t(p.name)}</span><span class="v8-team__r">${t(p.role)}</span></a></li>`; })}</ul>
     </div>
   </section>`;
@@ -102,7 +102,7 @@ const people = (R, S, skip = '') => `<section class="v8-sec v8-people" id="lyudi
 const CHIPS = ['Был секс без презерватива. Я мог заразиться ВИЧ?', 'Муж пьёт каждый вечер, а я уже не сплю', 'Накрывает паника. К кому идти?'];
 const chat = () => `<section class="v8-sec v8-chat" id="konsultant" aria-labelledby="konsultant-h">
     <div class="v8-wrap">
-      <div class="v8-head" data-v8-rise><h2 id="konsultant-h">Спросите то, о чём неловко спросить вслух</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без осуждения. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p></div>
+      <div class="v8-head" data-v8-rise><h2 id="konsultant-h">Спросите без имени и телефона</h2><p class="js-only"><label for="say">О ВИЧ, алкоголе, наркотиках, тревоге, близких. Ответ сформирует ИИ-ассистент на основе материалов центра. Это не консультация врача. Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label></p></div>
       <div class="v8-chat__grid js-only">
         <form class="say">
           <div class="pad"><textarea id="say" rows="5" maxlength="600" placeholder="Был срыв, и стыдно возвращаться. Что делать?" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="pad-foot"><button type="button" class="link wipe">Стереть</button><button class="v8-btn">Спросить</button></p></div>
@@ -126,14 +126,15 @@ const GROUPS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты �
 const WHEN = ['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'];
 const zapis = (pick = '') => `<section class="v8-sec v8-zapis" id="zapis" aria-labelledby="zapis-h">
     <div class="v8-wrap">
-      <div class="v8-head"><h2 id="zapis-h">Записаться на приём</h2><p>Оставьте телефон, администратор перезвонит и предложит время. Имя можно любое.</p></div>
+      <div class="v8-head"><h2 id="zapis-h">Записаться на консультацию</h2><p>Оставьте телефон, администратор перезвонит и предложит время. Можно назвать только имя или псевдоним.</p></div>
       <form class="req v8-form" autocomplete="off">
         <div class="js-only v8-form__fields">
-          <label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-          <label>К кому<select name="s"><option value="">Подскажите</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
+          <label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно только имя или псевдоним"></label>
+          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
+          <label>К кому<select name="s"><option value="">Не знаю — подскажет администратор</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
           <label>Когда удобно<select name="w">${map(WHEN, x => `<option>${x}</option>`)}</select></label>
-          <button class="v8-btn v8-btn--light">Оставить заявку</button>
+          <button class="v8-btn v8-btn--light">Записаться на консультацию</button>
+          <p class="x-privacy">Номер нужен только для обратного звонка.</p>
         </div>
         <p class="v8-form__status" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p>
         <p class="no-js">Запишитесь по телефону ${tel()}.</p>
@@ -156,8 +157,11 @@ const hero = ({ h1, lead, act, actHref = '#zapis', side = '', role = '', note = 
   </section>`;
 
 const FACTS3 = [['Без постановки на учёт', 'медицинская тайна'], ['Тест на ВИЧ за 15–⁠20 минут', 'экспресс-тест из пальца'], ['Детокс в дневном стационаре', 'рядом врач']];
-const home8 = (S) => `${hero({ sub: false, h1: 'Врачи, психологи и реабилитация в одном центре', lead: 'Помощь при зависимости, тревоге и усталости, проверка на ВИЧ и гепатиты. Один центр в Кишинёве, без морали и без постановки на учёт.', act: 'Записаться на приём',
+const home8 = (S) => `${hero({ sub: false, h1: 'Врачи, психологи и реабилитация в одном центре', lead: 'Помощь при зависимости, тревоге и усталости, проверка на ВИЧ и гепатиты. Один центр в Кишинёве. Медицинская тайна. Без постановки на учёт.', act: 'Записаться на консультацию',
     facts: `\n        <ul class="v8-facts" data-v8-hero>${map(FACTS3, ([a, b]) => `<li><b>${t(a)}</b><span>${t(b)}</span></li>`)}</ul>` })}
+  <section class="v8-sec v8-hot" aria-labelledby="hot-h">
+    <div class="v8-wrap"><h2 class="v8-hot__h" id="hot-h">С чего начать</h2>${hot(svc => svc === 'reabilitaciya' ? 'reabilitaciya/' : `uslugi/${svc}/`)}</div>
+  </section>
   ${pick('', S)}
   ${path('')}
   ${people('', S)}
@@ -272,7 +276,7 @@ export function shell8({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 </head>
 <body>
 <header class="v8-top">
-  <div class="v8-wrap v8-safe"><p>Опасно<span> прямо сейчас</span>? Звоните <a class="v8-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть сайт</a></div>
+  <div class="v8-wrap v8-safe"><p>Экстренная ситуация — <a class="v8-sos" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. Клавиша Esc делает то же. История браузера не стирается.">Быстрый выход</a></div>
   <div class="v8-wrap v8-bar">
     <a class="v8-skip" href="#top">К содержанию</a>
     <a class="v8-logo" href="${R || './'}" aria-label="MyLife+, главная">${logo}</a>
@@ -290,9 +294,11 @@ export function shell8({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
   <div class="v8-wrap v8-foot__in">
     <div><p class="v8-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v8-sos" href="tel:112">112</a></p><p class="v8-foot__small">${versions(S, R, '8')}</p></div>
+    <div><p>Экстренная ситуация — <a class="v8-sos" href="tel:112">112</a></p><p class="v8-foot__small">${versions(S, R, '8')}</p></div>
   </div>
 </footer>
+${plaque(S, R, '8')}
+${dock(zapisHref)}
 <script src="${S}site.js?v=${v}" defer></script>
 ${VENDOR.map(f => `<script src="${R}vendor/${f}.min.js" defer></script>`).join('\n')}
 <script src="${R}motion.js?v=${w}" defer></script>
@@ -305,10 +311,10 @@ ${VENDOR.map(f => `<script src="${R}vendor/${f}.min.js" defer></script>`).join('
 // сборка: пишет docs/v8/ целиком. put(путь, содержимое), read(путь в src)
 export function build8({ v, put, read, hash }) {
   for (const f of VENDOR) put(`vendor/${f}.min.js`, read(`v8vendor/${f}.min.js`));
-  const css = read('css/v8.css', 'utf8'), head = read('js/v8head.js', 'utf8'), motion = read('js/v8motion.js', 'utf8');
+  const css = `${read('css/v8.css', 'utf8')}\n${read('css/polish.css', 'utf8')}`, head = read('js/v8head.js', 'utf8'), motion = read('js/v8motion.js', 'utf8');
   put('v8.css', css); put('head.js', head); put('motion.js', motion);
   const w = hash(css + head + motion);
-  put('index.html', shell8({ v, w, R: '', S: '../', title: 'MyLife+: помощь при зависимости в Кишинёве', desc: 'Психиатр-нарколог, психолог, терапевт, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Без осуждения и постановки на учёт.', body: home8('../') }));
+  put('index.html', shell8({ v, w, R: '', S: '../', title: 'MyLife+: помощь при зависимости в Кишинёве', desc: 'Психиатр-нарколог, психолог, терапевт, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Медицинская тайна. Без постановки на учёт.', body: home8('../') }));
   for (const s of Object.keys(C.PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell8({ v, w, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${C.PAGES[s].lead} Телефон ${F.phone}.`, body: r ? rehab8(R, S) : service8(s, R, S) })); }
   for (const [id, p] of Object.entries(C.PEOPLE)) { const R = '../../', S = '../../../';

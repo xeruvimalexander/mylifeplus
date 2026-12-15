@@ -59,9 +59,17 @@ export const place = (S, file = 'map-cuza') => `<section class="x-sec x-place" i
     </div>
   </section>`;
 
-// подпись «Тестовый сайт» в подвалах версий: все версии и текущая без ссылки. R — путь до папки версии, S — до docs/
+// Тестовые версии: плашка слева внизу, свёрнута в «Версии». R — путь до папки версии, S — до docs/, cur — номер текущей ('' на выборе версий)
 const LIST = [['3', 'v3/'], ['6', 'v6/'], ['7', 'v7/'], ['8', 'v8/'], ['9', 'v9/']];
-export const versions = (S, R, cur) => `Тестовый сайт: <a href="${S}">все версии</a> · ${LIST.map(([n, h]) => n === cur ? (R ? `<a href="${R}">версия ${n}</a>` : `<span aria-current="page">версия ${n}</span>`) : `<a href="${S}${h}">версия ${n}</a>`).join(' · ')}`;
+export const versions = () => 'Тестовая версия сайта MyLife+.';
+export const plaque = (S, R, cur) => `<details class="x-vers"><summary>Версии</summary><nav aria-label="Тестовые версии сайта"><a href="${S || './'}"${cur ? '' : ' aria-current="page"'}>Все версии</a>${LIST.map(([n, h]) => n === cur ? `<a href="${R || './'}" aria-current="page">Версия ${n}</a>` : `<a href="${S}${h}">Версия ${n}</a>`).join('')}</nav></details>`;
+
+// нижняя панель на телефоне: позвонить или перейти к записи
+export const dock = (zapis = '#zapis') => `<nav class="x-dock" aria-label="Связаться с центром"><a class="x-dock__call" href="tel:${F.tel}">Позвонить</a><a class="x-dock__book" href="${zapis}">Записаться</a></nav>`;
+
+// горячие входы: четыре карточки со стрелкой. href(slug) даёт адрес страницы услуги в стиле версии
+const GO = '<svg class="x-hot__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+export const hot = (href, label = 'С чего начать') => `<ul class="x-hot" aria-label="${label}">${map(C.HOT, ([n, a, b, s]) => `<li><a class="x-hot__card" href="${href(safe(s))}"><span class="x-hot__n" aria-hidden="true">${n}</span><b>${t(a)}</b><span class="x-hot__t">${t(b)}</span>${GO}</a></li>`)}</ul>`;
 
 // карта в цветах версии: заменяем только известные цвета нашего же файла src/img/map-cuza.svg
 const COLORS = ['#e3f3f1', '#cfe5e2', '#cdebdc', '#b6e8e3', '#ffffff', '#bcd9d5', '#9fe0d8', '#8fd3cb', '#5fc4b9'];
@@ -74,3 +82,13 @@ export function recolor(svg, kind) {
   const to = PALETTES[kind]; if (!to) throw new Error(`extras: нет раскраски ${kind}`);
   return svg.replace(/(fill|stroke)="(#[0-9a-fA-F]{6})"/g, (m, a, c) => { const i = COLORS.indexOf(c.toLowerCase()); return i < 0 ? m : `${a}="${to[i]}"`; });
 }
+
+// полоса доверия: только подтверждённое (без номера лицензии и сроков перезвона, пока их не подтвердит клиент)
+export const trust = () => `<section class="x-trust" aria-label="Почему здесь безопасно">
+    <ul class="wrap x-trust__in">
+      <li><b>Медицинская тайна</b><span>${t('О вашем обращении никому не сообщают без вашего согласия')}</span></li>
+      <li><b>Без постановки на учёт</b><span>${t('Лечение только добровольное')}</span></li>
+      <li><b>С 2005 года</b><span>${t('695 человек завершили программу реабилитации, данные «Позитивной инициативы»')}</span></li>
+      <li><b>${t(F.address)}</b><span>${t('Центр MyLife+, район Ботаника')}</span></li>
+    </ul>
+  </section>`;

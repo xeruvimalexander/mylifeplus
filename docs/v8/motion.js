@@ -13,7 +13,7 @@
   const box = $('#v8-cards'), status = $('#v8-status'), needs = $$('[data-v8-need]');
   if (box && needs.length) {
     const cards = $$('.v8-card', box), total = cards.length;
-    let cur = '';
+    let cur = '', last = total;
     const choose = k => {
       cur = cur === k ? '' : k;
       needs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v8Need === cur)));
@@ -23,7 +23,16 @@
       box.append(...[...cards].sort((a, b) => rank(a) - rank(b) || cards.indexOf(a) - cards.indexOf(b)));
       let n = 0;
       for (const c of cards) { const hit = rank(c) !== Infinity; n += hit; c.classList.toggle('is-hit', hit); c.classList.toggle('is-off', Boolean(cur) && !hit); }
-      if (status) status.textContent = cur ? `Подходят ${n} из ${total}, они первые в списке.` : `Показаны все ${total} направлений.`;
+      if (status) {
+        const say = cur ? `Подходят ${n} из ${total}, они первые в списке.` : `Показаны все ${total} направлений.`;
+        const sr = document.createElement('span'), shown = document.createElement('span'), num = document.createElement('b');
+        sr.className = 'x-sr'; sr.textContent = say; shown.setAttribute('aria-hidden', 'true');
+        const to = cur ? n : total; num.textContent = String(to);
+        shown.append(cur ? 'Подходят ' : 'Показаны все ', num, cur ? ` из ${total}, они первые в списке.` : ' направлений.');
+        status.replaceChildren(sr, shown);
+        if (g && !calm) { const o = { v: last }; g.to(o, { v: to, duration: 0.5, ease: 'power2.out', onUpdate: () => { num.textContent = String(Math.round(o.v)); } }); }
+        last = to;
+      }
       if (state) Flip.from(state, { duration: 0.6, ease: 'power3.inOut', stagger: 0.012 });
     };
     needs.forEach(b => b.addEventListener('click', () => choose(b.dataset.v8Need)));
@@ -68,8 +77,9 @@
     tl.set('.v8-rib', { visibility: 'visible' }, 0);
     const rib = $$('.v8-rib').find(s => getComputedStyle(s).display !== 'none');
     if (rib && window.DrawSVGPlugin) {
-      tl.fromTo($('.v8-rib__body', rib), { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.5, ease: 'power2.inOut' }, 0)
-        .fromTo($('.v8-rib__head', rib), { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.45 }, 1.35);
+      tl.fromTo($('.v8-rib__body', rib), { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.4, ease: 'power2.inOut' }, 0)
+        .fromTo($('.v8-rib__head', rib), { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.4 }, 1.4);
+      g.to(rib, { scale: 1.04, transformOrigin: '0% 100%', ease: 'none', scrollTrigger: { trigger: '.v8-hero', start: 'top top', end: 'bottom top', scrub: true } });
     }
     tl.fromTo('.v8-hero h1 .v8-w > span', { y: 0, yPercent: 110 }, { y: 0, yPercent: 0, duration: 0.8, stagger: 0.05 }, 0.1)
       .fromTo('[data-v8-hero]', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.08 }, 0.4);
@@ -83,7 +93,8 @@
     // линия этапов заполняется по мере чтения: на широком экране слева направо, на телефоне сверху вниз
     g.matchMedia().add({ wide: '(min-width: 760px)', narrow: '(max-width: 759px)' }, ctx => {
       const axis = ctx.conditions.wide ? 'scaleX' : 'scaleY';
-      $$('.v8-stages').forEach(st => g.fromTo($('.v8-stages__line i', st), { [axis]: 0 }, { [axis]: 1, ease: 'none', scrollTrigger: { trigger: st, start: 'top 80%', end: 'bottom 55%', scrub: 0.5 } }));
+      $('.v8-stages').forEach(st => { const dots = $('li', st);
+        g.fromTo($('.v8-stages__line i', st), { [axis]: 0 }, { [axis]: 1, ease: 'none', scrollTrigger: { trigger: st, start: 'top 80%', end: 'bottom 55%', scrub: 0.5, onUpdate: s => dots.forEach((li, i) => li.classList.toggle('is-lit', s.progress >= i / dots.length)) } }); });
     });
 
     // числа бегут один раз; ширина зафиксирована, чтобы строка не прыгала
@@ -91,7 +102,7 @@
       const n = Number(b.dataset.v8N), done = b.textContent, o = { v: 0 }, fmt = x => Math.round(x).toLocaleString('ru-RU');
       b.style.minWidth = `${Math.ceil(b.getBoundingClientRect().width)}px`;
       b.dataset.v8Done = done; b.textContent = fmt(0);
-      g.to(o, { v: n, duration: 1.4, ease: 'power2.out', onUpdate: () => { b.textContent = fmt(o.v); }, onComplete: () => { b.textContent = done; }, scrollTrigger: { trigger: b, start: 'top 92%', once: true } });
+      g.to(o, { v: n, duration: 1.2, ease: 'power2.out', onUpdate: () => { b.textContent = fmt(o.v); }, onComplete: () => { b.textContent = done; }, scrollTrigger: { trigger: b, start: 'top 92%', once: true } });
     });
   } catch {
     // что-то пошло не так: показываем всё как есть

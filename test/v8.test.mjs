@@ -63,7 +63,8 @@ test('версия 8: 112 и «Скрыть сайт» в шапке до мен
   }
 });
 test('версия 8: скрытое до анимации только под .v8-anim и никогда шапка, 112 и телефон', () => {
-  const css = fs.readFileSync(new URL('v8.css', d), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  // общая шлифовка (polish.css) дописана в конец и проверяется отдельно, в extras.test.mjs
+  const css = fs.readFileSync(new URL('v8.css', d), 'utf8').split('/* Общая шлифовка всех версий')[0].replace(/\/\*[\s\S]*?\*\//g, '');
   for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const [, sel, body] = rule;
     if (/opacity:\s*0(?![.\d])|visibility:\s*hidden|translateY\(110%\)/.test(body) && !/html\.gone/.test(sel)) {

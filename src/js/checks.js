@@ -5,11 +5,11 @@ if (tilesBox && poll) {
   let id, answers, trail, opener;
   const fit = () => { tilesBox.style.minHeight = ''; tilesBox.style.minHeight = Math.max(tilesBox.offsetHeight, quiz.firstElementChild?.scrollHeight + 1 || 0) + 'px'; };
   const close = () => { if (quiz.hidden) return; quiz.hidden = true; tilesBox.classList.remove('open'); quiz.replaceChildren(); quiz.className = 'quiz'; tilesBox.style.minHeight = ''; id = null; answers = []; trail = []; opener?.focus({ preventScroll: true }); opener = null; };
-  const screen = (...kids) => { quiz.replaceChildren(el('div', 'quiz-in', el('p', 'quiz-top', el('b', '', id ? CHECKS[id].title : 'Опрос'), button('link', 'Закрыть', close)), ...kids)); fit(); const h = $('h3', quiz); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+  const screen = (...kids) => { quiz.replaceChildren(el('div', 'quiz-in', el('p', 'quiz-top', el('b', '', id ? CHECKS[id].title : 'Опрос'), button('link', 'Закрыть', close)), ...kids)); if (!calm) quiz.firstElementChild.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); fit(); const h = $('h3', quiz); h.tabIndex = -1; h.focus({ preventScroll: true }); };
   const ask = n => {
     const c = CHECKS[id], q = c.questions[n], bar = el('span', 'track', el('i')); bar.firstChild.style.width = `${(n + 1) / c.questions.length * 100}%`;
     const list = el('div', 'opts', ...q.a.map(([label], k) => button('', label, () => { answers.length = n; answers[n] = k; const next = nextQuestion(id, answers); if (next == null) result(); else { trail.push(next); ask(next); } })));
-    screen(bar, c.lead && n === 0 ? el('p', 'hint', nb(c.lead)) : c.lead ? el('p', 'hint', 'За последние две недели') : null, el('h3', '', nb(q.t)), list, el('p', 'quiz-foot', q.hint ? c.hint : c.source, trail.length > 1 ? button('link', 'Назад', () => { trail.pop(); ask(trail[trail.length - 1]); }) : button('link', 'Назад', first)));
+    screen(el('span', 'quiz-n', `Вопрос ${trail.length} из ${c.questions.length}`), bar, c.lead && n === 0 ? el('p', 'hint', nb(c.lead)) : c.lead ? el('p', 'hint', 'За последние две недели') : null, el('h3', '', nb(q.t)), list, el('p', 'quiz-foot', q.hint ? c.hint : c.source, trail.length > 1 ? button('link', 'Назад', () => { trail.pop(); ask(trail[trail.length - 1]); }) : button('link', 'Назад', first)));
   };
   const result = () => {
     const c = CHECKS[id], r = scoreCheck(id, answers), alarm = r.crisis ? sos(r.crisis) : null, to = SERVICES[r.service]?.[1] ?? '';
@@ -28,7 +28,7 @@ if (tilesBox && poll) {
   };
   openCheck = which => { if (!CHECKS[which]) return; unfold(poll, `c-${which}`, () => { id = which; answers = []; trail = [0]; ask(0); }); };
   // опрос начинается с того, что волнует. Опасность и свежий риск ВИЧ не ждут вопросов.
-  const CARE = [['Сколько я пью', 'alcohol'], ['Наркотики или таблетки', 'drugs'], ['Тревога и плохой сон', 'anxiety'], ['Нет сил и радости', 'mood'], ['Близкий пьёт или употребляет', 'close'], ['Печень и гепатиты', 'liver']];
+  const CARE = [['Сколько я пью', 'alcohol'], ['Наркотики или таблетки', 'drugs'], ['Тревога и плохой сон', 'anxiety'], ['Нет сил и радости', 'mood'], ['Зависимость у близкого', 'close'], ['Печень и гепатиты', 'liver']];
   const hiv = () => { id = null; screen(el('h3', '', nb('Важно, сколько прошло времени')), el('p', 'quiz-text', nb(PINNED.hiv)), el('p', 'acts', link('tel:080011111', 'btn', '0 800 11 111'), button('btn w', 'Записаться на тест', () => { close(); book('testy'); })), el('p', 'quiz-foot', button('link', 'Назад', first))); };
   function first() {
     unfold(poll, 'c-close', () => { id = null; answers = []; trail = []; screen(el('h3', '', nb('Что сейчас волнует больше всего?')),

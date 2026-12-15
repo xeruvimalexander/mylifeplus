@@ -67,7 +67,9 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v7-hero { padding-block: clamp(20px, 3vw, 40px) clamp(48px, 6vw, 88px); }
 .v7-hero__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: clamp(28px, 6vw, 120px); align-items: start; }
 .v7-hero__text { padding-top: clamp(8px, 2vw, 28px); }
-.v7-clock { font: 200 clamp(5rem, 10vw, 9rem)/0.9 var(--f); letter-spacing: -0.04em; color: #1d5a58; user-select: none; }
+.v7-clock { font: 300 clamp(5rem, 10vw, 9rem)/0.9 var(--f); letter-spacing: -0.04em; color: rgba(127, 220, 211, .7); font-variant-numeric: tabular-nums; user-select: none; }
+.v7-min { display: inline-grid; overflow: hidden; vertical-align: top; } .v7-min span { grid-area: 1 / 1; } .v7-min span:first-child { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .v7-min span:first-child { visibility: visible; } }
 .v7-hero h1 { margin-top: clamp(20px, 3vw, 40px); max-width: 11.5em; font: 800 clamp(2.5rem, 4.4vw, 4.1rem)/1.03 var(--f); letter-spacing: -0.025em; text-wrap: balance; }
 .v7-lead { margin-top: 24px; max-width: 30em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--muted); }
 .v7-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 36px; }
@@ -96,13 +98,13 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 /* пример переписки: подписан, выглядит иначе, чем настоящие сообщения, исчезает, когда человек начал печатать */
 .v7-demo { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
 .v7-phone:has(#say:not(:placeholder-shown)) .v7-demo, .route:has(.msg) .v7-demo { display: none; }
-.v7-day { align-self: center; justify-self: center; width: fit-content; margin-inline: auto; padding: 4px 12px; border-radius: 999px; background: var(--bubble); font-size: 13px; font-weight: 600; color: var(--muted); }
+.v7-day { align-self: center; justify-self: center; width: fit-content; margin-inline: auto; padding: 4px 12px; border-radius: 999px; background: var(--bubble); font-size: 14px; font-weight: 600; color: var(--muted); }
 .v7-b { position: relative; max-width: 84%; padding: 12px 16px 13px; border-radius: 20px; font-size: 18px; line-height: 1.45; }
 .v7-b--a { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 6px; }
-.v7-b--q { align-self: flex-end; max-width: 78%; border: 1.5px dashed var(--amber-line); border-bottom-right-radius: 6px; color: var(--amber-ink); }
+.v7-b--q { align-self: flex-end; max-width: 78%; border: 1px solid var(--amber-line); background: var(--amber-tint); border-bottom-right-radius: 6px; color: var(--amber-ink); }
 /* ответ в примере тоже пунктиром: настоящие ответы залиты, пример — нет */
-.v7-demo .v7-b--a { background: transparent; border: 1.5px dashed var(--edge); }
-.v7-b__tag { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--dim); }
+.v7-demo .v7-b--a { background: rgba(17, 73, 74, .6); border: 1px solid rgba(63, 125, 121, .55); }
+.v7-b__tag { display: block; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--dim); }
 .v7-b--q .v7-b__tag { color: #9fd9d2; }
 .v7-b a { font-weight: 600; color: var(--amber); white-space: nowrap; }
 .v7-dots { display: none; }
@@ -138,25 +140,38 @@ button.link { min-height: 44px; padding: 0 10px; border: 0; background: none; fo
 button.link:hover { color: var(--text); }
 .v7-send { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--amber); color: var(--night); font-weight: 800; font-size: 16px; cursor: pointer; transition: background-color 150ms ease; }
 .v7-send:hover { background: #dcf4f1; }
-.v7-phone__note { font-size: 13px; line-height: 1.45; color: var(--dim); }
+.v7-phone__note { font-size: 14px; line-height: 1.45; color: var(--dim); }
 .v7-phone__nojs { margin-top: auto; font-size: 17px; color: var(--muted); }
 
 /* один момент движения: вопрос примера поднимается, потом «печатает…», и пузырь ответа раскрывается из точек */
 @media (prefers-reduced-motion: no-preference) {
   .v7-js .v7-phone:not(.is-on) .v7-demo > * { opacity: 0; }
-  .v7-phone.is-on .v7-demo .v7-day { animation: v7-in 360ms var(--ease) both; }
-  .v7-phone.is-on .v7-demo .v7-b--q { animation: v7-rise 460ms var(--ease) 200ms both; }
-  .v7-phone.is-on .v7-demo .v7-b--a { animation: v7-rise 360ms var(--ease) 1100ms both, v7-open 560ms var(--ease) 1900ms both; }
-  .v7-phone.is-on .v7-demo .v7-dots { display: flex; gap: 5px; position: absolute; left: 18px; top: 19px; animation: v7-out 160ms ease 1900ms both; }
-  .v7-phone.is-on .v7-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: v7-bob 600ms ease-in-out 1100ms 2; }
-  .v7-phone.is-on .v7-dots i:nth-child(2) { animation-delay: 1250ms; }
-  .v7-phone.is-on .v7-dots i:nth-child(3) { animation-delay: 1400ms; }
-  .v7-phone.is-on .v7-demo .v7-b__txt { animation: v7-in 300ms ease 2000ms both; }
+  .v7-phone.is-on .v7-demo .v7-day { animation: v7-in 320ms var(--ease) both; }
+  .v7-phone.is-on .v7-demo .v7-b--q { animation: v7-rise 320ms var(--ease) 200ms both; }
+  .v7-phone.is-on .v7-demo .v7-b--a { animation: v7-rise 320ms var(--ease) 640ms both, v7-open 480ms var(--ease) 1540ms both; }
+  .v7-phone.is-on .v7-demo .v7-dots { display: flex; align-items: center; gap: 5px; position: absolute; left: 18px; top: 17px; animation: v7-out 160ms ease 1540ms both; }
+  .v7-phone.is-on .v7-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: v7-bob 450ms ease-in-out 640ms 2; }
+  .v7-phone.is-on .v7-dots i:nth-child(2) { animation-delay: 760ms; }
+  .v7-phone.is-on .v7-dots i:nth-child(3) { animation-delay: 880ms; }
+  .v7-phone.is-on .v7-dots em { margin-left: 6px; font-size: 14px; font-style: normal; color: var(--muted); }
+  .v7-phone.is-on .v7-demo .v7-b__txt { animation: v7-in 300ms ease 1640ms both; }
+  /* ответ в вопросах появляется пузырём слева, как в переписке */
+  .v7-qa details[open] > .v7-b { animation: v7-rise 320ms var(--ease) both; }
+  /* часы: двоеточие мигает, минуты один раз сменяются с 03:11 на 03:12 */
+  .v7-colon { animation: v7-blink 1s steps(1, end) infinite; }
+  .v7-min span:first-child { animation: v7-up 420ms var(--ease) 1200ms both; }
+  .v7-min span:last-child { animation: v7-from 420ms var(--ease) 1200ms both; }
+  /* фон дышит: свет медленно разгорается и гаснет */
+  body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none; background: radial-gradient(38% 32% at 72% 18%, rgba(127, 220, 211, .12), transparent 70%); animation: v7-breathe 12s ease-in-out infinite alternate; }
 }
 @keyframes v7-in { from { opacity: 0; } }
 @keyframes v7-out { to { opacity: 0; } }
-@keyframes v7-rise { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
-@keyframes v7-open { from { clip-path: inset(0 calc(100% - 74px) calc(100% - 46px) 0 round 20px 20px 20px 6px); } to { clip-path: inset(0 round 20px 20px 20px 6px); } }
+@keyframes v7-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes v7-blink { 50% { opacity: .3; } }
+@keyframes v7-up { to { transform: translateY(-100%); opacity: 0; } }
+@keyframes v7-from { from { transform: translateY(100%); opacity: 0; } }
+@keyframes v7-breathe { from { opacity: .45; transform: scale(1); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes v7-open { from { clip-path: inset(0 calc(100% - 150px) calc(100% - 46px) 0 round 20px 20px 20px 6px); } to { clip-path: inset(0 round 20px 20px 20px 6px); } }
 @keyframes v7-bob { 50% { transform: translateY(-4px); opacity: 0.55; } }
 
 /* разделы ниже: заголовок слева, содержимое справа */
@@ -193,7 +208,7 @@ button.link:hover { color: var(--text); }
 .v7-thread .v7-b { max-width: 34em; padding-bottom: 26px; font-size: 17px; }
 .v7-thread h3 { font: 600 18px/1.3 var(--f); margin-bottom: 4px; }
 .v7-thread p { color: var(--muted); }
-.v7-time { position: absolute; right: 14px; bottom: 7px; font-size: 12px; color: var(--dim); }
+.v7-time { position: absolute; right: 14px; bottom: 7px; font-size: 14px; color: var(--dim); }
 .v7-tally { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line-2); }
 .v7-tally h3 { font: 600 15px/1.3 var(--f); color: var(--dim); }
 .v7-tally ul { margin-top: 10px; }
@@ -252,7 +267,7 @@ button.link:hover { color: var(--text); }
 .v7-profile__s { margin-top: 4px; max-width: 26em; font-size: 16px; color: var(--muted); }
 .v7-profile__rows { align-self: stretch; margin-top: 22px; text-align: left; }
 .v7-profile__rows > div { padding: 12px 4px; border-top: 1px solid var(--line-2); }
-.v7-profile__rows dt { font-size: 13px; font-weight: 600; color: var(--dim); }
+.v7-profile__rows dt { font-size: 14px; font-weight: 600; color: var(--dim); }
 .v7-profile__rows dd { font-size: 17px; }
 .v7-profile__rows dd a { font-weight: 600; }
 .v7-profile__rows small { display: block; font-size: 14px; color: var(--muted); }
@@ -318,3 +333,9 @@ button.link:hover { color: var(--text); }
   .pad textarea { grid-column: 1 / -1; }
   .pad .wipe { justify-self: start; }
 }
+
+/* ===== правки по PDF ===== */
+.v7-top { transition: box-shadow .24s var(--ease-out); } .v7-bar { transition: min-height .24s var(--ease-out); }
+.x-scrolled .v7-top { box-shadow: 0 8px 24px rgba(0, 0, 0, .25); } .x-scrolled .v7-bar { min-height: 54px; }
+.v7-btn { min-height: 56px; padding-inline: 28px; text-transform: none; }
+.v7-bar > .v7-btn { min-height: 44px; padding-inline: 20px; }

@@ -336,7 +336,7 @@ const ANSWERS = [
   [/(^|[^а-я])мне (1[0-7])(?![0-9])(?! ?(мин|час|дн|лей|раз))/, 'Если вам нет восемнадцати, можно позвонить на 116 111. Детям и подросткам там отвечают бесплатно и круглосуточно.'],
   [/(можно|нельзя|опасно)( ли)? ([а-я]+ ){0,3}(пить|выпить|выпивать|смешивать|совмещать|принимать|бросить|бросать)(?![а-я])/, DOCTOR], [/(как(ие|ую|ой|их)|сколько) ([а-я]+ ){0,2}(таблет|лекарств|препарат|капел|укол|доз|миллиграмм)/, DOCTOR], [/чем (снять|вывести|лечить|сбить)/, DOCTOR],
   [/(сайт|чат|переписк|сообщени|этот текст)[^.?!]*(анонимн|видит|видят|читает|читают|сохран)|кто (это )?(читает|видит|прочитает)/, 'Центр не видит и не сохраняет этот текст. Нейросеть получает его, только если вы согласились. Адрес сайта остаётся в истории браузера.'],
-  [/анонимн/, 'Да. Сколько о себе рассказать, решаете вы. О вашем обращении никому не сообщают без вашего согласия.'],
+  [/анонимн/, 'Действует медицинская тайна: о вашем обращении никому не сообщают без вашего согласия, на учёт не ставят. Сколько о себе рассказать, решаете вы.'],
   [/(на дому|на дом(?![а-я])|выезжаете|приедете|вызвать (врача|нарколога))/, `Можно ли приехать к вам, подскажут по телефону ${FACTS.phone}. Детокс проходит в дневном стационаре под наблюдением специалистов.`],
   [/(сколько|как долго)[^.?!]*(детокс|капельниц)(?![^.?!]*сто)/, 'Сколько дней нужно, решает врач после осмотра.'],
   [/(стационар|госпитализ|лечь (к вам|в больниц|в клиник)|положить ([а-я]+ )?(к вам|в больниц|в клиник))/, 'Есть дневной стационар. Детокс проходит там под наблюдением специалистов.'],
@@ -495,6 +495,79 @@ function sos(type, ro) {
   acts.querySelectorAll('[href^=http]').forEach(a => { a.rel = 'noopener noreferrer'; }); const box = el('div', 'alarm', el('h3', '', title), el('p', '', nb(text)), acts); box.setAttribute('role', 'alert'); if (ro) box.lang = 'ro'; return box;
 }
 
+// Общая шлифовка всех версий (правки по PDF): появление при прокрутке, заголовки по строкам, шапка после 80px,
+// нижняя панель «Позвонить / Записаться», маска +373 с галочкой. Только opacity, transform и clip-path.
+// Ничего не хранит и никуда не отправляет. При «уменьшить движение» анимаций нет, панель и маска работают.
+
+
+const html = document.documentElement;
+
+// шапка сжимается после 80px прокрутки
+{ let on = null; const f = () => { const s = scrollY > 80; if (s !== on) { on = s; html.classList.toggle('x-scrolled', s); } }; addEventListener('scroll', f, { passive: true }); f(); }
+
+// нижняя панель на телефоне: появляется после первого экрана, прячется у формы записи и пока человек печатает
+{ const dock = $('.x-dock'), first = $('main > section, main > article'), form = $('#zapis');
+  if (dock && first && 'IntersectionObserver' in window) {
+    let past = false, near = false, typing = false;
+    const set = () => html.classList.toggle('x-dock-on', past && !near && !typing);
+    new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.top < 0; set(); }).observe(first);
+    if (form) new IntersectionObserver(([e]) => { near = e.isIntersecting; set(); }).observe(form);
+    document.addEventListener('focusin', e => { typing = Boolean(e.target.closest?.('input, textarea, select')); set(); });
+    document.addEventListener('focusout', () => { typing = false; set(); });
+  } }
+
+// заголовки: слова встают на место строка за строкой
+const SKIP = '.quiz, .log, dialog, template, nav, [data-enter], .v6-grid, .v6-sheet, [data-v8-rise], .x-dock, .x-vers, .x-hot, [aria-hidden="true"]';
+function split(h) {
+  const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), list = [];
+  while (walk.nextNode()) if (walk.currentNode.data.trim()) list.push(walk.currentNode);
+  for (const n of list) { const f = document.createDocumentFragment(); for (const part of n.data.split(/( +)/)) if (part) f.append(/^ +$/.test(part) ? part : el('span', 'x-w', part)); n.replaceWith(f); }
+  let top = null, line = -1;
+  for (const w of $$('.x-w', h)) { const y = Math.round(w.getBoundingClientRect().top); if (top === null || Math.abs(y - top) > 4) { top = y; line++; } w.style.transitionDelay = `${line * 80}ms`; }
+  h.classList.add('x-split');
+}
+
+// версия 8 показывает блоки сама, через GSAP
+if (!calm && 'IntersectionObserver' in window && !html.classList.contains('v8-js')) {
+  const below = n => n.getBoundingClientRect().top > innerHeight * 0.92;
+  const done = n => { n.classList.remove('x-rv'); n.style.transitionDelay = ''; };
+  const io = new IntersectionObserver(list => {
+    let k = 0;
+    for (const e of list) if (e.isIntersecting) {
+      const n = e.target; io.unobserve(n);
+      if (n.classList.contains('x-split')) { n.classList.add('x-in'); continue; }
+      n.style.transitionDelay = `${Math.min(k++, 8) * 60}ms`; n.classList.add('x-in');
+      n.addEventListener('transitionend', () => done(n), { once: true }); setTimeout(() => done(n), 1400);
+    }
+  }, { threshold: 0.15 });
+  // h1 первого экрана и h2 ниже по странице
+  const heads = $$('main h1, main h2').filter(h => !h.closest(SKIP) && !h.closest('.x-noanim'));
+  requestAnimationFrame(() => {
+    heads.forEach(h => { if (h.tagName === 'H1' || below(h)) { split(h); if (h.tagName === 'H1') requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add('x-in'))); else io.observe(h); } });
+    // блоки секций ниже первого экрана: верхний уровень подходящих элементов
+    const PICK = '.lead, p, li, figure, details, form, address, dl, article';
+    for (const sec of $$('main > section, main > article').slice(1)) {
+      if (sec.closest('.x-noanim')) continue;
+      const got = [];
+      for (const n of $$(PICK, sec)) { if (n.closest(SKIP) || n.closest('h1, h2, .x-noanim') || got.some(g => g.contains(n)) || !below(n)) continue; got.push(n); }
+      got.slice(0, 40).forEach(n => { n.classList.add('x-rv'); io.observe(n); });
+    }
+  });
+}
+
+// маска телефона +373 и галочка, когда номер полный. Только в поле, ничего не сохраняется.
+const local = v => { let d = v.replace(/\D/g, ''); if (d.startsWith('373')) d = d.slice(3); else if (d.startsWith('0')) d = d.slice(1); return d.slice(0, 8); };
+const phoneOk = v => local(v).length === 8;
+$$('.req input[name=p]').forEach(i => {
+  const box = i.closest('label'); if (!box) return;
+  const ok = el('span', 'x-ok'); ok.setAttribute('aria-hidden', 'true'); box.classList.add('x-tel'); box.append(ok);
+  i.addEventListener('input', e => {
+    if (!e.inputType?.startsWith('delete')) { const d = local(i.value); i.value = d ? `+373 ${[d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join(' ')}` : ''; }
+    box.classList.toggle('is-ok', phoneOk(i.value));
+  });
+});
+onWipe(() => $$('.x-tel').forEach(b => b.classList.remove('is-ok')));
+
 // Заявка. В тестовой версии никуда не уходит: ни сети, ни хранилища.
 const forms = $$('.req');
 function formReset(f) { f.reset(); const s = $('[role=status]', f); if (s) s.textContent = 'Тестовая версия: заявка пока никуда не уходит.'; }
@@ -502,8 +575,8 @@ function book(service, time) {
   const f = $('#zapis .req') ?? forms[0]; if (!f) return goTo('zapis'); if (service && f.s) f.s.value = service; if (time) f.w.value = time; goTo('zapis');
 }
 forms.forEach(f => f.addEventListener('submit', e => {
-  e.preventDefault(); const out = $('[role=status]', f), digits = f.p.value.replace(/\D/g, '');
-  if (digits.length < 8) { out.textContent = 'Напишите номер телефона, иначе не получится перезвонить.'; f.p.focus(); return; }
+  e.preventDefault(); const out = $('[role=status]', f);
+  if (!phoneOk(f.p.value)) { out.textContent = 'Проверьте номер: после +373 нужно 8 цифр, иначе не получится перезвонить.'; f.p.focus(); return; }
   const to = SERVICES[f.dataset.service || f.s?.value]?.[0] ?? 'администратор подскажет'; f.n.value = f.p.value = '';
   out.replaceChildren(el('b', '', 'Заявка выглядела бы так: '), `${to}, ${f.w.value.toLowerCase()}. Это тестовая версия, и она никуда не ушла. Чтобы записаться сейчас, позвоните `, link('tel:' + FACTS.tel, '', FACTS.phone), '.');
 }));
@@ -564,7 +637,7 @@ if (area) {
     // сервис принимает вопросы с шестнадцати лет, младшим отвечаем сами
     if (speaksRomanian(text)) romanian(text); else if (!AI.url || /(^|[^а-я])мне ([0-9]|1[0-5])(?![0-9])(?! ?(мин|час|дн|раз|из))/i.test(text)) local(text); else if (agreed) send(text); else consent(text);
   };
-  const clear = () => { halt(); clearTimeout(typing); agreed = false; turns = []; said = ''; danger = null; area.value = ''; log.replaceChildren(p('wait', nb('Здесь появится ответ. Спрашивайте прямо: стыдных вопросов нет.'))); };
+  const clear = () => { halt(); clearTimeout(typing); agreed = false; turns = []; said = ''; danger = null; area.value = ''; log.replaceChildren(p('wait', nb('Здесь появится ответ. Вопрос не сохраняется на сайте. Нейросеть получит его, только если вы согласитесь.'))); };
   area.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { const t = area.value, c = detectCrisis(`${said} ${t}`); if (c) alarm(c, t, speaksRomanian(t)); }, 700); });
   area.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
   $('.say').addEventListener('submit', e => { e.preventDefault(); submit(); });
@@ -580,11 +653,11 @@ if (tilesBox && poll) {
   let id, answers, trail, opener;
   const fit = () => { tilesBox.style.minHeight = ''; tilesBox.style.minHeight = Math.max(tilesBox.offsetHeight, quiz.firstElementChild?.scrollHeight + 1 || 0) + 'px'; };
   const close = () => { if (quiz.hidden) return; quiz.hidden = true; tilesBox.classList.remove('open'); quiz.replaceChildren(); quiz.className = 'quiz'; tilesBox.style.minHeight = ''; id = null; answers = []; trail = []; opener?.focus({ preventScroll: true }); opener = null; };
-  const screen = (...kids) => { quiz.replaceChildren(el('div', 'quiz-in', el('p', 'quiz-top', el('b', '', id ? CHECKS[id].title : 'Опрос'), button('link', 'Закрыть', close)), ...kids)); fit(); const h = $('h3', quiz); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+  const screen = (...kids) => { quiz.replaceChildren(el('div', 'quiz-in', el('p', 'quiz-top', el('b', '', id ? CHECKS[id].title : 'Опрос'), button('link', 'Закрыть', close)), ...kids)); if (!calm) quiz.firstElementChild.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); fit(); const h = $('h3', quiz); h.tabIndex = -1; h.focus({ preventScroll: true }); };
   const ask = n => {
     const c = CHECKS[id], q = c.questions[n], bar = el('span', 'track', el('i')); bar.firstChild.style.width = `${(n + 1) / c.questions.length * 100}%`;
     const list = el('div', 'opts', ...q.a.map(([label], k) => button('', label, () => { answers.length = n; answers[n] = k; const next = nextQuestion(id, answers); if (next == null) result(); else { trail.push(next); ask(next); } })));
-    screen(bar, c.lead && n === 0 ? el('p', 'hint', nb(c.lead)) : c.lead ? el('p', 'hint', 'За последние две недели') : null, el('h3', '', nb(q.t)), list, el('p', 'quiz-foot', q.hint ? c.hint : c.source, trail.length > 1 ? button('link', 'Назад', () => { trail.pop(); ask(trail[trail.length - 1]); }) : button('link', 'Назад', first)));
+    screen(el('span', 'quiz-n', `Вопрос ${trail.length} из ${c.questions.length}`), bar, c.lead && n === 0 ? el('p', 'hint', nb(c.lead)) : c.lead ? el('p', 'hint', 'За последние две недели') : null, el('h3', '', nb(q.t)), list, el('p', 'quiz-foot', q.hint ? c.hint : c.source, trail.length > 1 ? button('link', 'Назад', () => { trail.pop(); ask(trail[trail.length - 1]); }) : button('link', 'Назад', first)));
   };
   const result = () => {
     const c = CHECKS[id], r = scoreCheck(id, answers), alarm = r.crisis ? sos(r.crisis) : null, to = SERVICES[r.service]?.[1] ?? '';
@@ -603,7 +676,7 @@ if (tilesBox && poll) {
   };
   openCheck = which => { if (!CHECKS[which]) return; unfold(poll, `c-${which}`, () => { id = which; answers = []; trail = [0]; ask(0); }); };
   // опрос начинается с того, что волнует. Опасность и свежий риск ВИЧ не ждут вопросов.
-  const CARE = [['Сколько я пью', 'alcohol'], ['Наркотики или таблетки', 'drugs'], ['Тревога и плохой сон', 'anxiety'], ['Нет сил и радости', 'mood'], ['Близкий пьёт или употребляет', 'close'], ['Печень и гепатиты', 'liver']];
+  const CARE = [['Сколько я пью', 'alcohol'], ['Наркотики или таблетки', 'drugs'], ['Тревога и плохой сон', 'anxiety'], ['Нет сил и радости', 'mood'], ['Зависимость у близкого', 'close'], ['Печень и гепатиты', 'liver']];
   const hiv = () => { id = null; screen(el('h3', '', nb('Важно, сколько прошло времени')), el('p', 'quiz-text', nb(PINNED.hiv)), el('p', 'acts', link('tel:080011111', 'btn', '0 800 11 111'), button('btn w', 'Записаться на тест', () => { close(); book('testy'); })), el('p', 'quiz-foot', button('link', 'Назад', first))); };
   function first() {
     unfold(poll, 'c-close', () => { id = null; answers = []; trail = []; screen(el('h3', '', nb('Что сейчас волнует больше всего?')),
@@ -668,9 +741,18 @@ void main(){
   if (calm) still(); else img.decode().then(start).catch(still);
 }
 
-// Бегущие цифры
-const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
-$$('.run').forEach(b => { const n = +b.textContent.replace(/\D/g, ''); seen(b, () => { b.style.minWidth = b.offsetWidth + 'px'; tween(1800, t => { b.textContent = thousands(Math.round(n * t)); }); }, 0.3); });
+// наезд камеры в css; здесь параллакс 0.3 на компьютере и солнце, которое светлеет при прокрутке
+if (dawn && !calm) {
+  const sun = $('.dawn-sun', dawn); let wait = 0;
+  const move = () => { wait = 0; const h = dawn.offsetHeight, y = Math.min(scrollY, h), wide = innerWidth >= 1024;
+    for (const n of $$('img, canvas', dawn)) n.style.translate = wide ? `0 ${Math.round(y * 0.3)}px` : '';
+    if (sun) sun.style.opacity = String(0.12 + 0.6 * (y / h)); };
+  addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(move); }, { passive: true }); move();
+}
+
+// Бегущие цифры: .run в версии 3, .x-count в 6, 7 и 9
+const thousands = n => String(n).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+$$('.run, .x-count').forEach(b => { const n = +b.textContent.replace(/\D/g, ''); seen(b, () => { b.style.minWidth = b.offsetWidth + 'px'; tween(1200, t => { b.textContent = thousands(Math.round(n * t)); }); }, 0.3); });
 
 // Окно о человеке поверх сайта. Без скрипта карточка ведёт на отдельную страницу.
 const whoBox = $('.who-box');
@@ -679,7 +761,7 @@ if (whoBox?.showModal) {
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-person]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); const x = button('shut', '', shut); x.setAttribute('aria-label', 'Закрыть');
-    const out = link('https://www.meteo.md/', 'exit', 'Скрыть сайт'); out.rel = 'noreferrer';
+    const out = link('https://www.meteo.md/', 'exit', 'Быстрый выход'); out.rel = 'noreferrer';
     whoBox.replaceChildren(x, el('p', 'who-safe', 'Опасно? Звоните ', link('tel:112', '', '112'), out), document.getElementById('p-' + a.dataset.person).content.cloneNode(true)); whoBox.showModal();
   });
   whoBox.addEventListener('click', e => { if (e.target === whoBox) shut(); }); onWipe(shut);

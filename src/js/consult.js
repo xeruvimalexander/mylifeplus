@@ -53,7 +53,7 @@ if (area) {
     // сервис принимает вопросы с шестнадцати лет, младшим отвечаем сами
     if (speaksRomanian(text)) romanian(text); else if (!AI.url || /(^|[^а-я])мне ([0-9]|1[0-5])(?![0-9])(?! ?(мин|час|дн|раз|из))/i.test(text)) local(text); else if (agreed) send(text); else consent(text);
   };
-  const clear = () => { halt(); clearTimeout(typing); agreed = false; turns = []; said = ''; danger = null; area.value = ''; log.replaceChildren(p('wait', nb('Здесь появится ответ. Спрашивайте прямо: стыдных вопросов нет.'))); };
+  const clear = () => { halt(); clearTimeout(typing); agreed = false; turns = []; said = ''; danger = null; area.value = ''; log.replaceChildren(p('wait', nb('Здесь появится ответ. Вопрос не сохраняется на сайте. Нейросеть получит его, только если вы согласитесь.'))); };
   area.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { const t = area.value, c = detectCrisis(`${said} ${t}`); if (c) alarm(c, t, speaksRomanian(t)); }, 700); });
   area.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
   $('.say').addEventListener('submit', e => { e.preventDefault(); submit(); });

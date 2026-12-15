@@ -7,7 +7,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
-import { appAd, place, versions } from './extras.mjs';
+import { appAd, place, versions, plaque, dock, hot } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -68,19 +68,19 @@ const CHIPS = [
 const demo = () => `<div class="v7-demo" role="group" aria-label="Пример переписки">
           <p class="v7-day">Пример переписки</p>
           <p class="v7-b v7-b--q"><span class="v7-b__tag">пример вопроса</span>Муж опять пьёт. Я не сплю третью ночь. Это вообще лечится?</p>
-          <p class="v7-b v7-b--a"><span class="v7-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="v7-b__txt"><span class="v7-b__tag">пример ответа</span>Да. С зависимостью работают, и с близкими тоже: можно прийти одной, без него. Записать к врачу можно по телефону ${tel()}.</span></p>
+          <p class="v7-b v7-b--a"><span class="v7-dots" aria-hidden="true"><i></i><i></i><i></i><em>печатает…</em></span><span class="v7-b__txt"><span class="v7-b__tag">пример ответа</span>Да. С зависимостью работают, и с близкими тоже: можно прийти одной, без него. Записать к врачу можно по телефону ${tel()}.</span></p>
         </div>`;
 
 const phone = () => `<section class="v7-phone" id="konsultant" aria-labelledby="konsultant-h">
-        <div class="v7-phone__bar"><span class="v7-ava v7-ava--me" aria-hidden="true">${ME}</span><div><h2 id="konsultant-h">Спросить письменно</h2><p>отвечает нейросеть, без осуждения</p></div></div>
+        <div class="v7-phone__bar"><span class="v7-ava v7-ava--me" aria-hidden="true">${ME}</span><div><h2 id="konsultant-h">Спросить письменно</h2><p>отвечает ИИ-ассистент, это не врач</p></div></div>
         <div class="route js-only">
           ${demo()}
           <div class="log" aria-live="polite" translate="no"></div>
         </div>
         <form class="say js-only">
           <div class="chips">${CHIPS.map(([s, v]) => `<button type="button" value="${t(v)}">${t(s)}</button>`).join('')}</div>
-          <div class="pad"><textarea id="say" rows="2" maxlength="600" placeholder="Напишите, как есть…" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><button type="button" class="link wipe">Стереть</button><button class="v7-send">Спросить</button></div>
-          <p class="v7-phone__note"><label for="say">Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label> Опасно прямо сейчас — звоните <a class="v7-sos" href="tel:112">112</a>.</p>
+          <div class="pad"><textarea id="say" rows="2" maxlength="600" placeholder="Опишите ситуацию своими словами" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><button type="button" class="link wipe">Стереть</button><button class="v7-send">Спросить</button></div>
+          <p class="v7-phone__note"><label for="say">Текст остаётся у вас на экране, пока вы сами не согласитесь отправить его нейросети.</label> Экстренная ситуация — <a class="v7-sos" href="tel:112">112</a>.</p>
         </form>
         <p class="no-js v7-phone__nojs">Чат работает с включёнными скриптами. Позвоните, ответит живой человек: ${tel()}. Если опасно прямо сейчас, звоните <a class="v7-sos" href="tel:112">112</a>.</p>
       </section>`;
@@ -108,7 +108,7 @@ const nine = (R, more = true) => `<section class="v7-sec v7-post" id="put" aria-
         <ol class="v7-thread">${map(C.PATH, ([title, , when, text]) => `<li class="v7-b v7-b--a"><h3>${t(title)}</h3><p>${t(text)}</p><span class="v7-time">${t(when.toLowerCase())}</span></li>`)}</ol>
         <div class="v7-tally">
           <h3>Итоги, которые опубликовала организация</h3>
-          <ul>${map([['695', 'прошли этот путь'], ...C.AFTER], ([n, s]) => `<li><b>${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+          <ul>${map([['695', 'завершили программу реабилитации'], ...C.AFTER], ([n, s]) => `<li><b class="x-count">${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
         </div>
       </article>
     </div>
@@ -118,7 +118,7 @@ const nine = (R, more = true) => `<section class="v7-sec v7-post" id="put" aria-
 const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
 const people = (R, S, skip = '') => `<section class="v7-sec v7-people" id="lyudi" aria-labelledby="lyudi-h">
     <div class="v7-wrap">
-      <div class="v7-head v7-head--wide"><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Кто будет рядом'}</h2><p>Врачи, равные консультанты, которые сами прошли путь восстановления, и социальные работники.</p></div>
+      <div class="v7-head v7-head--wide"><h2 id="lyudi-h">${skip ? 'Вся команда' : 'Команда центра'}</h2><p>Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.</p></div>
       <ul class="v7-contacts">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li><a class="v7-contact" href="${who(id, R)}">${photo(id, S, { alt: false })}<span class="v7-contact__n">${t(p.name)}</span><span class="v7-contact__r">${t(p.role)}</span></a></li>`; })}</ul>
     </div>
   </section>`;
@@ -135,14 +135,15 @@ const faq = (list, h = 'Что обычно спрашивают') => `<section 
 const WHEN = ['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'];
 const zapis = (pick = '') => `<section class="v7-sec v7-zapis" id="zapis" aria-labelledby="zapis-h">
     <div class="v7-wrap v7-split">
-      <div class="v7-head"><h2 id="zapis-h">Записаться на приём</h2><p>Оставьте телефон, администратор перезвонит и предложит день. Имя можно любое.</p></div>
+      <div class="v7-head"><h2 id="zapis-h">Записаться на консультацию</h2><p>Оставьте телефон, администратор перезвонит и предложит день. Можно назвать только имя или псевдоним.</p></div>
       <form class="req v7-form" autocomplete="off">
         <div class="js-only v7-form__fields">
-          <label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-          <label>К кому<select name="s"><option value="">Подскажите</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
+          <label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно только имя или псевдоним"></label>
+          <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
+          <label>К кому<select name="s"><option value="">Не знаю — подскажет администратор</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(Object.entries(SERVICES).filter(([, s]) => s[2] === g), ([s, [x]]) => `<option value="${s}"${s === pick ? ' selected' : ''}>${t(x)}</option>`)}</optgroup>`)}</select></label>
           <label>Когда удобно<select name="w">${map(WHEN, x => `<option>${x}</option>`)}</select></label>
-          <button class="v7-btn">Оставить заявку</button>
+          <button class="v7-btn">Записаться на консультацию</button>
+          <p class="x-privacy">Номер нужен только для обратного звонка.</p>
         </div>
         <p class="v7-form__status" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p>
         <p class="no-js">Запишитесь по телефону ${tel()}.</p>
@@ -189,10 +190,10 @@ const top = ({ h1, lead, act, actHref = '#zapis', side, role = '', note = '' }) 
 export const home7 = (R = '', S = '../') => `<section class="v7-hero" aria-labelledby="h">
     <div class="v7-wrap v7-hero__in">
       <div class="v7-hero__text">
-        <p class="v7-clock" aria-hidden="true">03:12</p>
-        <h1 id="h">О чём не скажешь днём, можно написать ночью</h1>
-        <p class="v7-lead">Психиатр-нарколог, психолог, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Без морали и без постановки на учёт.</p>
-        <p class="v7-acts"><a class="v7-btn v7-btn--big" href="#zapis">Записаться на приём</a>${tel('v7-tel')}</p>
+        <p class="v7-clock" aria-hidden="true">03<span class="v7-colon">:</span><span class="v7-min"><span>11</span><span>12</span></span></p>
+        <h1 id="h">Написать можно в любое время. Даже в три часа ночи</h1>
+        <p class="v7-lead">Психиатр-нарколог, психолог, тесты на ВИЧ и гепатиты, детокс и реабилитация в одном центре в Кишинёве. Медицинская тайна. Без постановки на учёт.</p>
+        <p class="v7-acts"><a class="v7-btn v7-btn--big" href="#zapis">Записаться на консультацию</a>${tel('v7-tel')}</p>
       </div>
       ${phone()}
     </div>
@@ -263,7 +264,7 @@ export function shell7({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
 </head>
 <body>
 <header class="v7-top">
-  <div class="v7-wrap v7-safe"><p>Опасно<span> прямо сейчас</span>? Звоните <a class="v7-sos v7-sos--box" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть сайт</a></div>
+  <div class="v7-wrap v7-safe"><p>Экстренная ситуация — <a class="v7-sos v7-sos--box" href="tel:112">112</a></p><a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. Клавиша Esc делает то же. История браузера не стирается.">Быстрый выход</a></div>
   <div class="v7-wrap v7-bar">
     <a class="v7-skip" href="#top">К содержанию</a>
     <a class="v7-logo" href="${R || './'}" aria-label="MyLife+, главная">${logo}</a>
@@ -282,9 +283,11 @@ export function shell7({ v, w, R, S, title, desc, body, zapisHref = '#zapis' }) 
   <div class="v7-wrap v7-foot__in">
     <div><p class="v7-foot__big">${tel()}</p><p>Регистратура: <a href="tel:${F.deskTel}">${F.desk}</a></p><p><a href="mailto:${F.mail}">${F.mail}</a></p></div>
     <div><p>${t(F.address)}</p><p><a href="${OSM}" rel="noopener noreferrer">Открыть на карте</a></p></div>
-    <div><p>Опасно прямо сейчас? Звоните <a class="v7-sos" href="tel:112">112</a></p><p class="v7-foot__small">${versions(S, R, '7')}</p></div>
+    <div><p>Экстренная ситуация — <a class="v7-sos" href="tel:112">112</a></p><p class="v7-foot__small">${versions(S, R, '7')}</p></div>
   </div>
 </footer>
+${plaque(S, R, '7')}
+${dock(zapisHref)}
 <script src="${S}site.js?v=${v}" defer></script>
 </body>
 </html>

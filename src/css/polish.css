@@ -1,0 +1,87 @@
+/* Общая шлифовка всех версий (правки по PDF): токены, кнопки, горячие входы, нижняя панель, плашка «Версии», появление, форма.
+   Сборка дописывает файл в css каждой версии. Скрытые до анимации состояния только под классами, которые ставит polish.js. */
+:root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-10: 128px;
+  --section-y: clamp(64px, 9vw, 128px); --container: 1280px; --gutter: clamp(16px, 4vw, 56px); --radius-s: 6px; --radius-m: 14px; --radius-l: 28px;
+  --shadow-1: 0 1px 2px rgba(6, 48, 47, .06), 0 4px 16px rgba(6, 48, 47, .06); --shadow-2: 0 2px 4px rgba(6, 48, 47, .06), 0 16px 40px rgba(6, 48, 47, .10);
+  --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); --dur-1: 160ms; --dur-2: 320ms; --dur-3: 640ms; }
+
+/* только для экранного диктора */
+.x-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* типографика: числа одной ширины, переносы заголовков, телефоны не рвутся */
+body { font-variant-numeric: tabular-nums; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+a[href^="tel:"] { white-space: nowrap; }
+
+/* кнопки: темнеют при наведении, чуть сжимаются при нажатии */
+:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn) { transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):hover { filter: brightness(.92); }
+:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):active { transform: scale(.98); }
+
+/* ответ в списке вопросов выезжает мягко */
+details[open] > :not(summary) { animation: x-open var(--dur-2) var(--ease-out); }
+@keyframes x-open { from { opacity: 0; transform: translateY(-6px); } }
+
+/* горячие входы: стеклянные карточки, номер, стрелка. Цвета задаёт версия через --x-hot-* */
+.x-hot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.x-hot li { display: flex; }
+.x-hot__card { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 20px 20px 60px; border: 1px solid var(--x-hot-line, rgba(255, 255, 255, .18)); border-radius: var(--radius-m); background: var(--x-hot-bg, rgba(255, 255, 255, .08)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--x-hot-ink, #fff); text-decoration: none; transition: transform 240ms var(--ease-out), background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out); }
+.x-hot__n { font-size: 14px; font-weight: 600; letter-spacing: .08em; color: var(--x-hot-n, rgba(255, 255, 255, .84)); }
+.x-hot__card b { font-size: clamp(18px, 1.4vw, 21px); font-weight: 600; line-height: 1.22; letter-spacing: -.01em; }
+.x-hot__t { font-size: 15px; line-height: 1.45; color: var(--x-hot-mute, rgba(255, 255, 255, .84)); }
+.x-hot__go { position: absolute; left: 20px; bottom: 20px; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 240ms var(--ease-out); }
+.x-hot__card:hover { transform: translateY(-4px); background: var(--x-hot-bg-h, rgba(255, 255, 255, .14)); box-shadow: var(--x-hot-shadow, none); }
+.x-hot__card:hover .x-hot__go { transform: translateX(6px); }
+.x-hot__card:focus-visible { outline: 3px solid var(--x-hot-ink, #fff); outline-offset: 3px; }
+@media (max-width: 1023px) { .x-hot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 559px) { .x-hot { grid-template-columns: minmax(0, 1fr); gap: 8px; } .x-hot__card { padding: 16px 56px 16px 16px; gap: 4px; } .x-hot__go { left: auto; right: 16px; top: 50%; bottom: auto; margin-top: -12px; } }
+
+/* полоса доверия */
+.x-trust { padding-block: 24px; background: var(--x-trust-bg, #eef6f6); color: var(--x-trust-ink, #06302f); }
+.x-trust__in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 32px; margin: 0 auto; list-style: none; }
+.x-trust b { display: block; font-size: 17px; font-weight: 650; line-height: 1.25; }
+.x-trust span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--x-trust-mute, #2f4f4d); }
+@media (max-width: 899px) { .x-trust__in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 479px) { .x-trust__in { grid-template-columns: minmax(0, 1fr); gap: 12px; } .x-trust { padding-block: 20px; } }
+
+/* нижняя панель на телефоне: «Позвонить / Записаться». Без скриптов не показывается */
+.x-dock { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 55; display: none; gap: 8px; padding: 8px; border-radius: 18px; background: rgba(255, 255, 255, .94); box-shadow: var(--shadow-2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); visibility: hidden; transform: translateY(calc(100% + 24px)); transition: transform var(--dur-2) var(--ease-out), visibility 0s var(--dur-2); }
+.x-dock a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; font-weight: 600; font-size: 16px; line-height: 1.2; font-family: inherit; text-decoration: none; }
+.x-dock__call { background: #e6f4f2; color: #06302f; }
+.x-dock__book { background: var(--x-dock-book, #db1f2a); color: #fff; }
+@media (max-width: 759px) { .x-dock { display: grid; grid-template-columns: 1fr 1fr; } .x-dock-on .x-dock { visibility: visible; transform: none; transition: transform var(--dur-2) var(--ease-out); } }
+
+/* плашка тестовых версий: слева внизу, свёрнута в «Версии» */
+.x-vers { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 56; font: 500 14px/1.3 system-ui, "Segoe UI", Arial, sans-serif; color: #06302f; transition: bottom var(--dur-2) var(--ease-out); }
+.x-vers summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid rgba(6, 48, 47, .14); border-radius: 99px; background: rgba(255, 255, 255, .94); box-shadow: var(--shadow-1); cursor: pointer; list-style: none; }
+.x-vers summary::-webkit-details-marker { display: none; }
+.x-vers summary::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0c9c92; }
+.x-vers nav { position: absolute; left: 0; bottom: calc(100% + 8px); display: grid; min-width: 210px; padding: 6px; border-radius: var(--radius-m); background: #fff; box-shadow: var(--shadow-2); }
+.x-vers nav a { padding: 10px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+.x-vers nav a:hover { background: #eef6f6; }
+.x-vers nav [aria-current] { font-weight: 700; }
+@media (max-width: 759px) { .x-dock-on .x-vers { bottom: calc(88px + env(safe-area-inset-bottom)); } }
+@media print { .x-vers, .x-dock { display: none; } }
+
+/* появление: блоки снизу вверх, заголовки строками */
+.x-rv { opacity: 0; transform: translateY(24px); }
+.x-rv.x-in { opacity: 1; transform: none; transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+.x-split .x-w { display: inline-block; clip-path: inset(-20% -12% 100% -12%); transform: translateY(40%); }
+.x-split.x-in .x-w { clip-path: inset(-20% -12% -30% -12%); transform: none; transition: clip-path var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+
+/* форма: подпись над полем, поля 56px, рамка 1.5px, кольцо фокуса, своя стрелка у списка, галочка у верного номера */
+.req :is(input, select) { min-height: 56px; border: 1.5px solid var(--x-field-line, rgba(6, 48, 47, .22)); transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out); }
+.req :is(input, select):focus { outline: 0; border-color: var(--x-field-focus, #0c9c92); box-shadow: 0 0 0 4px rgba(12, 156, 146, .18); }
+.req select { -webkit-appearance: none; appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%2306302f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 16px; }
+.x-tel { position: relative; }
+.x-ok { position: absolute; right: 16px; bottom: 18px; width: 20px; height: 20px; border-radius: 50%; background: #0c9c92; opacity: 0; transform: scale(.6); transition: opacity var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-out); pointer-events: none; }
+.x-ok::after { content: ""; position: absolute; left: 6px; top: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.x-tel.is-ok .x-ok { opacity: 1; transform: none; }
+.x-privacy { margin-top: 10px; font-size: 14px; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .x-rv, .x-split .x-w { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .x-hot__card, .x-hot__go, .x-dock, .x-vers, .x-ok, details[open] > :not(summary) { transition: none !important; animation: none !important; }
+  :is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):active { transform: none; }
+}

@@ -4,6 +4,7 @@ import { AI } from './js/ai.js';
 import { CHECKS } from './js/checks-data.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
+import { plaque, dock, hot, trust } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -47,14 +48,14 @@ export function layout({ root, home, title, desc, body, v, site, ver = 0, nav = 
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
-<aside class="bar" aria-label="Важно"><span>Опасно прямо сейчас? Звоните <a href="tel:112">112</a></span><span class="vers">Тестовый сайт: <a href="${root || './'}"${nav ? '' : ' aria-current="page"'}>все<span> версии</span></a> ${VERSIONS.map(([h, n, name]) => `<a href="${root}${h}"${ver === +n ? ' aria-current="page"' : ''}><em>версия </em>${n}<span>, ${name}</span></a>`).join(' ')}</span></aside>
+<aside class="bar" aria-label="Важно"><span>Экстренная ситуация — <a href="tel:112">112</a></span></aside>
 <header class="top">
 <a class="logo" href="${home || './'}" aria-label="MyLife+, на главную">${logo}</a>
 ${nav ? `<nav class="nav" aria-label="Разделы">${links}</nav>` : ''}
-<a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. История браузера не стирается.">Скрыть<span> сайт</span></a>
+<a class="exit" href="https://www.meteo.md/" rel="noreferrer" title="Откроет прогноз погоды. Клавиша Esc делает то же. История браузера не стирается.">Быстрый<span> выход</span></a>
 ${tel('tel', ICON + F.phone)}
 <a class="btn s" href="${zapis}">Записаться</a>
-${nav ? `<details class="menu"><summary>Меню</summary><nav aria-label="Меню">${links}<a class="btn" href="${zapis}">Записаться</a><p>«Скрыть сайт» откроет прогноз погоды. История браузера при этом не стирается.</p></nav></details>` : ''}
+${nav ? `<details class="menu"><summary>Меню</summary><nav aria-label="Меню">${links}<a class="btn" href="${zapis}">Записаться</a><p>«Быстрый выход» или клавиша Esc откроют прогноз погоды. История браузера при этом не стирается.</p></nav></details>` : ''}
 </header>
 <main id="main">
 ${body}
@@ -70,6 +71,8 @@ ${body}
 <div><p>MyLife+, центр интегрированной помощи. Часть общественной организации «Позитивная инициатива».</p>
 <p>Это тестовая версия: заявки с неё не отправляются. Вопрос из чата уходит нейросети, только если вы согласились. Информация на сайте не заменяет приём врача.</p></div>
 </footer>
+${plaque(root, ver ? `${root}v${ver}/` : '', ver ? String(ver) : '')}
+${dock(zapis)}
 </body>
 </html>
 `;
@@ -82,14 +85,15 @@ const GROUPS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты �
 const inGroup = g => Object.entries(SERVICES).filter(([, s]) => s[2] === g);
 
 // Заявка. В тестовой версии никуда не уходит: куда её отправлять, решат позже.
-const form = (slug = '', title = 'Оставить заявку') => `<form class="req" data-service="${slug}" autocomplete="off">
+const form = (slug = '', title = 'Записаться на консультацию') => `<form class="req" data-service="${slug}" autocomplete="off">
 <h2>${title}</h2>
 <div class="js-only">
-<label>Имя<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно любое"></label>
-<label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="060 000 000"></label>
-${slug ? '' : `<label>К кому<select name="s"><option value="">Подскажите</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(inGroup(g), ([s, [x]]) => `<option value="${s}">${t(x)}</option>`)}</optgroup>`)}</select></label>`}
+<label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false" placeholder="Можно только имя или псевдоним"></label>
+<label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
+${slug ? '' : `<label>К кому<select name="s"><option value="">Не знаю — подскажет администратор</option>${map(GROUPS, ([g, n]) => `<optgroup label="${n}">${map(inGroup(g), ([s, [x]]) => `<option value="${s}">${t(x)}</option>`)}</optgroup>`)}</select></label>`}
 <label>Когда удобно<select name="w">${map(['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'], x => `<option>${x}</option>`)}</select></label>
-<button class="btn">Оставить заявку</button></div>
+<button class="btn">Записаться на консультацию</button>
+          <p class="x-privacy">Номер нужен только для обратного звонка.</p></div>
 <p class="small" role="status" translate="no">Тестовая версия: заявка пока никуда не уходит.</p>
 <p class="hot">Горячая линия ${tel('', F.phone)}</p>
 </form>`;
@@ -113,11 +117,11 @@ const LINE = [
 
 // Первый экран третьей версии: рассвет, одна мысль и три спокойных входа
 const DAWN = root => `<section class="dawn">
-<picture><source media="(max-width:699px)" srcset="${root}img/rassvet-tel.webp" width="1000" height="1444"><img src="${root}img/rassvet-2400.webp" alt="" width="2400" height="1600" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas>
-<div class="dawn-tx"><h1>${t('Можно не справляться в одиночку')}</h1>
-<p>${t('Врачи, психологи и реабилитация в Кишинёве. Без осуждения и постановки на учёт.')}</p>
-<p class="acts"><a class="btn" href="#zapis">Записаться</a>${tel('btn w')}</p></div>
-<ul>${map(C.STARTS, ([a, b]) => `<li><a href="#proverka"><b>${t(a)}</b><span>${t(b)}</span>${GO}</a></li>`)}</ul>
+<picture><source media="(max-width:699px)" srcset="${root}img/rassvet-tel.webp" width="1000" height="1444"><img src="${root}img/rassvet-2400.webp" alt="" width="2400" height="1600" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas><i class="dawn-sun" aria-hidden="true"></i>
+<div class="dawn-tx"><h1>${t('Лечение зависимости в Кишинёве. Конфиденциально, под наблюдением врачей')}</h1>
+<p>${t('Психиатр-нарколог, психолог, детокс и реабилитация в одном центре. Медицинская тайна. Без постановки на учёт.')}</p>
+<p class="acts"><a class="btn" href="#zapis">Записаться на консультацию</a>${tel('btn w')}</p></div>
+${hot(s => where(s, root))}
 </section>`;
 
 const PEOPLE_POP = root => `${map(Object.keys(C.PEOPLE), id => `<template id="p-${id}">${person(id, root)}</template>`)}<dialog class="who-box" aria-label="О специалисте"></dialog>`;
@@ -125,8 +129,8 @@ const PEOPLE_BOX = root => `<ul class="faces">${map(Object.entries(C.PEOPLE), ([
 ${PEOPLE_POP(root)}`;
 const CHAT = () => `<section class="consult" id="konsultant">
 <div class="wrap">
-<div class="consult-head"><h2>${t('Спросите то, о чём неловко спросить вслух')}</h2>
-<p class="lead js-only"><label for="say">${t('О ВИЧ, алкоголе, наркотиках, тревоге, близких. Отвечает нейросеть, без имени и без осуждения.')}</label></p></div>
+<div class="consult-head"><h2>${t('Спросите без имени и телефона')}</h2>
+<p class="lead js-only"><label for="say">${t('О ВИЧ, алкоголе, наркотиках, тревоге, близких. Ответ сформирует ИИ-ассистент на основе материалов центра. Это не консультация врача.')}</label></p></div>
 <div class="consult-grid js-only">
 <form class="say">
 <div class="pad"><textarea id="say" rows="3" maxlength="600" placeholder="Был секс без презерватива. Я мог заразиться?" autocomplete="off" spellcheck="false" writingsuggestions="false" autocapitalize="sentences"></textarea><p class="pad-foot"><button type="button" class="link wipe">Стереть</button><button class="btn">Спросить</button></p></div>
@@ -165,8 +169,8 @@ ${plusHead('Узнайте своё состояние за пару минут'
 // Статистика реабилитации: лестница из пяти шагов и бегущие числа
 const num = ([n, x]) => `<b class="run">${n}</b> <span>${t(x)}</span>`;
 const STATS = root => `<section class="stats" id="reabilitaciya">
-<div class="st-a wrap"><h2>${t('Девять месяцев до новой жизни')}</h2>
-<div class="st-road"><ol>${map(C.PATH, ([a, b]) => `<li><b>${t(a)}</b> ${t(b)}</li>`)}</ol><p class="st-n"><b class="run">695</b> <span>${t('человек уже прошли этот путь')}</span></p></div>
+<div class="st-a wrap"><h2>${t('Программа реабилитации: девять месяцев, пять этапов')}</h2>
+<div class="st-road"><ol>${map(C.PATH, ([a, b]) => `<li><b>${t(a)}</b> ${t(b)}</li>`)}</ol><p class="st-n"><b class="run">695</b> <span>${t('человек завершили программу реабилитации')}</span></p></div>
 <ul class="st-row">${map(C.AFTER, x => `<li>${num(x)}</li>`)}</ul></div>
 <p class="st-end wrap"><a class="btn" href="${root}reabilitaciya/">Как проходит реабилитация</a><span class="src">${t('С 2005 года, данные организации «Позитивная инициатива», positivepeople.md')}</span></p>
 </section>`;
@@ -177,13 +181,12 @@ ${map(LINE, ([n, list]) => `<div class="q"><h3>${n}</h3><ul>${map(list, ([a, x])
 </section>`;
 // Версия 3: «Всё нужное в одном месте» на тему рассвета, два оформления на выбор, услуги одни и те же
 const DAY = root => `<section class="day" data-v="1" aria-labelledby="vse">
-<p class="pick wrap js-only" role="group" aria-label="Варианты блока">Вариант ${map([1, 2], n => `<button type="button" value="${n}" aria-pressed="${n === 1}">${n}</button>`)}</p>
 <picture><source media="(max-width:699px)" srcset="${root}img/bereg-1000.webp 1000w, ${root}img/bereg-2000.webp 2000w" sizes="200vw" width="2000" height="1146"><img class="day-pic" src="${root}img/bereg-den-2400.webp" srcset="${root}img/bereg-den-1400.webp 1400w, ${root}img/bereg-den-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1344" loading="lazy"></picture>
 <h2 class="wrap" id="vse">${SIGN} ${t('Всё нужное в одном месте')}</h2>
 <div class="day-q">${map(LINE, ([n, list]) => `<div><h3>${n}</h3><ul>${map(list, ([a, x]) => `<li>${t(a)}${x ? ` <span>${t(x)}</span>` : ''}</li>`)}</ul></div>`)}</div>
 </section>`;
 const TEAM = root => `<section class="team wrap" id="komanda">
-${plusHead('Люди, которые будут рядом', 'Нажмите на человека, чтобы узнать, чем он поможет.')}
+${plusHead('Команда центра', 'Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.')}
 ${PEOPLE_BOX(root)}
 </section>`;
 // та же команда стеной лиц; на телефоне остаётся первая роль
@@ -192,14 +195,15 @@ const short = s => s.replace(/<span>([^,<]+)(,[^<]+)<.span>/g, '<span>$1<i>$2</i
 const WALL = root => `${short(TEAM(root).replace(PEOPLE_POP(root), '').replace('class="team wrap"', 'class="team wrap wall"'))}
 ${PEOPLE_POP(root)}`;
 const ASK = () => `<section class="ask wrap"><h2>Что спрашивают до&nbsp;первого звонка</h2>${faq(C.FAQ)}</section>`;
-const CHAT4 = () => CHAT().replace(/<h2>.*?<.h2>/, `<h2>${SIGN} ${t('Ответ на вопрос, который неловко задать вслух')}</h2>`);
+const CHAT4 = () => CHAT().replace(/<h2>.*?<.h2>/, `<h2>${SIGN} ${t('Спросите без имени и телефона')}</h2>`);
 
 // ===== Версия 3. «Рассвет»: свой первый экран и клавиши врачей, остальное общее с четвёртой =====
 export const home3 = root => `${DAWN(root)}
+${trust()}
 
 <section class="services wrap" id="uslugi">
-${plusHead('Врач, который не осудит', 'Нажмите на врача, чтобы узнать больше и записаться.')}
-<ul class="calls">${map(inGroup('doc'), ([s, [n]]) => { const p = C.PAGES[s], f = shot(p); return `<li><a href="${where(s, root)}"${f ? ' class="pic"' : ''}>${f ? `<img src="${root}img/${f}.webp" alt="" width="645" height="860" loading="lazy">` : ''}<span><b>${n}</b><i>${t(p.say)}</i><em>${t(whom(p))}</em></span>${GO}</a></li>`; })}</ul>
+${plusHead('Специалисты центра', 'Нажмите на врача, чтобы узнать больше и записаться.')}
+<ul class="calls">${map(inGroup('doc'), ([s, [n]]) => { const p = C.PAGES[s], f = p.face; return `<li><a href="${where(s, root)}"${f ? ' class="pic"' : ''}>${f ? `<img src="${root}img/${f}.webp" alt="" width="645" height="860" loading="lazy">` : ''}<span><b>${n}</b><i>${t(p.say)}</i>${f ? `<em>${t(p.team[0])}</em>` : ''}</span>${GO}</a></li>`; })}</ul>
 </section>
 
 ${DAY(root)}
@@ -215,13 +219,13 @@ ${CHAT4()}
 ${ASK()}
 
 <section class="book" id="zapis"><div class="wrap">
-${form('', 'Записаться или просто спросить')}
+${form('', 'Записаться на консультацию')}
 ${CONTACTS()}
 </div></section>
 ${app(root)}`;
 
 // Врачи на телефоне: мозаика из портретов
-const shot = p => p.face ?? p.shot, whom = p => p.face ? p.team[0] : 'фото скоро';
+const shot = p => p.face ?? p.shot, whom = p => p.face ? p.team[0] : p.team[0];
 const DOCS_M = root => `<div class="d4">
 <ul>${map(inGroup('doc'), ([s, [n]]) => { const p = C.PAGES[s]; return `<li><a href="${where(s, root)}"><img src="${root}img/${shot(p)}.webp" alt="" width="645" height="860" loading="lazy"><span><b>${n}</b><em>${t(whom(p))}</em></span>${GO}</a></li>`; })}</ul></div>`;
 
@@ -246,7 +250,7 @@ export function service(slug) {
   const p = C.PAGES[slug], [name] = SERVICES[slug], up = '../../', pic = p.face ?? `${p.pic ?? slug}-800`;
   return `<article class="doc wrap">
 <header><img class="${p.face ? 'man' : ''}" src="${up}img/${pic}.webp" alt="" width="${p.face ? 645 : 800}" height="${p.face ? 860 : 533}">
-<div><h1${name.length > 16 ? ' class="long"' : ''}>${t(name)}</h1><p class="role">${t(`${p.team[0]}, ${p.team[1]}`)}</p><p class="lead">${t(p.lead)}</p><p class="acts"><a class="btn" href="#zapis">Записаться</a>${tel('btn l')}</p></div></header>
+<div><h1${name.length > 16 ? ' class="long"' : ''}>${t(name)}</h1><p class="role">${t(`${p.team[0]}, ${p.team[1]}`)}</p><p class="lead">${t(p.lead)}</p><p class="acts"><a class="btn" href="#zapis">Записаться на консультацию</a>${tel('btn l')}</p></div></header>
 <section class="d-when">${p.urgent ? `<p class="d-now">${t(p.urgent[0])} <a href="tel:${p.urgent[1]}">${p.urgent[2]}</a></p>` : ''}<h2>С чем приходят</h2><ul class="ticks">${map(p.when, x => `<li>${t(x)}</li>`)}</ul></section>
 <section class="d-how"><h2>Как это проходит</h2><ol>${map(p.steps, ([a, b]) => `<li><b>${t(a)}</b> ${t(b)}</li>`)}</ol></section>
 <section class="d-ask"><h2>Частые вопросы</h2>${faq(p.faq)}</section>

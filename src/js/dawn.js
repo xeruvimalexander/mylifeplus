@@ -49,3 +49,12 @@ void main(){
   };
   if (calm) still(); else img.decode().then(start).catch(still);
 }
+
+// наезд камеры в css; здесь параллакс 0.3 на компьютере и солнце, которое светлеет при прокрутке
+if (dawn && !calm) {
+  const sun = $('.dawn-sun', dawn); let wait = 0;
+  const move = () => { wait = 0; const h = dawn.offsetHeight, y = Math.min(scrollY, h), wide = innerWidth >= 1024;
+    for (const n of $$('img, canvas', dawn)) n.style.translate = wide ? `0 ${Math.round(y * 0.3)}px` : '';
+    if (sun) sun.style.opacity = String(0.12 + 0.6 * (y / h)); };
+  addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(move); }, { passive: true }); move();
+}

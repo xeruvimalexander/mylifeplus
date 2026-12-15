@@ -5,7 +5,7 @@ if (whoBox?.showModal) {
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-person]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); const x = button('shut', '', shut); x.setAttribute('aria-label', 'Закрыть');
-    const out = link('https://www.meteo.md/', 'exit', 'Скрыть сайт'); out.rel = 'noreferrer';
+    const out = link('https://www.meteo.md/', 'exit', 'Быстрый выход'); out.rel = 'noreferrer';
     whoBox.replaceChildren(x, el('p', 'who-safe', 'Опасно? Звоните ', link('tel:112', '', '112'), out), document.getElementById('p-' + a.dataset.person).content.cloneNode(true)); whoBox.showModal();
   });
   whoBox.addEventListener('click', e => { if (e.target === whoBox) shut(); }); onWipe(shut);
