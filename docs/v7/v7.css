@@ -339,6 +339,8 @@ button.link:hover { color: var(--text); }
 .x-scrolled .v7-top { box-shadow: 0 8px 24px rgba(0, 0, 0, .25); } .x-scrolled .v7-bar { min-height: 54px; }
 .v7-btn { min-height: 56px; padding-inline: 28px; text-transform: none; }
 .v7-bar > .v7-btn { min-height: 44px; padding-inline: 20px; }
+/* тени общего слоя на тёмной странице: чёрные, без цветного свечения */
+:root:root { --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25); --shadow-2: 0 2px 4px rgba(0, 0, 0, .3), 0 16px 40px rgba(0, 0, 0, .35); }
 
 /* Общие блоки версий 6, 7 и 9 (src/extras.mjs): реклама приложения и «Как нас найти». Сборка дописывает этот файл в css версии.
    Цвета и шрифты задаёт версия через --x-*. Скрытые до анимации состояния только под классами, которые ставит site.js (is-live, is-wait). */
