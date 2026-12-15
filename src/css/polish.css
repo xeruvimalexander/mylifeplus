@@ -15,9 +15,9 @@ p, li, dd { text-wrap: pretty; }
 a[href^="tel:"] { white-space: nowrap; }
 
 /* кнопки: темнеют при наведении, чуть сжимаются при нажатии */
-:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn) { transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
-:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):hover { filter: brightness(.92); }
-:is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):active { transform: scale(.98); }
+:is(.btn, .v6-btn, .v7-btn) { transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+:is(.btn, .v6-btn, .v7-btn):hover { filter: brightness(.92); }
+:is(.btn, .v6-btn, .v7-btn):active { transform: scale(.98); }
 
 /* ответ в списке вопросов выезжает мягко */
 details[open] > :not(summary) { animation: x-open var(--dur-2) var(--ease-out); }
@@ -83,5 +83,5 @@ details[open] > :not(summary) { animation: x-open var(--dur-2) var(--ease-out); 
 @media (prefers-reduced-motion: reduce) {
   .x-rv, .x-split .x-w { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .x-hot__card, .x-hot__go, .x-dock, .x-vers, .x-ok, details[open] > :not(summary) { transition: none !important; animation: none !important; }
-  :is(.btn, .v6-btn, .v7-btn, .v8-btn, .v9-btn):active { transform: none; }
+  :is(.btn, .v6-btn, .v7-btn):active { transform: none; }
 }

@@ -4,8 +4,6 @@ import { layout, home3, chooser, service, rehab, member, notFound, FAVICON } fro
 import { recolor } from './src/extras.mjs';
 import { page6, shell6, service6, rehab6, member6 } from './src/v6.mjs';
 import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
-import { build8 } from './src/v8.mjs';
-import { page9, shell9, service9, rehab9, member9 } from './src/v9.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -30,9 +28,9 @@ page('v3/index.html', { root: '../', home: '', ver: 3, title: TITLE, desc: DESC,
 for (const slug of Object.keys(PAGES)) { const r = slug === 'reabilitaciya', up = r ? '../' : '../../';
   page(`${r ? slug : `uslugi/${slug}`}/index.html`, { root: up, home: `${up}v3/`, title: `${SERVICES[slug][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[slug].lead} Телефон ${FACTS.phone}.`, body: r ? rehab() : service(slug) }); }
 for (const [id, p] of Object.entries(PEOPLE)) page(`komanda/${id}/index.html`, { root: '../../', home: '../../v3/', title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member(id) });
-// общие блоки «Приложение» и «Как нас найти» для версий 6, 7 и 9: стили одни, цвета задаёт каждая версия; карта в трёх раскрасках
+// общие блоки «Приложение» и «Как нас найти» для версий 6 и 7: стили одни, цвета задаёт каждая версия; карта в трёх раскрасках
 const extras = `${fs.readFileSync(src('css/extras.css'), 'utf8')}\n${polish}`, MAP = fs.readFileSync(src('img/map-cuza.svg'), 'utf8');
-for (const k of ['night', 'paper']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolor(MAP, k));
+for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolor(MAP, k));
 // версия 6: страница-календарь, свои стили, шрифты и cal.js; общий site.js (чат, запись, «Скрыть сайт»)
 { const v6 = p => out(`v6/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v6(f)), { recursive: true }); fs.writeFileSync(v6(f), s); };
   for (const f of fs.readdirSync(src('v6fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v6fonts/${f}`)));
@@ -56,21 +54,6 @@ for (const k of ['night', 'paper']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell7({ v, w: w7, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab7(R, S) : service7(s, R, S) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell7({ v, w: w7, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member7(id, R, S), zapisHref: `${to}#zapis` })); } }
-// версия 8: «Лента и подбор» на GSAP (src/v8vendor — файлы пакета gsap 3.15.1 без изменений); общий site.js и шрифты
-{ const put = (f, s) => { fs.mkdirSync(path.dirname(out(`v8/${f}`)), { recursive: true }); fs.writeFileSync(out(`v8/${f}`), s); };
-  build8({ v, put, read: (f, enc) => fs.readFileSync(src(f), enc), hash: s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8) }); }
-// версия 9: «Узел», 3D-шнур на three.js (src/v9vendor — файл пакета three 0.170.0 без изменений); общий site.js
-{ const v9 = p => out(`v9/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v9(f)), { recursive: true }); fs.writeFileSync(v9(f), s); };
-  for (const f of fs.readdirSync(src('v9fonts'))) put(`fonts/${f}`, fs.readFileSync(src(`v9fonts/${f}`)));
-  put('vendor/three.module.min.js', fs.readFileSync(src('v9vendor/three.module.min.js')));
-  const files = ['css/v9.css', 'js/v9head.js', 'js/v9knot.js'].map(f => fs.readFileSync(src(f), 'utf8'));
-  files[0] += `\n${extras}`;
-  ['v9.css', 'head.js', 'knot.js'].forEach((f, i) => put(f, files[i]));
-  const w9 = crypto.createHash('sha1').update(files.join('')).digest('hex').slice(0, 8);
-  put('index.html', page9({ v, w: w9 }));
-  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
-    put(`${r ? s : `uslugi/${s}`}/index.html`, shell9({ v, w: w9, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab9(R, S) : service9(s, R, S) })); }
-  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
-    put(`komanda/${id}/index.html`, shell9({ v, w: w9, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member9(id, R, S), zapisHref: `${to}#zapis` })); } }
+// версии 4, 5, 8 и 9 удалены по просьбе пользователя
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');

@@ -20,7 +20,7 @@ const html = document.documentElement;
   } }
 
 // заголовки: слова встают на место строка за строкой
-const SKIP = '.quiz, .log, dialog, template, nav, [data-enter], .v6-grid, .v6-sheet, [data-v8-rise], .x-dock, .x-vers, .x-hot, [aria-hidden="true"]';
+const SKIP = '.quiz, .log, dialog, template, nav, [data-enter], .v6-grid, .v6-sheet, .x-dock, .x-vers, .x-hot, [aria-hidden="true"]';
 function split(h) {
   const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), list = [];
   while (walk.nextNode()) if (walk.currentNode.data.trim()) list.push(walk.currentNode);
@@ -30,8 +30,7 @@ function split(h) {
   h.classList.add('x-split');
 }
 
-// версия 8 показывает блоки сама, через GSAP
-if (!calm && 'IntersectionObserver' in window && !html.classList.contains('v8-js')) {
+if (!calm && 'IntersectionObserver' in window) {
   const below = n => n.getBoundingClientRect().top > innerHeight * 0.92;
   const done = n => { n.classList.remove('x-rv'); n.style.transitionDelay = ''; };
   const io = new IntersectionObserver(list => {

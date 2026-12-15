@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const d = new URL('../docs/', import.meta.url), read = f => fs.readFileSync(new URL(f, d), 'utf8');
 const src = f => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const all = fs.readdirSync(d, { recursive: true }).map(f => String(f).replaceAll(String.fromCharCode(92), '/')).filter(f => f.endsWith('.html'));
-const homes = ['v3/index.html', 'v6/index.html', 'v7/index.html', 'v8/index.html', 'v9/index.html'];
+const homes = ['v3/index.html', 'v6/index.html', 'v7/index.html'];
 
 // guard.js в песочнице: свой document с нужными состояниями
 function guard({ active = null, open = [], key = 'Escape', extra = {} } = {}) {
@@ -70,7 +70,7 @@ test('каждая главная: плашка версий, нижняя па�
     assert.ok(s.includes('Быстрый') && s.includes('выход'), `${f}: быстрый выход`);
     assert.ok(s.includes('История браузера не стирается'), `${f}: оговорка про историю`);
   }
-  for (const f of ['v3/index.html', 'v8/index.html', 'v9/index.html']) assert.equal((read(f).match(/class="x-hot__card"/g) ?? []).length, 4, `${f}: четыре горячих входа`);
+  for (const f of ['v3/index.html']) assert.equal((read(f).match(/class="x-hot__card"/g) ?? []).length, 4, `${f}: четыре горячих входа`);
 });
 
 test('тексты по словарю: старых формулировок нет, «ты» и «анонимн» не появились', () => {
