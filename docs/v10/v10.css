@@ -374,16 +374,13 @@ button.link:hover { color: #fff; }
   .v10-btn--big { min-height: 52px; font-size: 17px; padding-inline: 22px; }
   .v10-tel { min-height: 52px; font-size: 20px; }
   .v10-sos { margin-top: 16px; }
-  /* фасад на телефоне: стояк в два окна */
-  .v10-fac, .v10-row, .v10-fac .x-hot { gap: 12px; }
-  .v10-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .v10-row .v10-win:nth-child(n + 3) { display: none; }
-  .v10-win { border-width: 5px; }
+  /* фасад на телефоне: декоративные ряды окон убраны (решение пользователя), входы идут этажами со швами */
+  .v10-fac, .v10-fac .x-hot { gap: 12px; }
+  .v10-row { display: none; }
   .v10-fac .x-hot { grid-template-columns: minmax(0, 1fr); }
   .v10-fac .x-hot__card { min-height: 0; }
   .v10-fac .x-hot li + li { position: relative; }
   .v10-fac .x-hot li + li::before { content: ""; position: absolute; left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); top: -7px; height: 2px; background: var(--seam); }
-  .v10-win, .v10-fac--sub .v10-win { height: 52px; }
   .v10-head h2, .v10-faq h2 { font-size: 28px; }
   .v10-head p { font-size: 16px; }
   .v10-topics { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
