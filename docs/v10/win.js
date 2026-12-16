@@ -37,17 +37,19 @@
   }
 
   // 3. Лестница девяти месяцев: марш открывается слева направо по прокрутке, этап появляется, когда линия до него дошла.
+  // На узком экране марш вертикальный: линия опускается вниз вместе с прокруткой, кончик держится на 65% высоты окна.
   // Открытое назад не закрывается: прокрутка вверх ничего не прячет.
   const stair = $('.v10-stair');
   if (stair && !calm && 'IntersectionObserver' in window) {
-    const steps = $$('.v10-stair li', stair), n = steps.length;
+    const steps = $$('.v10-stair li', stair), n = steps.length, tall = matchMedia('(max-width: 1023px)');
     stair.classList.add('v10-draw');
     let on = false, raf = 0, best = 0;
     const draw = () => {
       raf = 0; const r = stair.getBoundingClientRect(), h = innerHeight;
-      best = Math.max(best, Math.max(0, Math.min(1, (h * 0.9 - r.top) / (r.height * 0.85))));
+      const p = tall.matches ? (h * 0.65 - r.top) / r.height : (h * 0.9 - r.top) / (r.height * 0.85);
+      best = Math.max(best, Math.max(0, Math.min(1, p)));
       stair.style.setProperty('--p', best.toFixed(3));
-      steps.forEach((s, i) => { if (best >= (i + 0.3) / n) s.classList.add('is-on'); });
+      steps.forEach((s, i) => { if (best >= (tall.matches ? (s.offsetTop + 12) / r.height : (i + 0.3) / n)) s.classList.add('is-on'); });
       if (best >= 1) { stair.classList.add('is-done'); removeEventListener('scroll', tick); }
     };
     const tick = () => { if (on && !raf) raf = requestAnimationFrame(draw); };

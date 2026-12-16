@@ -349,9 +349,19 @@ button.link:hover { color: #fff; }
   .v10-foot__in { grid-template-columns: minmax(0, 1fr); }
   .v10-stair ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .v10-stair li { margin: 0 !important; padding: 0 0 28px 28px; border-left: 3px solid var(--mint); position: relative; }
-  .v10-stair li::before { content: ""; position: absolute; left: -9px; top: 2px; right: auto; bottom: auto; width: 15px; height: 15px; border-radius: 50%; background: var(--mint); }
+  .v10-stair li:nth-child(n)::before { content: ""; position: absolute; left: -9px; top: 2px; right: auto; bottom: auto; width: 15px; height: 15px; border-radius: 50%; background: var(--mint); }
   .v10-stair li::after { display: none; }
   .v10-steps__list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* вертикальный марш: тусклая направляющая, мятная линия опускается по прокрутке (--p из win.js),
+     кружок этапа загорается и текст проявляется, когда линия до него дошла */
+  .v10-draw li { border-left-color: var(--frame); }
+  .v10-draw ol::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 3px; background: var(--mint); transform-origin: 50% 0; transform: scaleY(var(--p, 0)); }
+  .v10-draw li:nth-child(n)::before { z-index: 2; background: var(--wall); box-shadow: inset 0 0 0 3px var(--frame); transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
+  .v10-draw li.is-on:nth-child(n)::before { background: var(--mint); box-shadow: inset 0 0 0 3px var(--mint); transform: scale(1.2); }
+  .v10-draw li > * { transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+  .v10-draw li:not(.is-on) > * { opacity: 0; transform: translateY(12px); }
 }
 @media (max-width: 759px) {
   body { font-size: 16px; }
