@@ -21,7 +21,6 @@
 
 Версия 5: шрифт Source Serif 4 (Adobe, Frank Grießhammer), SIL Open Font License 1.1, файлы из Google Fonts в `src/v5fonts/`. Стили и скрипты из `src/v5kit/` — часть набора taste-skill 2.5.1 (github.com/Leonxlnx/taste-skill, лицензия MIT), изменённая под политику безопасности сайта.
 
-Версия 6: шрифты Fira Sans Extra Condensed (Carrois Apostrophe), Golos Text (Paratype) и Neucha (Jovanny Lemonad), SIL Open Font License 1.1, файлы из пакетов @fontsource в `src/v6fonts/`.
 Версия 7: шрифт Onest, SIL Open Font License 1.1, файлы из пакета @fontsource/onest 5.3.1 в `src/v7fonts/`.
 
 Версия 8: анимации на GSAP 3.15.1 (GreenSock, Webflow), бесплатная «Standard no-charge license», https://gsap.com/standard-license. Файлы gsap.min.js, ScrollTrigger.min.js, DrawSVGPlugin.min.js и Flip.min.js взяты из npm-пакета gsap@3.15.1 без изменений и лежат в `src/v8vendor/`.
