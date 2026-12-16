@@ -27,3 +27,4 @@
 Версия 8: анимации на GSAP 3.15.1 (GreenSock, Webflow), бесплатная «Standard no-charge license», https://gsap.com/standard-license. Файлы gsap.min.js, ScrollTrigger.min.js, DrawSVGPlugin.min.js и Flip.min.js взяты из npm-пакета gsap@3.15.1 без изменений и лежат в `src/v8vendor/`.
 
 Версия 9: 3D-сцена на three.js r170 (three@0.170.0, лицензия MIT, © 2010-2024 three.js authors), файл three.module.min.js из npm-пакета без изменений в `src/v9vendor/`. Шрифты Literata (TypeTogether) и Commissioner (Kostas Bartsokas), SIL Open Font License 1.1, файлы из пакетов @fontsource-variable 5.3.0 в `src/v9fonts/`.
+Версия 10: шрифт Geologica (Monokrom), SIL Open Font License 1.1, файлы из npm-пакета @fontsource/geologica 5.3.1 в `src/v10fonts/` (текст лицензии там же, OFL.txt).

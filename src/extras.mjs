@@ -17,11 +17,11 @@ for (const [, k] of STORES) safe(k);
 for (const [i, h] of C.NOTES) { safe(i); if (!/^\d\d:\d\d$/.test(h) || !C.ICONS[i]) throw new Error(`extras: уведомление ${i} ${h}`); }
 
 // реклама приложения: заголовок, QR и магазины доступны всем; телефон с уведомлениями дня только картинка (aria-hidden)
-export const appAd = S => `<section class="x-sec x-app" aria-labelledby="x-app-h">
+export const appAd = (S, kick = true) => `<section class="x-sec x-app" aria-labelledby="x-app-h">
     <div class="x-wrap"><div class="x-app__card">
       <svg class="x-app__rib" viewBox="0 0 900 420" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M-40 470 C 160 450, 340 400, 470 320 S 610 190, 690 110"/><path class="x-app__tip" d="M612 94 H 706 V 188"/></svg>
       <div class="x-app__text">
-        <p class="x-kick">Приложение MyLife+</p>
+        ${kick ? '<p class="x-kick">Приложение MyLife+</p>' : ''}
         <h2 id="x-app-h">Врач на расстоянии сообщения</h2>
         <p class="x-app__lead">${t('Напомнит про приём и лекарство и передаст ответ специалиста.')}</p>
         <div class="x-app__get"><img class="x-app__qr" src="${S}img/app-qr.svg" alt="QR-код приложения MyLife+" width="112" height="112" loading="lazy"><div><p>Наведите камеру или скачайте</p><p class="x-app__stores">${map(STORES, ([u, k, n]) => `<a href="${u}" rel="noopener noreferrer"><img src="${S}img/${k}-ru.svg" alt="${n}" width="156" height="47" loading="lazy"></a>`)}</p></div></div>
@@ -37,10 +37,10 @@ export const appAd = S => `<section class="x-sec x-app" aria-labelledby="x-app-h
 const OSMAP = 'https://www.openstreetmap.org/?mlat=46.98741&mlon=28.87115#map=17/46.98741/28.87115';
 const GMAPS = 'https://www.google.com/maps/search/?api=1&query=46.98741%2C28.87115';
 const PIN = '<svg viewBox="0 0 40 52"><path class="x-map__pin-body" d="M20 51C20 51 2 31 2 19a18 18 0 0 1 36 0c0 12-18 32-18 32z"/><path class="x-map__pin-plus" d="M17 9h6v7h7v6h-7v7h-6v-7h-7v-6h7z"/></svg>';
-export const place = (S, file = 'map-cuza') => `<section class="x-sec x-place" id="adres" aria-labelledby="x-place-h">
+export const place = (S, file = 'map-cuza', kick = true) => `<section class="x-sec x-place" id="adres" aria-labelledby="x-place-h">
     <div class="x-wrap x-place__in">
       <div class="x-place__text">
-        <p class="x-kick">Центр MyLife+</p>
+        ${kick ? '<p class="x-kick">Центр MyLife+</p>' : ''}
         <h2 id="x-place-h">Как нас найти</h2>
         <dl class="x-place__rows">
           <div><dt>Адрес</dt><dd>${t(F.address)}<small>район Ботаника</small></dd></div>
@@ -60,7 +60,7 @@ export const place = (S, file = 'map-cuza') => `<section class="x-sec x-place" i
   </section>`;
 
 // Тестовые версии: плашка слева внизу, свёрнута в «Версии». R — путь до папки версии, S — до docs/, cur — номер текущей ('' на выборе версий)
-const LIST = [['3', 'v3/'], ['6', 'v6/'], ['7', 'v7/']];
+const LIST = [['3', 'v3/'], ['6', 'v6/'], ['7', 'v7/'], ['10', 'v10/']];
 export const versions = () => 'Тестовая версия сайта MyLife+.';
 export const plaque = (S, R, cur) => `<details class="x-vers"><summary>Версии</summary><nav aria-label="Тестовые версии сайта"><a href="${S || './'}"${cur ? '' : ' aria-current="page"'}>Все версии</a>${LIST.map(([n, h]) => n === cur ? `<a href="${R || './'}" aria-current="page">Версия ${n}</a>` : `<a href="${S}${h}">Версия ${n}</a>`).join('')}</nav></details>`;
 
