@@ -110,13 +110,52 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-pin .v12-says p { margin-top: 14px; font-size: 18px; }
 /* соты помощи выезжают справа, пока волна вытесняет серое; шаги тогда идут в левой колонке */
 .v12-pin .v12-says { grid-area: 1 / 1; max-width: 34rem; }
-.v12-hex { display: none; position: absolute; top: 50%; right: var(--gx); width: min(42vw, 600px); height: auto; overflow: visible; transform: translateY(-46%); }
+.v12-hex { display: none; position: absolute; top: 50%; right: calc(var(--gx) - 2vw); width: min(52vw, 820px); height: auto; overflow: visible; transform: translateY(-50%); }
 .v12-pin .v12-hex { display: block; }
-.v12-hex__c polygon { fill: var(--deep-2); stroke: var(--mint); stroke-width: 1.6; }
-.v12-hex__c path { fill: none; stroke: var(--white); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
-.v12-hex__c, .v12-hex__bg, .v12-hex__base { opacity: 0; will-change: transform, opacity; }
-.v12-hex__bg { fill: none; stroke: var(--mint); stroke-width: 1; }
-.v12-hex__base { fill: none; stroke: var(--mint); stroke-width: 1.2; }
+/* объём: заливка из бирюзы в глубину, блик сверху, свет внутри; свечение — слои широкой полупрозрачной обводки, без фильтров размытия */
+.v12-hex__s1 { stop-color: var(--teal); stop-opacity: .62; }
+.v12-hex__s2 { stop-color: var(--deep-2); stop-opacity: .96; }
+.v12-hex__s3 { stop-color: var(--white); stop-opacity: .2; }
+.v12-hex__s4 { stop-color: var(--white); stop-opacity: 0; }
+.v12-hex__s5 { stop-color: var(--mint); stop-opacity: .42; }
+.v12-hex__s6 { stop-color: var(--mint); stop-opacity: 0; }
+.v12-hex__c { opacity: 0; transform-box: fill-box; transform-origin: center; will-change: transform, opacity; }
+.v12-hex__f { transform-box: fill-box; transform-origin: center; }
+.v12-hex__g1, .v12-hex__g2, .v12-hex__rim, .v12-hex__run, .v12-hex__run2, .v12-hex__bg, .v12-hex__base { fill: none; stroke: var(--mint); stroke-linejoin: round; stroke-linecap: round; }
+.v12-hex__g1 { stroke-width: 22; stroke-opacity: .07; }
+.v12-hex__g2 { stroke-width: 9; stroke-opacity: .16; }
+.v12-hex__rim { stroke-width: 1.8; }
+.v12-hex__core { opacity: .55; }
+.v12-hex__run, .v12-hex__run2 { stroke-dasharray: .12 .88; stroke-dashoffset: 1; }
+.v12-hex__run { stroke: var(--white); stroke-width: 2.4; }
+.v12-hex__run2 { stroke-width: 10; stroke-opacity: .28; }
+.v12-hex__ic { fill: none; stroke: var(--white); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.v12-hex__bg { stroke-width: 1.2; stroke-opacity: .5; opacity: 0; will-change: opacity; }
+.v12-hex__base { stroke-width: 1.2; opacity: 0; }
+.v12-hex__aura { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.v12-hex__dot { fill: var(--mint); opacity: 0; transform-box: fill-box; transform-origin: center; }
+/* живут, только пока первый экран на виду: класс ставит wave.js */
+@media (prefers-reduced-motion: no-preference) {
+  .v12-hex--run .v12-hex__f { animation: v12-bob 6s ease-in-out infinite; }
+  .v12-hex--run .v12-hex__c:nth-of-type(2n) .v12-hex__f { animation-duration: 7.2s; animation-delay: -2s; }
+  .v12-hex--run .v12-hex__c:nth-of-type(3n) .v12-hex__f { animation-duration: 5.4s; animation-delay: -3.5s; }
+  .v12-hex--run .v12-hex__run, .v12-hex--run .v12-hex__run2 { animation: v12-run 4.8s linear infinite; }
+  .v12-hex--run .v12-hex__c:nth-of-type(2n) :is(.v12-hex__run, .v12-hex__run2) { animation-delay: -1.6s; animation-duration: 5.6s; }
+  .v12-hex--run .v12-hex__c:nth-of-type(3n) :is(.v12-hex__run, .v12-hex__run2) { animation-delay: -3.1s; }
+  .v12-hex--run .v12-hex__g1, .v12-hex--run .v12-hex__core { animation: v12-breathe 3.6s ease-in-out infinite; }
+  .v12-hex--run .v12-hex__c:nth-of-type(2n) :is(.v12-hex__g1, .v12-hex__core) { animation-delay: -1.2s; }
+  .v12-hex--run .v12-hex__c:nth-of-type(3n) :is(.v12-hex__g1, .v12-hex__core) { animation-delay: -2.4s; }
+  .v12-hex--run .v12-hex__aura { animation: v12-aura 7s ease-in-out infinite; }
+  .v12-hex--run .v12-hex__dot { animation: v12-rise 6s ease-in infinite; }
+  .v12-hex--run .v12-hex__dot:nth-of-type(2n) { animation-duration: 7.5s; animation-delay: -2.5s; }
+  .v12-hex--run .v12-hex__dot:nth-of-type(3n) { animation-duration: 5s; animation-delay: -4s; }
+  .v12-hex--run .v12-hex__dot:nth-of-type(5n) { animation-delay: -1s; }
+}
+@keyframes v12-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes v12-run { to { stroke-dashoffset: 0; } }
+@keyframes v12-breathe { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes v12-aura { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.06); } }
+@keyframes v12-rise { 0% { opacity: 0; transform: translateY(30px); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-90px); } }
 /* цифры центра: бегут от нуля при появлении */
 .v12-nums { padding-block: clamp(var(--space-7), 7vw, var(--space-9)); }
 .v12-nums h2 { max-width: 16em; font: 800 clamp(28px, 3vw, 44px)/1.1 var(--f); letter-spacing: -.03em; }
@@ -378,7 +417,7 @@ button.link:hover { color: var(--white); }
   .v12-pin .v12-hero__text, .v12-pin .v12-says { grid-area: 1 / 1; align-self: end; }
   .v12-pin .v12-says h2 { font-size: 30px; }
   .v12-pin .v12-says p { font-size: 17px; }
-  .v12-hex { top: var(--space-4); right: 50%; width: min(104vw, 460px); transform: translateX(50%); }
+  .v12-hex { top: var(--space-3); right: 50%; width: min(140vw, 620px); transform: translateX(50%); }
   .v12-hero h1 { font-size: 36px; }
   .v12-lead { margin-top: var(--space-4); font-size: 17px; }
   .v12-acts { margin-top: var(--space-5); gap: var(--space-2) 20px; }

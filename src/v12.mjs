@@ -83,10 +83,28 @@ const hexPts = (x, y) => [[0, -HR], [HW / 2, -HR / 2], [HW / 2, HR / 2], [0, HR]
 const PLUS_PATH = 'M12 5v14M5 12h14';
 const CELLS = [[HW, 0, 'psiholog'], [0, 0, 'terapevt'], [HW / 2, -1.5 * HR, 'detoks'], [-HW, 0, 'gepatolog'], [-HW / 2, -1.5 * HR, 'narkolog'], [0, -3 * HR, 'plus']];
 const GHOSTS = [[1.5 * HW, -1.5 * HR], [HW, -3 * HR], [-1.5 * HW, -1.5 * HR], [2 * HW, 0], [-HW, -3 * HR], [0.5 * HW, -4.5 * HR]];
+// шестиугольник со скруглёнными углами: углы срезаны дугой, путь замкнут (pathLength=1 даёт бегущий по краю свет)
+const hexD = (x, y, R, rr = 12) => { const c = [0, 1, 2, 3, 4, 5].map(k => { const t = (k * 60 - 90) * Math.PI / 180; return [x + R * Math.cos(t), y + R * Math.sin(t)]; });
+  const at = (p, q, t) => `${r1(p[0] + (q[0] - p[0]) * t)} ${r1(p[1] + (q[1] - p[1]) * t)}`, k = rr / R;
+  return c.map((p, i) => `${i ? 'L' : 'M'}${at(p, c[(i + 5) % 6], k)} Q${r1(p[0])} ${r1(p[1])} ${at(p, c[(i + 1) % 6], k)}`).join(' ') + ' Z'; };
+// искры над сотами: x, y, радиус
+const DOTS = [[-170, -40, 2.4], [150, -120, 1.8], [-60, -250, 2], [210, -20, 2.6], [40, -330, 1.6], [-230, -150, 1.8], [100, 30, 2], [-120, 40, 1.6], [250, -200, 2.2], [-20, -180, 1.4]];
 const hexes = () => `<svg class="v12-hex" viewBox="-320 -400 640 520" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="v12-hf" x1="0" y1="0" x2="1" y2="1"><stop class="v12-hex__s1" offset="0"/><stop class="v12-hex__s2" offset="1"/></linearGradient>
+        <linearGradient id="v12-hs" x1="0" y1="0" x2="0" y2="1"><stop class="v12-hex__s3" offset="0"/><stop class="v12-hex__s4" offset=".55"/></linearGradient>
+        <radialGradient id="v12-hr"><stop class="v12-hex__s5" offset="0"/><stop class="v12-hex__s6" offset="1"/></radialGradient>
+      </defs>
+      <ellipse class="v12-hex__aura" cx="0" cy="-120" rx="330" ry="270" fill="url(#v12-hr)"/>
       <path class="v12-hex__base" d="M-2400 ${HR + 40} H900"/>
-      ${GHOSTS.map(([x, y]) => `<polygon class="v12-hex__bg" points="${hexPts(x, y)}"/>`).join('')}
-      ${CELLS.map(([x, y, i]) => `<g class="v12-hex__c"><polygon points="${hexPts(x, y)}"/><g transform="translate(${r1(x - 24)} ${r1(y - 24)}) scale(2)"><path d="${i === 'plus' ? PLUS_PATH : ICONS[i]}"/></g></g>`).join('')}
+      ${GHOSTS.map(([x, y]) => `<path class="v12-hex__bg" d="${hexD(x, y, HR - 4)}"/>`).join('')}
+      <g class="v12-hex__dots">${DOTS.map(([x, y, r]) => `<circle class="v12-hex__dot" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      ${CELLS.map(([x, y, i]) => { const d = hexD(x, y, HR - 4); return `<g class="v12-hex__c"><g class="v12-hex__f">
+        <path class="v12-hex__g1" d="${d}"/><path class="v12-hex__g2" d="${d}"/>
+        <path class="v12-hex__body" d="${d}" fill="url(#v12-hf)"/><circle class="v12-hex__core" cx="${r1(x)}" cy="${r1(y)}" r="46" fill="url(#v12-hr)"/><path class="v12-hex__shine" d="${d}" fill="url(#v12-hs)"/>
+        <path class="v12-hex__rim" d="${d}"/><path class="v12-hex__run2" d="${d}" pathLength="1"/><path class="v12-hex__run" d="${d}" pathLength="1"/>
+        <g transform="translate(${r1(x - 26.4)} ${r1(y - 26.4)}) scale(2.2)"><path class="v12-hex__ic" d="${i === 'plus' ? PLUS_PATH : ICONS[i]}" pathLength="1"/></g>
+      </g></g>`; }).join('')}
     </svg>`;
 
 const head = (id, h, lead = '') => `<div class="v12-head"><h2 id="${id}">${h}</h2>${lead ? `<p class="v12-head__lead">${lead}</p>` : ''}</div>`;

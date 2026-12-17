@@ -20,6 +20,8 @@
   const line = hero && $('.v12-edge', hero), ash = hero && $('.v12-ash', hero), things = hero && $('.v12-things', hero);
   const text = hero && $('.v12-hero__text', hero), says = hero ? $$('.v12-says li', hero) : [];
   const cells = hero ? $$('.v12-hex__c', hero) : [], ghosts = hero ? $$('.v12-hex__bg, .v12-hex__base', hero) : [];
+  const hex = hero && $('.v12-hex', hero), glow = hero ? $$('.v12-hex__aura, .v12-hex__dots', hero) : [];
+  const icons = cells.map(c => $('.v12-hex__ic', c));
   const waves = $$('.v12-wave path');
   const thread = $('.v12-thread path'), run = thread && thread.closest('.v12-path__run');
   let len = 0, pinned = false;
@@ -51,11 +53,16 @@
             li.style.opacity = `${v}`; li.style.transform = `translateY(${(1 - v) * 16}px)`; li.style.visibility = v ? 'visible' : 'hidden'; });
           // соты выезжают справа по одной, бледные ячейки и линия проступают следом
           cells.forEach((c, i) => { const k = clamp((p - (.12 + i * .05)) / .16), q = 1 - (1 - k) ** 3;
-            c.style.transform = `translateX(${(1 - q) * 460}px)`; c.style.opacity = `${k}`; });
+            c.style.transform = `translateX(${(1 - q) * 460}px) scale(${.55 + .45 * q}) rotate(${(1 - q) * 30}deg)`; c.style.opacity = `${k}`;
+            // значок прорисовывается линией, когда сота почти на месте
+            if (icons[i]) icons[i].style.strokeDashoffset = `${1 - clamp((k - .45) / .55)}`; });
           const g = clamp((p - .3) / .25);
-          ghosts.forEach(c => { c.style.opacity = `${c.classList.contains('v12-hex__base') ? g : g * .35}`; });
+          ghosts.forEach(c => { c.style.opacity = `${c.classList.contains('v12-hex__base') ? g : g * .7}`; });
+          glow.forEach(c => { c.style.opacity = `${g}`; });
+          // покачивание, бегущий свет и искры работают, только пока соты на экране
+          if (hex) hex.classList.toggle('v12-hex--run', p > .12 && r.bottom > innerHeight * .3);
         }
-      }
+      } else if (hex) hex.classList.remove('v12-hex--run');
     }
     for (const [i, w] of waves.entries()) {
       const r = w.ownerSVGElement.getBoundingClientRect();
