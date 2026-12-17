@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const d = new URL('../docs/', import.meta.url), read = f => fs.readFileSync(new URL(f, d), 'utf8');
 const src = f => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const all = fs.readdirSync(d, { recursive: true }).map(f => String(f).replaceAll(String.fromCharCode(92), '/')).filter(f => f.endsWith('.html'));
-const homes = ['v3/index.html', 'v7/index.html', 'v10/index.html'];
+const homes = ['v3/index.html', 'v7/index.html', 'v10/index.html', 'v12/index.html'];
 
 // guard.js в песочнице: свой document с нужными состояниями
 function guard({ active = null, open = [], key = 'Escape', extra = {} } = {}) {
