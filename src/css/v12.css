@@ -115,7 +115,6 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-light__s4 { stop-color: var(--mint); stop-opacity: 0; }
 .v12-light__a, .v12-light__b { transform-box: fill-box; transform-origin: center; }
 .v12-light__rays { transform-box: view-box; transform-origin: 0 0; }
-.v12-art--sub .v12-light { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .v12-hex--run .v12-light__a { animation: v12-drift 11s ease-in-out infinite; }
   .v12-hex--run .v12-light__b { animation: v12-drift 14s ease-in-out -5s infinite reverse; }
@@ -196,8 +195,19 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 /* подстраницы: тот же край, вместо предметов — значок направления */
 .v12-sub .v12-stage { min-height: clamp(460px, 56vh, 620px); }
 .v12-art--sub .v12-things { display: none; }
-.v12-mark { position: absolute; left: clamp(20px, 9vw, 150px); top: 50%; z-index: 1; width: clamp(120px, 14vw, 210px); transform: translateY(-50%); color: var(--ash-line); }
-.v12-ic--big { display: block; width: 100%; height: auto; stroke-width: 1; }
+/* значок подстраницы: светящаяся сота слева, появляется при загрузке, дальше живёт как соты главной */
+.v12-badge { position: absolute; left: calc(var(--gx) - 2vw); top: 50%; width: clamp(280px, 34vw, 500px); height: auto; overflow: visible; transform: translateY(-50%); }
+.v12-badge .v12-hex__c { opacity: 1; visibility: visible; }
+.v12-badge .v12-hex__bg { opacity: .7; }
+.v12-badge .v12-hex__aura, .v12-badge .v12-hex__dots { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .v12-badge .v12-hex__c { animation: v12-pop .9s var(--ease-out) both; }
+  .v12-badge .v12-hex__ic { animation: v12-draw 1.2s .5s var(--ease-out) both; }
+  .v12-badge .v12-hex__bg { animation: v12-fade 1.2s .3s var(--ease-out) both; }
+}
+@keyframes v12-pop { from { opacity: 0; transform: scale(.6) rotate(-30deg); } }
+@keyframes v12-draw { from { stroke-dashoffset: 1; } }
+@keyframes v12-fade { from { opacity: 0; } }
 .v12-sub h1 { font-size: clamp(36px, 4vw, 60px); }
 .v12-role { margin-top: var(--space-3); font-size: 18px; font-weight: 600; color: var(--mint); }
 .v12-urgent { max-width: 34em; margin-top: 18px; padding: 14px 18px; border: 1px solid var(--red-on-dark); border-radius: 14px; font-size: 15px; }
@@ -447,8 +457,8 @@ button.link:hover { color: var(--white); }
   .v12-tel { font-size: 21px; }
   .v12-sub .v12-stage { display: block; min-height: 0; }
   .v12-sub .v12-stage::after { content: none; }
-  .v12-sub .v12-art { position: relative; display: block; height: 180px; }
-  .v12-mark { top: 90px; width: 110px; }
+  .v12-sub .v12-art { position: relative; display: block; height: 250px; }
+  .v12-badge { top: 18px; left: 50%; width: 230px; transform: translateX(-50%); }
   .v12-sub h1 { font-size: 32px; }
   .v12-head h2, .x-sec h2 { font-size: 26px; }
   .v12-doors { grid-template-columns: minmax(0, 1fr); }
@@ -494,7 +504,7 @@ button.link:hover { color: var(--white); }
   .v12-qa details::details-content { transition: none; }
 }
 @media print { .js.v12-move [class*="v12-in-"] { opacity: 1; transform: none; } }
-@media print { .v12-top, .v12-chat, .x-dock, .x-vers, .v12-art, .v12-wave, .v12-thread { display: none; } body, .v12-hero, .v12-deep, .v12-foot { background: var(--white); color: var(--ink); } }
+@media print { .v12-top, .v12-chat, .x-dock, .x-vers, .v12-art, .v12-badge, .v12-hex, .v12-wave, .v12-thread { display: none; } body, .v12-hero, .v12-deep, .v12-foot { background: var(--white); color: var(--ink); } }
 /* кнопка у последнего шага — только в движении, в покое под рукой кнопка первого экрана */
 .v12-says .v12-acts { display: none; }
 .v12-pin .v12-says .v12-acts { display: flex; margin-top: 28px; }

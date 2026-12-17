@@ -71,7 +71,7 @@ const THINGS = `<g class="v12-things">
       <g transform="translate(470 420)"><path d="M-34 -60h68l-8 58a26 26 0 0 1-52 0zM0 24v54M-26 78h52"/></g>
       <g transform="translate(70 450)"><circle r="12"/></g><g transform="translate(260 160)"><circle r="9"/></g><g transform="translate(560 600)"><circle r="14"/><path d="M-10 0h20"/></g>
     </g>`;
-const art = (cls = '') => { const e = edge(0); return `<svg class="v12-art${cls ? ` ${cls}` : ''}" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+const art = (cls = '', p = 0) => { const e = edge(p); return `<svg class="v12-art${cls ? ` ${cls}` : ''}" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="v12-lg"><stop class="v12-light__s1" offset="0"/><stop class="v12-light__s2" offset="1"/></radialGradient>
       <linearGradient id="v12-lb" x1="0" y1="0" x2="0" y2="1"><stop class="v12-light__s3" offset="0"/><stop class="v12-light__s4" offset="1"/></linearGradient>
@@ -118,6 +118,24 @@ const hexes = (R = '') => `<svg class="v12-hex" viewBox="-320 -400 640 520" role
         <text class="v12-hex__t" x="${r1(x)}" y="${r1(y + 36)}" aria-hidden="true">${HEX_NAME[i]}</text>
       </a></g></g>`; }).join('')}
     </svg>`;
+
+const RING = [[HW, 0], [-HW, 0], [HW / 2, -1.5 * HR], [-HW / 2, -1.5 * HR], [HW / 2, 1.5 * HR], [-HW / 2, 1.5 * HR]];
+const badge = key => { const d = hexD(0, 0, HR - 4); return `<svg class="v12-badge" viewBox="-200 -190 400 380" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="v12-hf" x1="0" y1="0" x2="1" y2="1"><stop class="v12-hex__s1" offset="0"/><stop class="v12-hex__s2" offset="1"/></linearGradient>
+        <linearGradient id="v12-hs" x1="0" y1="0" x2="0" y2="1"><stop class="v12-hex__s3" offset="0"/><stop class="v12-hex__s4" offset=".55"/></linearGradient>
+        <radialGradient id="v12-hr"><stop class="v12-hex__s5" offset="0"/><stop class="v12-hex__s6" offset="1"/></radialGradient>
+      </defs>
+      <ellipse class="v12-hex__aura" cx="0" cy="0" rx="200" ry="190" fill="url(#v12-hr)"/>
+      ${RING.map(([x, y]) => `<path class="v12-hex__bg" d="${hexD(x, y, HR - 4)}"/>`).join('')}
+      <g class="v12-hex__dots">${DOTS.slice(0, 7).map(([x, y, r]) => `<circle class="v12-hex__dot" cx="${r1(x * .6)}" cy="${r1(y * .5 + 60)}" r="${r}"/>`).join('')}</g>
+      <g class="v12-hex__c"><g class="v12-hex__f">
+        <path class="v12-hex__g1" d="${d}"/><path class="v12-hex__g2" d="${d}"/>
+        <path class="v12-hex__body" d="${d}" fill="url(#v12-hf)"/><circle class="v12-hex__core" cx="0" cy="0" r="46" fill="url(#v12-hr)"/><path class="v12-hex__shine" d="${d}" fill="url(#v12-hs)"/>
+        <path class="v12-hex__rim" d="${d}"/><path class="v12-hex__run2" d="${d}" pathLength="1"/><path class="v12-hex__run" d="${d}" pathLength="1"/>
+        <g transform="translate(-26.4 -26.4) scale(2.2)"><path class="v12-hex__ic" d="${ICONS[key]}" pathLength="1"/></g>
+      </g></g>
+    </svg>`; };
 
 const head = (id, h, lead = '') => `<div class="v12-head"><h2 id="${id}">${h}</h2>${lead ? `<p class="v12-head__lead">${lead}</p>` : ''}</div>`;
 
@@ -276,8 +294,8 @@ const zapis = (pick = '', from = 'deep') => `${from === 'deep' ? wave('deep', 'w
 const urgent = u => u ? `<p class="v12-urgent">${t(u[0])} <a href="tel:${safe(u[1], DIGITS)}">${t(u[2])}</a></p>` : '';
 const top = ({ h1, lead, act, actHref = '#zapis', mark, role = '', note = '' }) => `<section class="v12-hero v12-sub x-noanim" aria-labelledby="h">
     <div class="v12-stage">
-      ${art('v12-art--sub')}
-      <div class="v12-mark">${mark}</div>
+      ${art('v12-art--sub', 1)}
+      ${badge(mark)}
       <div class="v12-wrap v12-hero__in">
         <div class="v12-hero__text">
           <h1 id="h">${h1}</h1>${role ? `\n          <p class="v12-role">${role}</p>` : ''}
@@ -328,7 +346,7 @@ export const home12 = (R = '') => `${hero(R)}
 
 export function service12(slug, R) {
   const p = C.PAGES[slug], [name, to] = SERVICES[slug];
-  return `${top({ h1: t(name), lead: t(p.lead), act: t(`Записаться ${to}`), note: urgent(p.urgent), mark: icon(slug, 'v12-ic v12-ic--big') })}
+  return `${top({ h1: t(name), lead: t(p.lead), act: t(`Записаться ${to}`), note: urgent(p.urgent), mark: slug })}
   ${said(p.when, 'С чем приходят')}
   ${steps(p.steps)}
   ${faqSec(p.faq)}
@@ -338,7 +356,7 @@ export function service12(slug, R) {
 
 export function rehab12(R) {
   const p = C.PAGES.reabilitaciya;
-  return `${top({ h1: 'Реабилитация', lead: t(p.lead), act: 'Записаться на встречу', mark: icon('reabilitaciya', 'v12-ic v12-ic--big') })}
+  return `${top({ h1: 'Реабилитация', lead: t(p.lead), act: 'Записаться на встречу', mark: 'reabilitaciya' })}
   ${path(R, false).replace(wave('deep', 'pale'), '')}
   ${said(p.when, 'С чем приходят')}
   ${faqSec(p.faq)}
@@ -348,7 +366,7 @@ export function rehab12(R) {
 
 export function member12(id, R) {
   const p = C.PEOPLE[id], [where, to] = SERVICES[p.to];
-  return `${top({ h1: t(p.name), role: t(p.role), lead: t(p.say), act: t(`Записаться ${to}`), actHref: `${svc(p.to, R)}#zapis`, mark: icon(p.to, 'v12-ic v12-ic--big') })}
+  return `${top({ h1: t(p.name), role: t(p.role), lead: t(p.say), act: t(`Записаться ${to}`), actHref: `${svc(p.to, R)}#zapis`, mark: p.to })}
   <section class="v12-sec v12-pale v12-said x-noanim" aria-labelledby="does-h">
     <div class="v12-wrap v12-split">
       ${head('does-h', 'Чем поможет', `Первый разговор ни к чему не обязывает. Направление: <a class="v12-link" href="${svc(p.to, R)}">${t(where)}</a>.`)}
