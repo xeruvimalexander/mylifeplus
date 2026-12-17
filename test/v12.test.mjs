@@ -88,10 +88,13 @@ test('версия 12: первый экран целиком в разметк�
   assert.equal((hero.match(/<li><h2>/g) || []).length, 3, 'три шага списком');
   assert.match(hero, /<h1 id="h">Лечение зависимости в\sКишинёве<\/h1>/);
 });
-test('версия 12: соты помощи в первом экране только рисунок, цифры центра только опубликованные', () => {
+test('версия 12: соты помощи — шесть ссылок на услуги с подписью, цифры центра только опубликованные', () => {
   const hero = h.slice(h.indexOf('<section class="v12-hero'), h.indexOf('</section>'));
-  assert.match(hero, /<svg class="v12-hex" [^>]*aria-hidden="true"/);
+  assert.match(hero, /<svg class="v12-hex" [^>]*role="group" aria-label="Направления помощи"/);
   assert.equal((hero.match(/class="v12-hex__c"/g) || []).length, 6, 'шесть сот');
+  const links = [...hero.matchAll(/<a class="v12-hex__a" href="([^"]+)" aria-label="([^"]+)">/g)].map(m => m[1]);
+  assert.deepEqual(links, ['uslugi/psiholog/', 'uslugi/terapevt/', 'uslugi/detoks/', 'uslugi/gepatolog/', 'uslugi/narkolog/', '#uslugi']);
+  for (const l of links.filter(x => x[0] !== '#')) assert.ok(fs.existsSync(new URL(l + 'index.html', d)), l);
   const nums = part(h, 'nums-h');
   const got = [...nums.matchAll(/<b class="x-count">([^<]+)<\/b>/g)].map(m => m[1].replace(/\s/g, ' '));
   assert.deepEqual(got, ['19 000', '12', '108', '57', '105']);

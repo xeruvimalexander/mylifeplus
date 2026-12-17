@@ -72,6 +72,15 @@ const THINGS = `<g class="v12-things">
       <g transform="translate(70 450)"><circle r="12"/></g><g transform="translate(260 160)"><circle r="9"/></g><g transform="translate(560 600)"><circle r="14"/><path d="M-10 0h20"/></g>
     </g>`;
 const art = (cls = '') => { const e = edge(0); return `<svg class="v12-art${cls ? ` ${cls}` : ''}" viewBox="0 0 1440 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="v12-lg"><stop class="v12-light__s1" offset="0"/><stop class="v12-light__s2" offset="1"/></radialGradient>
+      <linearGradient id="v12-lb" x1="0" y1="0" x2="0" y2="1"><stop class="v12-light__s3" offset="0"/><stop class="v12-light__s4" offset="1"/></linearGradient>
+    </defs>
+    <g class="v12-light">
+      <ellipse class="v12-light__a" cx="360" cy="560" rx="600" ry="440" fill="url(#v12-lg)"/>
+      <ellipse class="v12-light__b" cx="120" cy="170" rx="420" ry="320" fill="url(#v12-lg)"/>
+      <g class="v12-light__rays"><polygon points="-40,-40 70,-40 820,940 600,940" fill="url(#v12-lb)"/><polygon points="120,-40 180,-40 620,940 500,940" fill="url(#v12-lb)"/><polygon points="-40,120 20,60 980,940 820,940" fill="url(#v12-lb)"/></g>
+    </g>
     <path class="v12-ash" d="${e.fill}"/>
     ${THINGS}
     <path class="v12-edge" d="${e.line}"/>
@@ -89,22 +98,25 @@ const hexD = (x, y, R, rr = 12) => { const c = [0, 1, 2, 3, 4, 5].map(k => { con
   return c.map((p, i) => `${i ? 'L' : 'M'}${at(p, c[(i + 5) % 6], k)} Q${r1(p[0])} ${r1(p[1])} ${at(p, c[(i + 1) % 6], k)}`).join(' ') + ' Z'; };
 // искры над сотами: x, y, радиус
 const DOTS = [[-170, -40, 2.4], [150, -120, 1.8], [-60, -250, 2], [210, -20, 2.6], [40, -330, 1.6], [-230, -150, 1.8], [100, 30, 2], [-120, 40, 1.6], [250, -200, 2.2], [-20, -180, 1.4]];
-const hexes = () => `<svg class="v12-hex" viewBox="-320 -400 640 520" aria-hidden="true" focusable="false">
+const HEX_NAME = { narkolog: 'Нарколог', psiholog: 'Психолог', terapevt: 'Терапевт', gepatolog: 'Гепатолог', detoks: 'Детокс', plus: 'Все услуги' };
+const hexes = (R = '') => `<svg class="v12-hex" viewBox="-320 -400 640 520" role="group" aria-label="Направления помощи">
       <defs>
         <linearGradient id="v12-hf" x1="0" y1="0" x2="1" y2="1"><stop class="v12-hex__s1" offset="0"/><stop class="v12-hex__s2" offset="1"/></linearGradient>
         <linearGradient id="v12-hs" x1="0" y1="0" x2="0" y2="1"><stop class="v12-hex__s3" offset="0"/><stop class="v12-hex__s4" offset=".55"/></linearGradient>
         <radialGradient id="v12-hr"><stop class="v12-hex__s5" offset="0"/><stop class="v12-hex__s6" offset="1"/></radialGradient>
       </defs>
-      <ellipse class="v12-hex__aura" cx="0" cy="-120" rx="330" ry="270" fill="url(#v12-hr)"/>
-      <path class="v12-hex__base" d="M-2400 ${HR + 40} H900"/>
-      ${GHOSTS.map(([x, y]) => `<path class="v12-hex__bg" d="${hexD(x, y, HR - 4)}"/>`).join('')}
-      <g class="v12-hex__dots">${DOTS.map(([x, y, r]) => `<circle class="v12-hex__dot" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
-      ${CELLS.map(([x, y, i]) => { const d = hexD(x, y, HR - 4); return `<g class="v12-hex__c"><g class="v12-hex__f">
+      <ellipse class="v12-hex__aura" aria-hidden="true" cx="0" cy="-120" rx="330" ry="270" fill="url(#v12-hr)"/>
+      <path class="v12-hex__base" aria-hidden="true" d="M-2400 ${HR + 40} H900"/>
+      ${GHOSTS.map(([x, y]) => `<path class="v12-hex__bg" aria-hidden="true" d="${hexD(x, y, HR - 4)}"/>`).join('')}
+      <g class="v12-hex__dots" aria-hidden="true">${DOTS.map(([x, y, r]) => `<circle class="v12-hex__dot" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+      ${CELLS.map(([x, y, i]) => { const d = hexD(x, y, HR - 4); const href = i === 'plus' ? '#uslugi' : svc(i, R), name = i === 'plus' ? 'Все направления помощи' : SERVICES[i][0];
+        return `<g class="v12-hex__c"><g class="v12-hex__f"><a class="v12-hex__a" href="${href}" aria-label="${t(name)}">
         <path class="v12-hex__g1" d="${d}"/><path class="v12-hex__g2" d="${d}"/>
         <path class="v12-hex__body" d="${d}" fill="url(#v12-hf)"/><circle class="v12-hex__core" cx="${r1(x)}" cy="${r1(y)}" r="46" fill="url(#v12-hr)"/><path class="v12-hex__shine" d="${d}" fill="url(#v12-hs)"/>
         <path class="v12-hex__rim" d="${d}"/><path class="v12-hex__run2" d="${d}" pathLength="1"/><path class="v12-hex__run" d="${d}" pathLength="1"/>
-        <g transform="translate(${r1(x - 26.4)} ${r1(y - 26.4)}) scale(2.2)"><path class="v12-hex__ic" d="${i === 'plus' ? PLUS_PATH : ICONS[i]}" pathLength="1"/></g>
-      </g></g>`; }).join('')}
+        <g transform="translate(${r1(x - 24.2)} ${r1(y - 36)}) scale(2.02)" aria-hidden="true"><path class="v12-hex__ic" d="${i === 'plus' ? PLUS_PATH : ICONS[i]}" pathLength="1"/></g>
+        <text class="v12-hex__t" x="${r1(x)}" y="${r1(y + 36)}" aria-hidden="true">${HEX_NAME[i]}</text>
+      </a></g></g>`; }).join('')}
     </svg>`;
 
 const head = (id, h, lead = '') => `<div class="v12-head"><h2 id="${id}">${h}</h2>${lead ? `<p class="v12-head__lead">${lead}</p>` : ''}</div>`;
@@ -115,10 +127,10 @@ const SAYS = [
   ['Первые дни — рядом врач', 'Детокс в дневном стационаре: тело приходит в себя под наблюдением.'],
   ['Дальше — жизнь без этого', 'Девять месяцев реабилитации рядом с людьми, которые прошли этот путь сами.'],
 ];
-const hero = () => `<section class="v12-hero x-noanim" aria-labelledby="h">
+const hero = (R = '') => `<section class="v12-hero x-noanim" aria-labelledby="h">
     <div class="v12-stage">
       ${art()}
-      ${hexes()}
+      ${hexes(R)}
       <div class="v12-wrap v12-hero__in">
         <div class="v12-hero__text">
           <h1 id="h">Лечение зависимости в Кишинёве</h1>
@@ -303,7 +315,7 @@ const more = (R, skip) => `<section class="v12-sec v12-pale v12-menu x-noanim" a
   </section>`;
 
 // главная версии 12
-export const home12 = (R = '') => `${hero()}
+export const home12 = (R = '') => `${hero(R)}
   ${nums()}
   ${start()}
   ${menu(R)}
