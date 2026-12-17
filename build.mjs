@@ -4,7 +4,6 @@ import { layout, home3, chooser, service, rehab, member, notFound, FAVICON } fro
 import { recolor } from './src/extras.mjs';
 import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
 import { page10, shell10, service10, rehab10, member10 } from './src/v10.mjs';
-import { page11, shell11, service11, rehab11, member11 } from './src/v11.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -54,17 +53,6 @@ for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolo
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell10({ v, w: w10, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab10(R, S) : service10(s, R, S) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell10({ v, w: w10, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member10(id, R, S), zapisHref: `${to}#zapis` })); } }
-// версия 11: «Светлая приёмная», свои стили, шрифты Old Standard TT и Commissioner, head.js (ранний «Быстрый выход»); общий site.js (чат, проверка, запись)
-{ const v11 = p => out(`v11/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v11(f)), { recursive: true }); fs.writeFileSync(v11(f), s); };
-  for (const f of fs.readdirSync(src('v11fonts')).filter(f => f.endsWith('.woff2'))) put(`fonts/${f}`, fs.readFileSync(src(`v11fonts/${f}`)));
-  const css11 = `${fs.readFileSync(src('css/v11.css'), 'utf8')}\n${extras}`, head11 = fs.readFileSync(src('js/v11head.js'), 'utf8');
-  put('v11.css', css11); put('head.js', head11);
-  const w11 = crypto.createHash('sha1').update(css11 + head11).digest('hex').slice(0, 8);
-  put('index.html', page11({ v, w: w11 }));
-  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
-    put(`${r ? s : `uslugi/${s}`}/index.html`, shell11({ v, w: w11, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab11(R, S) : service11(s, R, S) })); }
-  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
-    put(`komanda/${id}/index.html`, shell11({ v, w: w11, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member11(id, R, S), zapisHref: `${to}#zapis` })); } }
-// версии 4, 5, 6, 8 и 9 удалены по просьбе пользователя
+// версии 4, 5, 6, 8, 9 и 11 удалены по просьбе пользователя
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');

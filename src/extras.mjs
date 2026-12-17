@@ -60,7 +60,7 @@ export const place = (S, file = 'map-cuza', kick = true) => `<section class="x-s
   </section>`;
 
 // Тестовые версии: плашка слева внизу, свёрнута в «Версии». R — путь до папки версии, S — до docs/, cur — номер текущей ('' на выборе версий)
-const LIST = [['3', 'v3/'], ['7', 'v7/'], ['10', 'v10/'], ['11', 'v11/']];
+const LIST = [['3', 'v3/'], ['7', 'v7/'], ['10', 'v10/']];
 export const versions = () => 'Тестовая версия сайта MyLife+.';
 export const plaque = (S, R, cur) => `<details class="x-vers"><summary>Версии</summary><nav aria-label="Тестовые версии сайта"><a href="${S || './'}"${cur ? '' : ' aria-current="page"'}>Все версии</a>${LIST.map(([n, h]) => n === cur ? `<a href="${R || './'}" aria-current="page">Версия ${n}</a>` : `<a href="${S}${h}">Версия ${n}</a>`).join('')}</nav></details>`;
 
