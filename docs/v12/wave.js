@@ -19,12 +19,13 @@
   const hero = $('.v12-hero'), sub = hero && hero.classList.contains('v12-sub');
   const line = hero && $('.v12-edge', hero), ash = hero && $('.v12-ash', hero), things = hero && $('.v12-things', hero);
   const text = hero && $('.v12-hero__text', hero), says = hero ? $$('.v12-says li', hero) : [];
+  const cells = hero ? $$('.v12-hex__c', hero) : [], ghosts = hero ? $$('.v12-hex__bg, .v12-hex__base', hero) : [];
   const waves = $$('.v12-wave path');
   const thread = $('.v12-thread path'), run = thread && thread.closest('.v12-path__run');
   let len = 0, pinned = false;
 
   const setup = () => {
-    pinned = !!hero && !sub && innerWidth >= 760;
+    pinned = !!hero && !sub;
     if (hero) { hero.classList.add('v12-live'); hero.classList.toggle('v12-pin', pinned); }
     if (thread) { len = 1; thread.style.strokeDasharray = "1"; }
   };
@@ -37,17 +38,22 @@
         let p;
         if (pinned) p = clamp(-r.top / (hero.offsetHeight - innerHeight));
         else p = clamp(-r.top / Math.max(1, r.height)) * (sub ? .35 : 1);
-        const e = sub ? 0 : (p < .12 ? 0 : Math.min(1, (p - .12) / .8));
+        const e = sub ? 0 : clamp((p - .06) / .5);
         const [l, f] = edge(e, p * 14 + (sub ? scrollY / 400 : 0));
         line.setAttribute('d', l); ash.setAttribute('d', f);
-        things.style.transform = `translateX(${-e * 640}px)`; things.style.opacity = `${1 - e * 1.1}`;
+        things.style.transform = `translateX(${-e * 640}px)`; things.style.opacity = `${Math.max(0, 1 - e * 2.2)}`;
         if (pinned) {
           const h = clamp(p / .16);
           text.style.opacity = `${1 - h}`; text.style.transform = `translateY(${-h * 40}px)`;
           text.style.visibility = h >= 1 ? 'hidden' : '';
-          const at = [[.16, .42], [.46, .68], [.72, 1.3]];
+          const at = [[.22, .44], [.48, .7], [.74, 1.3]];
           says.forEach((li, i) => { const [a, b] = at[i], v = clamp(Math.min((p - a) / .05, (b - p) / .05));
             li.style.opacity = `${v}`; li.style.transform = `translateY(${(1 - v) * 16}px)`; li.style.visibility = v ? 'visible' : 'hidden'; });
+          // соты выезжают справа по одной, бледные ячейки и линия проступают следом
+          cells.forEach((c, i) => { const k = clamp((p - (.12 + i * .05)) / .16), q = 1 - (1 - k) ** 3;
+            c.style.transform = `translateX(${(1 - q) * 460}px)`; c.style.opacity = `${k}`; });
+          const g = clamp((p - .3) / .25);
+          ghosts.forEach(c => { c.style.opacity = `${c.classList.contains('v12-hex__base') ? g : g * .35}`; });
         }
       }
     }
@@ -61,6 +67,18 @@
       thread.style.strokeDashoffset = `${len * (1 - k)}`;
     }
   };
+
+  // блоки выезжают слева, справа, снизу или проявляются, когда попадают на экран; соседи по очереди
+  if ('IntersectionObserver' in window) {
+    const items = $$('.v12-in-l, .v12-in-r, .v12-in-u, .v12-in-pop');
+    const io = new IntersectionObserver(list => list.forEach(x => {
+      if (!x.isIntersecting) return;
+      const el = x.target, i = Math.min(6, [...el.parentElement.children].indexOf(el));
+      el.style.transitionDelay = `${i * 80}ms`; el.classList.add('v12-on'); io.unobserve(el);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.documentElement.classList.add('v12-move');
+    items.forEach(el => io.observe(el));
+  }
 
   let queued = false;
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };

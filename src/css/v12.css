@@ -108,6 +108,30 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-pin .v12-says li { grid-area: 1 / 1; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 .v12-pin .v12-says h2 { font-size: clamp(32px, 3.4vw, 52px); line-height: 1.08; letter-spacing: -.03em; }
 .v12-pin .v12-says p { margin-top: 14px; font-size: 18px; }
+/* соты помощи выезжают справа, пока волна вытесняет серое; шаги тогда идут в левой колонке */
+.v12-pin .v12-says { grid-area: 1 / 1; max-width: 34rem; }
+.v12-hex { display: none; position: absolute; top: 50%; right: var(--gx); width: min(42vw, 600px); height: auto; overflow: visible; transform: translateY(-46%); }
+.v12-pin .v12-hex { display: block; }
+.v12-hex__c polygon { fill: var(--deep-2); stroke: var(--mint); stroke-width: 1.6; }
+.v12-hex__c path { fill: none; stroke: var(--white); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.v12-hex__c, .v12-hex__bg, .v12-hex__base { opacity: 0; will-change: transform, opacity; }
+.v12-hex__bg { fill: none; stroke: var(--mint); stroke-width: 1; }
+.v12-hex__base { fill: none; stroke: var(--mint); stroke-width: 1.2; }
+/* цифры центра: бегут от нуля при появлении */
+.v12-nums { padding-block: clamp(var(--space-7), 7vw, var(--space-9)); }
+.v12-nums h2 { max-width: 16em; font: 800 clamp(28px, 3vw, 44px)/1.1 var(--f); letter-spacing: -.03em; }
+.v12-nums__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-7); }
+.v12-nums__list li { display: grid; align-content: start; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--line-on); }
+.v12-nums__list b { font: 800 clamp(36px, 4vw, 60px)/1 var(--f); letter-spacing: -.04em; color: var(--mint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v12-nums__list span { max-width: 14em; font-size: 15px; line-height: 1.45; color: var(--sea); }
+.v12-nums__src { margin-top: var(--space-6); font-size: 14px; color: var(--on-mute); }
+/* блоки выезжают при прокрутке: класс v12-move ставит wave.js, без него и при «уменьшить движение» всё стоит на месте */
+.js.v12-move .v12-in-l { opacity: 0; transform: translateX(-48px); }
+.js.v12-move .v12-in-r { opacity: 0; transform: translateX(48px); }
+.js.v12-move .v12-in-u { opacity: 0; transform: translateY(32px); }
+.js.v12-move .v12-in-pop { opacity: 0; transform: scale(.9); }
+.js.v12-move .v12-on { opacity: 1; transform: none; transition: opacity .55s var(--ease-out), transform .7s var(--ease-out); }
+
 /* подстраницы: тот же край, вместо предметов — значок направления */
 .v12-sub .v12-stage { min-height: clamp(460px, 56vh, 620px); }
 .v12-art--sub .v12-things { display: none; }
@@ -208,9 +232,6 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-big { display: grid; margin-top: clamp(28px, 4vw, var(--space-7)); }
 .v12-big b { font: 800 clamp(96px, 12vw, 176px)/.9 var(--f); letter-spacing: -.05em; color: var(--teal-ink); font-variant-numeric: tabular-nums; }
 .v12-big span { margin-top: 10px; max-width: 18em; font-size: 18px; font-weight: 600; }
-.v12-tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
-.v12-tally b { display: block; font-size: clamp(28px, 2.6vw, 38px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.v12-tally span { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .v12-src { margin: 18px 0 10px; font-size: 14px; color: var(--ink-2); }
 .v12-path__run { position: relative; padding-left: var(--space-8); }
 .v12-thread { position: absolute; left: 0; top: 8px; bottom: 8px; width: 40px; height: calc(100% - 16px); overflow: visible; }
@@ -335,6 +356,7 @@ button.link:hover { color: var(--white); }
   .v12-start__in, .v12-path__in, .v12-team__in, .v12-ask__in, .v12-zapis__in, .v12-check__in, .v12-split { grid-template-columns: minmax(0, 1fr); }
   .v12-steps__list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .v12-foot__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .v12-nums__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 759px) {
   :root { --head: 92px; }
@@ -347,18 +369,24 @@ button.link:hover { color: var(--white); }
   /* «Быстрый выход» на телефоне — отдельная плавающая кнопка справа внизу */
   .exit { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 57; min-height: 40px; background: var(--deep); border-color: var(--on); box-shadow: 0 6px 16px -8px var(--shadow); transition: transform var(--dur-2) var(--ease-out); }
   .x-dock-on .exit { transform: translateY(-76px); }
-  /* первый экран: серый мир полосой сверху, текст ниже */
-  .v12-stage { display: block; min-height: 0; }
-  .v12-art { position: relative; display: block; height: 260px; }
-  .v12-hero__in { grid-template-columns: minmax(0, 1fr); padding-block: 28px 44px; }
+  /* первый экран: серый мир на весь экран, текст поверх снизу на затемнении */
+  .v12-stage { align-items: flex-end; min-height: calc(100svh - var(--head)); }
+  .v12-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 78%; background: linear-gradient(to top, var(--deep) 38%, transparent); pointer-events: none; }
+  .v12-hero__in { grid-template-columns: minmax(0, 1fr); width: 100%; padding-block: 28px 84px; }
   .v12-hero__text, .v12-says { grid-column: 1; }
+  .v12-pin { height: 250vh; }
+  .v12-pin .v12-hero__text, .v12-pin .v12-says { grid-area: 1 / 1; align-self: end; }
+  .v12-pin .v12-says h2 { font-size: 30px; }
+  .v12-pin .v12-says p { font-size: 17px; }
+  .v12-hex { top: var(--space-4); right: 50%; width: min(104vw, 460px); transform: translateX(50%); }
   .v12-hero h1 { font-size: 36px; }
   .v12-lead { margin-top: var(--space-4); font-size: 17px; }
   .v12-acts { margin-top: var(--space-5); gap: var(--space-2) 20px; }
   .v12-btn { min-height: 52px; padding-inline: 22px; }
   .v12-tel { font-size: 21px; }
-  .v12-sub .v12-stage { min-height: 0; }
-  .v12-sub .v12-art { height: 180px; }
+  .v12-sub .v12-stage { display: block; min-height: 0; }
+  .v12-sub .v12-stage::after { content: none; }
+  .v12-sub .v12-art { position: relative; display: block; height: 180px; }
   .v12-mark { top: 90px; width: 110px; }
   .v12-sub h1 { font-size: 32px; }
   .v12-head h2, .x-sec h2 { font-size: 26px; }
@@ -377,9 +405,9 @@ button.link:hover { color: var(--white); }
   .opts button { border-radius: 16px; text-align: left; }
   .v12-fears__list li { grid-template-columns: minmax(0, 1fr); }
   .v12-big b { font-size: 112px; }
-  .v12-tally { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .v12-tally li { display: grid; grid-template-columns: 4.4em minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
-  .v12-tally span { margin-top: 0; }
+  .v12-nums__list { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--space-5); }
+  .v12-nums__list li { grid-template-columns: 8.5rem minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding-block: var(--space-3); }
+  .v12-nums__list b { font-size: 32px; }
   .v12-path__run { padding-left: 44px; }
   .v12-thread { width: 28px; }
   .v12-team__list { grid-template-columns: minmax(0, 1fr); }
@@ -404,6 +432,7 @@ button.link:hover { color: var(--white); }
   .msg { animation: none !important; }
   .v12-qa details::details-content { transition: none; }
 }
+@media print { .js.v12-move [class*="v12-in-"] { opacity: 1; transform: none; } }
 @media print { .v12-top, .v12-chat, .x-dock, .x-vers, .v12-art, .v12-wave, .v12-thread { display: none; } body, .v12-hero, .v12-deep, .v12-foot { background: var(--white); color: var(--ink); } }
 /* кнопка у последнего шага — только в движении, в покое под рукой кнопка первого экрана */
 .v12-says .v12-acts { display: none; }

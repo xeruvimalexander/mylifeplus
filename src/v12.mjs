@@ -77,6 +77,18 @@ const art = (cls = '') => { const e = edge(0); return `<svg class="v12-art${cls 
     <path class="v12-edge" d="${e.line}"/>
   </svg>`; };
 
+// соты помощи справа: шесть ячеек пирамидой со значками направлений и бледные ячейки фоном (свой рисунок)
+const HR = 70, HW = r1(HR * Math.sqrt(3));
+const hexPts = (x, y) => [[0, -HR], [HW / 2, -HR / 2], [HW / 2, HR / 2], [0, HR], [-HW / 2, HR / 2], [-HW / 2, -HR / 2]].map(([a, b]) => `${r1(x + a)},${r1(y + b)}`).join(' ');
+const PLUS_PATH = 'M12 5v14M5 12h14';
+const CELLS = [[HW, 0, 'psiholog'], [0, 0, 'terapevt'], [HW / 2, -1.5 * HR, 'detoks'], [-HW, 0, 'gepatolog'], [-HW / 2, -1.5 * HR, 'narkolog'], [0, -3 * HR, 'plus']];
+const GHOSTS = [[1.5 * HW, -1.5 * HR], [HW, -3 * HR], [-1.5 * HW, -1.5 * HR], [2 * HW, 0], [-HW, -3 * HR], [0.5 * HW, -4.5 * HR]];
+const hexes = () => `<svg class="v12-hex" viewBox="-320 -400 640 520" aria-hidden="true" focusable="false">
+      <path class="v12-hex__base" d="M-2400 ${HR + 40} H900"/>
+      ${GHOSTS.map(([x, y]) => `<polygon class="v12-hex__bg" points="${hexPts(x, y)}"/>`).join('')}
+      ${CELLS.map(([x, y, i]) => `<g class="v12-hex__c"><polygon points="${hexPts(x, y)}"/><g transform="translate(${r1(x - 24)} ${r1(y - 24)}) scale(2)"><path d="${i === 'plus' ? PLUS_PATH : ICONS[i]}"/></g></g>`).join('')}
+    </svg>`;
+
 const head = (id, h, lead = '') => `<div class="v12-head"><h2 id="${id}">${h}</h2>${lead ? `<p class="v12-head__lead">${lead}</p>` : ''}</div>`;
 
 // ===== первый экран =====
@@ -88,6 +100,7 @@ const SAYS = [
 const hero = () => `<section class="v12-hero x-noanim" aria-labelledby="h">
     <div class="v12-stage">
       ${art()}
+      ${hexes()}
       <div class="v12-wrap v12-hero__in">
         <div class="v12-hero__text">
           <h1 id="h">Лечение зависимости в Кишинёве</h1>
@@ -97,6 +110,16 @@ const hero = () => `<section class="v12-hero x-noanim" aria-labelledby="h">
         </div>
         <ol class="v12-says">${map(SAYS, ([a, b], i) => `<li><h2>${t(a)}</h2><p>${t(b)}</p>${i === SAYS.length - 1 ? `<p class="v12-acts"><a class="v12-btn" href="#zapis">Начать с консультации${GO}</a></p>` : ''}</li>`)}</ol>
       </div>
+    </div>
+  </section>`;
+
+// цифры центра: бегут от нуля, когда полоса появляется на экране (numbers.js из общего site.js)
+const NUMS = [C.AFTER[3], [String(Object.keys(SERVICES).length), 'направлений помощи в одном центре'], C.AFTER[0], C.AFTER[1], C.AFTER[2]];
+const nums = () => `<section class="v12-sec v12-deep v12-nums x-noanim" aria-labelledby="nums-h">
+    <div class="v12-wrap">
+      <h2 id="nums-h">С 2005 года рядом с теми, кто решил остановиться</h2>
+      <ul class="v12-nums__list">${map(NUMS, ([n, s]) => `<li class="v12-in-u"><b class="x-count">${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+      <p class="v12-nums__src">Данные «Позитивной инициативы» и центра MyLife+</p>
     </div>
   </section>`;
 
@@ -111,14 +134,14 @@ const start = () => `${wave('deep', 'pale')}
   <section class="v12-sec v12-pale v12-start x-noanim" aria-labelledby="start-h">
     <div class="v12-wrap v12-start__in">
       <h2 id="start-h">С чего начать</h2>
-      <ul class="v12-doors">${map(DOORS, ([i, a, b, h]) => `<li><a href="${h}">${i === 'tel' ? TEL_IC : icon(i)}<b>${t(a)}</b><span>${t(b)}</span></a></li>`)}</ul>
+      <ul class="v12-doors">${map(DOORS, ([i, a, b, h]) => `<li class="v12-in-l"><a href="${h}">${i === 'tel' ? TEL_IC : icon(i)}<b>${t(a)}</b><span>${t(b)}</span></a></li>`)}</ul>
     </div>
   </section>`;
 
 const menu = R => `<section class="v12-sec v12-pale v12-menu x-noanim" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v12-wrap">
       ${head('uslugi-h', 'С чем вы пришли?', `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.`)}
-      <ul class="v12-grid">${map(Object.keys(SERVICES), s => `<li><a href="${svc(s, R)}">${icon(s)}<b>${t(SERVICES[s][0])}</b></a></li>`)}</ul>
+      <ul class="v12-grid">${map(Object.keys(SERVICES), s => `<li class="v12-in-pop"><a href="${svc(s, R)}">${icon(s)}<b>${t(SERVICES[s][0])}</b></a></li>`)}</ul>
     </div>
   </section>`;
 
@@ -126,7 +149,7 @@ const menu = R => `<section class="v12-sec v12-pale v12-menu x-noanim" id="uslug
 const check = () => `<section class="v12-sec v12-white v12-check x-noanim" id="proverka" aria-labelledby="proverka-h">
     <div class="v12-wrap v12-check__in">
       ${head('proverka-h', 'Узнайте своё состояние за пару минут', 'Вопросы, которыми пользуются врачи. Ответы остаются на вашем экране и нигде не сохраняются.')}
-      <div class="tiles q4-box v12-q js-only"><div class="q4-in">
+      <div class="tiles q4-box v12-q js-only v12-in-r"><div class="q4-in">
         <p class="q4-ask">Когда вы в последний раз <span class="q4-roll">${map(C.LAST, (x, i) => `<b${i ? ' aria-hidden="true"' : ' class="on"'}>${t(x)}</b>`)}</span></p>
         <p class="q4-line" aria-hidden="true"><i></i><span>Сегодня</span><span>Давно</span><span>Уже не помню</span></p>
         <button type="button" class="v12-btn q4-go">Начать опрос${GO}</button></div>
@@ -148,7 +171,7 @@ const fears = () => `${wave('white', 'deep')}
   <section class="v12-sec v12-deep v12-fears x-noanim" aria-labelledby="fears-h">
     <div class="v12-wrap">
       ${head('fears-h', 'Что мешает прийти', 'Так часто думают перед первым звонком. Вот что можно с этим сделать.')}
-      <ul class="v12-fears__list">${map(FEARS, ([q, a, step]) => `<li><h3>${t(q)}</h3><div><p>${t(a)}</p><p class="v12-fears__step">${t(step)}</p></div></li>`)}</ul>
+      <ul class="v12-fears__list">${map(FEARS, ([q, a, step]) => `<li class="v12-in-l"><h3>${t(q)}</h3><div><p>${t(a)}</p><p class="v12-fears__step">${t(step)}</p></div></li>`)}</ul>
     </div>
   </section>`;
 
@@ -157,12 +180,11 @@ const path = (R, more = true) => `${wave('deep', 'pale')}
   <section class="v12-sec v12-pale v12-path x-noanim" id="put" aria-labelledby="put-h">
     <div class="v12-wrap v12-path__in">
       <div class="v12-path__side">${head('put-h', 'Реабилитация: девять месяцев, пять этапов', `Терапевтическое сообщество: ${t(F.rehabPlace)}. Участие только добровольное.`)}
-        <p class="v12-big"><b class="x-count">695</b><span>человек завершили программу с 2005 года</span></p>
-        <ul class="v12-tally">${map(C.AFTER.slice(0, 3), ([n, s]) => `<li><b>${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+        <p class="v12-big v12-in-u"><b class="x-count">695</b><span>человек завершили программу с 2005 года</span></p>
         <p class="v12-src">Данные «Позитивной инициативы»</p>${more ? `\n        <p><a class="v12-link" href="${R}reabilitaciya/">Как устроена программа</a></p>` : ''}</div>
       <div class="v12-path__run">
         <svg class="v12-thread" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 0 C 36 60, 4 140, 20 200 S 36 340, 20 400 S 4 540, 20 600 S 36 740, 20 800 S 4 940, 20 1000"/></svg>
-        <ol class="v12-path__list">${map(C.PATH, ([title, , when, text]) => `<li><p class="v12-path__when">${t(when)}</p><h3>${t(title)}</h3><p>${t(text)}</p></li>`)}</ol>
+        <ol class="v12-path__list">${map(C.PATH, ([title, , when, text]) => `<li class="v12-in-r"><p class="v12-path__when">${t(when)}</p><h3>${t(title)}</h3><p>${t(text)}</p></li>`)}</ol>
       </div>
     </div>
   </section>`;
@@ -171,7 +193,7 @@ const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyare
 const team = (R, skip = '') => `<section class="v12-sec ${skip ? 'v12-pale' : 'v12-white'} v12-team x-noanim" id="komanda" aria-labelledby="komanda-h">
     <div class="v12-wrap v12-team__in">
       ${head('komanda-h', skip ? 'Вся команда' : 'Команда центра', 'Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.')}
-      <ul class="v12-team__list">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li><a href="${who(id, R)}"><b>${t(p.name)}</b><span>${t(p.role)}</span>${GO}</a></li>`; })}</ul>
+      <ul class="v12-team__list">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li class="v12-in-u"><a href="${who(id, R)}"><b>${t(p.name)}</b><span>${t(p.role)}</span>${GO}</a></li>`; })}</ul>
     </div>
   </section>`;
 
@@ -186,7 +208,7 @@ const qa = list => `<div class="v12-qa">${map(list, ([q, a]) => `<details><summa
 const ask = () => `${wave('white', 'deep')}
   <section class="v12-sec v12-deep v12-ask x-noanim" id="konsultant" aria-labelledby="konsultant-h">
     <div class="v12-wrap v12-ask__in">
-      <div class="v12-chat">
+      <div class="v12-chat v12-in-l">
         <div class="v12-chat__bar"><h2 id="konsultant-h">Вопрос без имени и телефона</h2><p>Ответ сформирует ИИ-ассистент на основе материалов центра. Это не врач.</p></div>
         <div class="route js-only"><div class="log" aria-live="polite" translate="no"></div></div>
         <form class="say js-only">
@@ -196,7 +218,7 @@ const ask = () => `${wave('white', 'deep')}
         </form>
         <p class="no-js v12-chat__nojs">Чат работает с включёнными скриптами. Позвоните, ответит живой человек: ${tel()}. Экстренная ситуация — <a class="v12-red" href="tel:112">112</a>.</p>
       </div>
-      <div class="v12-faq">${head('faq-h', 'Частые вопросы')}${qa(C.FAQ)}</div>
+      <div class="v12-faq v12-in-r">${head('faq-h', 'Частые вопросы')}${qa(C.FAQ)}</div>
     </div>
   </section>`;
 
@@ -206,7 +228,7 @@ const zapis = (pick = '', from = 'deep') => `${from === 'deep' ? wave('deep', 'w
   <section class="v12-sec v12-white v12-zapis x-noanim" id="zapis" aria-labelledby="zapis-h">
     <div class="v12-wrap v12-zapis__in">
       <div>${head('zapis-h', 'Записаться на консультацию', 'Оставьте телефон, администратор перезвонит и предложит время. Можно назвать только имя или псевдоним.')}<p class="v12-zapis__tel">Или позвоните: ${tel()}</p></div>
-      <form class="req v12-form" autocomplete="off">
+      <form class="req v12-form v12-in-r" autocomplete="off">
         <div class="js-only v12-form__fields">
           <label>Как к вам обращаться<input name="n" maxlength="40" autocomplete="off" spellcheck="false" writingsuggestions="false"><small>Можно только имя или псевдоним</small></label>
           <label>Телефон<input name="p" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+373 60 000 000"></label>
@@ -240,13 +262,13 @@ const top = ({ h1, lead, act, actHref = '#zapis', mark, role = '', note = '' }) 
 const said = (list, h) => `<section class="v12-sec v12-pale v12-said x-noanim" aria-labelledby="said-h">
     <div class="v12-wrap v12-split">
       ${head('said-h', h, 'Так обычно начинают разговор. Если узнали себя или близкого, этого достаточно, чтобы позвонить.')}
-      <ul class="v12-said__list">${map(list, x => `<li>${t(x)}</li>`)}</ul>
+      <ul class="v12-said__list">${map(list, x => `<li class="v12-in-l">${t(x)}</li>`)}</ul>
     </div>
   </section>`;
 const steps = list => `<section class="v12-sec v12-white v12-steps x-noanim" aria-labelledby="steps-h">
     <div class="v12-wrap">
       ${head('steps-h', 'Как это проходит', 'Без вашего согласия ничего не начнётся.')}
-      <ol class="v12-steps__list">${map(list, ([a, b], i) => `<li><span class="v12-steps__n" aria-hidden="true">${i + 1}</span><h3>${t(a)}</h3><p>${t(b)}</p></li>`)}</ol>
+      <ol class="v12-steps__list">${map(list, ([a, b], i) => `<li class="v12-in-u"><span class="v12-steps__n" aria-hidden="true">${i + 1}</span><h3>${t(a)}</h3><p>${t(b)}</p></li>`)}</ol>
     </div>
   </section>`;
 const faqSec = list => `<section class="v12-sec v12-pale v12-faqsec x-noanim" aria-labelledby="faq-h">
@@ -258,12 +280,13 @@ const faqSec = list => `<section class="v12-sec v12-pale v12-faqsec x-noanim" ar
 const more = (R, skip) => `<section class="v12-sec v12-pale v12-menu x-noanim" aria-labelledby="more-h">
     <div class="v12-wrap">
       ${head('more-h', 'Что ещё есть в центре', `Если понадобится другой специалист, записывает тот же администратор: ${tel()}.`)}
-      <ul class="v12-grid">${map(Object.keys(SERVICES).filter(s => s !== skip), s => `<li><a href="${svc(s, R)}">${icon(s)}<b>${t(SERVICES[s][0])}</b></a></li>`)}</ul>
+      <ul class="v12-grid">${map(Object.keys(SERVICES).filter(s => s !== skip), s => `<li class="v12-in-pop"><a href="${svc(s, R)}">${icon(s)}<b>${t(SERVICES[s][0])}</b></a></li>`)}</ul>
     </div>
   </section>`;
 
 // главная версии 12
 export const home12 = (R = '') => `${hero()}
+  ${nums()}
   ${start()}
   ${menu(R)}
   ${check()}
@@ -299,7 +322,7 @@ export function member12(id, R) {
   <section class="v12-sec v12-pale v12-said x-noanim" aria-labelledby="does-h">
     <div class="v12-wrap v12-split">
       ${head('does-h', 'Чем поможет', `Первый разговор ни к чему не обязывает. Направление: <a class="v12-link" href="${svc(p.to, R)}">${t(where)}</a>.`)}
-      <ul class="v12-said__list">${map(p.does, x => `<li>${t(x)}</li>`)}</ul>
+      <ul class="v12-said__list">${map(p.does, x => `<li class="v12-in-l">${t(x)}</li>`)}</ul>
     </div>
   </section>
   ${team(R, id)}`;

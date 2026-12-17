@@ -88,6 +88,19 @@ test('версия 12: первый экран целиком в разметк�
   assert.equal((hero.match(/<li><h2>/g) || []).length, 3, 'три шага списком');
   assert.match(hero, /<h1 id="h">Лечение зависимости в\sКишинёве<\/h1>/);
 });
+test('версия 12: соты помощи в первом экране только рисунок, цифры центра только опубликованные', () => {
+  const hero = h.slice(h.indexOf('<section class="v12-hero'), h.indexOf('</section>'));
+  assert.match(hero, /<svg class="v12-hex" [^>]*aria-hidden="true"/);
+  assert.equal((hero.match(/class="v12-hex__c"/g) || []).length, 6, 'шесть сот');
+  const nums = part(h, 'nums-h');
+  const got = [...nums.matchAll(/<b class="x-count">([^<]+)<\/b>/g)].map(m => m[1].replace(/\s/g, ' '));
+  assert.deepEqual(got, ['19 000', '12', '108', '57', '105']);
+});
+test('версия 12: выезжающие блоки видны без скриптов — прячет их только класс v12-move', () => {
+  for (const m of read('v12.css').matchAll(/([^{}]+)\{[^}]*opacity:\s*0[;\s]/g)) {
+    if (/v12-in-/.test(m[1])) assert.match(m[1], /\.v12-move /, m[1]);
+  }
+});
 test('версия 12: wave.js только рисует — без сети, хранилища и вставки HTML, и уважает «уменьшить движение»', () => {
   const s = read('wave.js');
   for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location']) assert.ok(!s.includes(bad), `wave.js: ${bad}`);
