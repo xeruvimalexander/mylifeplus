@@ -19,6 +19,7 @@
   --mint-wash: rgba(127, 220, 211, .12); --head-bg: #06302f; --shadow: rgba(3, 24, 23, .5);
   --f: Manrope, "Segoe UI", system-ui, sans-serif;
   --head: 108px; --gx: clamp(20px, 6vw, 96px);
+  --beam-on: rgba(127, 220, 211, .07); --beam-ink: rgba(8, 118, 111, .07);
   --hex-clip: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   --hex-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90'%3E%3Cpath d='M0 15L26 0L52 15M0 15V45L26 60L52 45V15M26 60V90' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
   --x-max: 1280px; --x-gut: clamp(20px, 6vw, 96px); --x-head: var(--f); --x-text: var(--f); --x-h2-weight: 800; --x-radius: 18px;
@@ -114,7 +115,7 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-light__s1 { stop-color: var(--mint); stop-opacity: .3; }
 .v12-light__s2 { stop-color: var(--mint); stop-opacity: 0; }
 .v12-light__s3 { stop-color: var(--mint); stop-opacity: .13; }
-.v12-light__s4 { stop-color: var(--mint); stop-opacity: 0; }
+.v12-light__s4 { stop-color: var(--mint); stop-opacity: .05; }
 .v12-light__a, .v12-light__b { transform-box: fill-box; transform-origin: center; }
 .v12-light__rays { transform-box: view-box; transform-origin: 0 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -230,6 +231,11 @@ html.gone body, html.gone body * { visibility: hidden !important; }
 .v12-deep::before, .v12-pale::before, .v12-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--mint); opacity: .1;
   mask-image: var(--hex-mask), radial-gradient(ellipse 60% 85% at 100% 0, var(--deep), transparent 78%); mask-size: 52px 90px, 100% 100%; mask-repeat: repeat, no-repeat; mask-composite: intersect; }
 .v12-pale::before { background: var(--teal-ink); opacity: .12; mask-image: var(--hex-mask), radial-gradient(ellipse 55% 85% at 0 100%, var(--deep), transparent 78%); }
+/* свет падает дальше по странице: косые лучи сверху каждого блока, гаснут книзу */
+.v12-deep::after, .v12-pale::after, .v12-foot::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(112deg, transparent 4%, var(--beam-on) 10%, transparent 19%, transparent 24%, var(--beam-on) 28%, transparent 35%);
+  mask-image: linear-gradient(to bottom, var(--deep), transparent 92%); }
+.v12-pale::after { background: linear-gradient(112deg, transparent 4%, var(--beam-ink) 10%, transparent 19%, transparent 24%, var(--beam-ink) 28%, transparent 35%); }
 .v12-foot::before { mask-image: var(--hex-mask), radial-gradient(ellipse 50% 100% at 100% 100%, var(--deep), transparent 80%); }
 .v12-deep { background: var(--deep); color: var(--on); }
 .v12-head h2 { max-width: 18em; font: 800 clamp(28px, 3vw, 44px)/1.1 var(--f); letter-spacing: -.025em; }
@@ -461,11 +467,19 @@ button.link:hover { color: var(--white); }
   .v12-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 78%; background: linear-gradient(to top, var(--deep) 38%, transparent); pointer-events: none; }
   .v12-hero__in { grid-template-columns: minmax(0, 1fr); width: 100%; padding-block: 28px 84px; }
   .v12-hero__text, .v12-says { grid-column: 1; }
-  .v12-pin { height: 250vh; }
-  .v12-pin .v12-hero__text, .v12-pin .v12-says { grid-area: 1 / 1; align-self: end; }
-  .v12-pin .v12-says h2 { font-size: 30px; }
-  .v12-pin .v12-says p { font-size: 17px; }
-  .v12-hex { top: var(--space-3); right: 50%; width: min(140vw, 620px); transform: translateX(50%); }
+  /* главная на телефоне — один экран: серое и шаги убраны, сверху свет и соты-ссылки, ниже заголовок и кнопки */
+  .v12-hero:not(.v12-sub) :is(.v12-ash, .v12-edge, .v12-things, .v12-says) { display: none; }
+  .v12-hero:not(.v12-sub) .v12-hero__in { padding-top: 300px; }
+  .v12-hex { display: block; top: -64px; right: 50%; z-index: 2; width: min(122vw, 560px); transform: translateX(50%); pointer-events: none; }
+  .v12-hex .v12-hex__c { opacity: 1; visibility: visible; }
+  .v12-hex .v12-hex__bg { opacity: .7; }
+  .v12-hex :is(.v12-hex__aura, .v12-hex__dots, .v12-hex__base) { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .v12-hex .v12-hex__c { animation: v12-pop .9s var(--ease-out) both; }
+    .v12-hex .v12-hex__c:nth-of-type(2) { animation-delay: .1s; } .v12-hex .v12-hex__c:nth-of-type(3) { animation-delay: .2s; }
+    .v12-hex .v12-hex__c:nth-of-type(4) { animation-delay: .3s; } .v12-hex .v12-hex__c:nth-of-type(5) { animation-delay: .4s; } .v12-hex .v12-hex__c:nth-of-type(6) { animation-delay: .5s; }
+    .v12-hex .v12-hex__ic { animation: v12-draw 1.2s .7s var(--ease-out) both; }
+  }
   .v12-hero h1 { font-size: 36px; }
   .v12-lead { margin-top: var(--space-4); font-size: 17px; }
   .v12-acts { margin-top: var(--space-5); gap: var(--space-2) 20px; }

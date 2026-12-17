@@ -27,7 +27,9 @@
   let len = 0, pinned = false;
 
   const setup = () => {
-    pinned = !!hero && !sub;
+    // на телефоне первый экран без сцены прокрутки: один экран со светом и сотами
+    pinned = !!hero && !sub && innerWidth >= 760;
+    if (hero && !pinned) [text, things, ...says, ...cells, ...ghosts, ...glow, ...icons].forEach(x => x && x.removeAttribute('style'));
     if (hero) { hero.classList.add('v12-live'); hero.classList.toggle('v12-pin', pinned); }
     if (thread) { len = 1; thread.style.strokeDasharray = "1"; }
   };
@@ -40,12 +42,12 @@
         let p;
         if (pinned) p = clamp(-r.top / (hero.offsetHeight - innerHeight));
         else p = clamp(-r.top / Math.max(1, r.height)) * (sub ? .35 : 1);
-        const e = sub ? 1 : clamp((p - .06) / .5);
+        const e = sub || !pinned ? 1 : clamp((p - .06) / .5);
         const [l, f] = edge(e, p * 14 + (sub ? scrollY / 400 : 0));
         line.setAttribute('d', l); ash.setAttribute('d', f);
         if (light && !sub) light.style.opacity = `${clamp(e * 1.6)}`;
         things.style.transform = `translateX(${-e * 640}px)`; things.style.opacity = `${Math.max(0, 1 - e * 2.2)}`;
-        if (sub) hero.classList.toggle('v12-hex--run', true);
+        if (sub || !pinned) hero.classList.add('v12-hex--run');
         if (pinned) {
           const h = clamp(p / .16);
           text.style.opacity = `${1 - h}`; text.style.transform = `translateY(${-h * 40}px)`;

@@ -79,7 +79,7 @@ const art = (cls = '', p = 0) => { const e = edge(p); return `<svg class="v12-ar
     <g class="v12-light">
       <ellipse class="v12-light__a" cx="360" cy="560" rx="600" ry="440" fill="url(#v12-lg)"/>
       <ellipse class="v12-light__b" cx="120" cy="170" rx="420" ry="320" fill="url(#v12-lg)"/>
-      <g class="v12-light__rays"><polygon points="-40,-40 70,-40 820,940 600,940" fill="url(#v12-lb)"/><polygon points="120,-40 180,-40 620,940 500,940" fill="url(#v12-lb)"/><polygon points="-40,120 20,60 980,940 820,940" fill="url(#v12-lb)"/></g>
+      <g class="v12-light__rays"><polygon points="-40,-40 80,-40 470,940 290,940" fill="url(#v12-lb)"/><polygon points="150,-40 205,-40 460,940 380,940" fill="url(#v12-lb)"/><polygon points="-40,130 10,80 300,940 190,940" fill="url(#v12-lb)"/></g>
     </g>
     <path class="v12-ash" d="${e.fill}"/>
     ${THINGS}
