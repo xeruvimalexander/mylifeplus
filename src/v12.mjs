@@ -120,13 +120,15 @@ const hexes = (R = '') => `<svg class="v12-hex" viewBox="-320 -400 640 520" role
     </svg>`;
 
 const RING = [[HW, 0], [-HW, 0], [HW / 2, -1.5 * HR], [-HW / 2, -1.5 * HR], [HW / 2, 1.5 * HR], [-HW / 2, 1.5 * HR]];
-const badge = key => { const d = hexD(0, 0, HR - 4); return `<svg class="v12-badge" viewBox="-200 -190 400 380" aria-hidden="true" focusable="false">
+const RING2 = [[2 * HW, 0], [-2 * HW, 0], [1.5 * HW, -1.5 * HR], [1.5 * HW, 1.5 * HR], [-1.5 * HW, -1.5 * HR], [-1.5 * HW, 1.5 * HR], [HW, -3 * HR], [0, -3 * HR], [-HW, -3 * HR], [HW, 3 * HR], [0, 3 * HR], [-HW, 3 * HR]];
+const badge = key => { const d = hexD(0, 0, HR - 4); return `<svg class="v12-badge" viewBox="-320 -300 640 600" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="v12-hf" x1="0" y1="0" x2="1" y2="1"><stop class="v12-hex__s1" offset="0"/><stop class="v12-hex__s2" offset="1"/></linearGradient>
         <linearGradient id="v12-hs" x1="0" y1="0" x2="0" y2="1"><stop class="v12-hex__s3" offset="0"/><stop class="v12-hex__s4" offset=".55"/></linearGradient>
         <radialGradient id="v12-hr"><stop class="v12-hex__s5" offset="0"/><stop class="v12-hex__s6" offset="1"/></radialGradient>
       </defs>
-      <ellipse class="v12-hex__aura" cx="0" cy="0" rx="200" ry="190" fill="url(#v12-hr)"/>
+      <ellipse class="v12-hex__aura" cx="0" cy="0" rx="260" ry="250" fill="url(#v12-hr)"/>
+      ${RING2.map(([x, y]) => `<path class="v12-hex__bg v12-hex__bg2" d="${hexD(x, y, HR - 4)}"/>`).join('')}
       ${RING.map(([x, y]) => `<path class="v12-hex__bg" d="${hexD(x, y, HR - 4)}"/>`).join('')}
       <g class="v12-hex__dots">${DOTS.slice(0, 7).map(([x, y, r]) => `<circle class="v12-hex__dot" cx="${r1(x * .6)}" cy="${r1(y * .5 + 60)}" r="${r}"/>`).join('')}</g>
       <g class="v12-hex__c"><g class="v12-hex__f">
