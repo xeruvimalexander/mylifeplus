@@ -5,6 +5,7 @@ import { recolor } from './src/extras.mjs';
 import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
 import { page10, shell10, service10, rehab10, member10 } from './src/v10.mjs';
 import { page12, shell12, service12, rehab12, member12 } from './src/v12.mjs';
+import { page13, shell13, service13, rehab13, member13, photosOf } from './src/v13.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
@@ -65,6 +66,18 @@ for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolo
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell12({ v, w: w12, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab12(R) : service12(s, R) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell12({ v, w: w12, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member12(id, R), zapisHref: `${to}#zapis` })); } }
+// версия 13: «Плюс», свои стили, шрифт Commissioner из общих docs/fonts, head.js (ранний «Быстрый выход»), GSAP + ScrollTrigger + Lenis
+// (файлы из src/v13vendor без изменений) и scroll.js (сцена с плюсом и появление блоков); общий site.js
+{ const v13 = p => out(`v13/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v13(f)), { recursive: true }); fs.writeFileSync(v13(f), s); };
+  for (const f of ['gsap.min.js', 'ScrollTrigger.min.js', 'lenis.min.js']) put(`vendor/${f}`, fs.readFileSync(src(`v13vendor/${f}`)));
+  const css13 = `${fs.readFileSync(src('css/v13.css'), 'utf8')}\n${extras}`, head13 = fs.readFileSync(src('js/v13head.js'), 'utf8'), scroll13 = fs.readFileSync(src('js/v13scroll.js'), 'utf8');
+  put('v13.css', css13); put('head.js', head13); put('scroll.js', scroll13);
+  const w13 = crypto.createHash('sha1').update(css13 + head13 + scroll13).digest('hex').slice(0, 8);
+  put('index.html', page13({ v, w: w13 }));
+  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
+    put(`${r ? s : `uslugi/${s}`}/index.html`, shell13({ v, w: w13, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab13(R, S) : service13(s, R, S), photos: photosOf({ mark: s }) })); }
+  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
+    put(`komanda/${id}/index.html`, shell13({ v, w: w13, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member13(id, R, S), photos: photosOf({ mark: p.to }), zapisHref: `${to}#zapis` })); } }
 // версии 4, 5, 6, 8, 9 и 11 удалены по просьбе пользователя
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');
