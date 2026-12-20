@@ -98,10 +98,14 @@ ${slug ? '' : `<label>К кому<select name="s"><option value="">Не знаю
 <p class="hot">Горячая линия ${tel('', F.phone)}</p>
 </form>`;
 
-// Реклама приложения: день с телефоном
-const app = root => `<section class="app wrap" id="prilozhenie">
-<div class="app-card p2" data-s="0"><img src="${root}img/rassvet-2400.webp" alt="" width="2400" height="1600" loading="lazy"><div><h2>${t('Врач на расстоянии сообщения')}</h2><p class="lead">${t('Приложение MyLife+ напомнит про приём и лекарство и передаст ответ специалиста.')}</p>${get(root)}</div>
-<div class="lock" aria-hidden="true"><b>08:00</b><ul>${map(C.NOTES, ([i, h, a, b]) => `<li><svg viewBox="0 0 24 24"><path d="${C.ICONS[i]}"/></svg><span><b>${t(a)}</b>${t(b)}</span><time>${h}</time></li>`)}</ul></div></div>
+// Реклама приложения (версия 3): из карточки цвета рассвета выходят два наклонённых телефона,
+// один раз при появлении и чуть смещаются при прокрутке (src/js/app3.js). Экраны нарисованы кодом и скрыты от чтения вслух
+const app = root => `<section class="app wrap a3" id="prilozhenie">
+<div class="a3-text"><h2>${t('Врач на расстоянии сообщения')}</h2><p class="lead">${t('Приложение MyLife+ напомнит про приём и лекарство и передаст ответ специалиста.')}</p>${get(root)}</div>
+<div class="a3-stage" aria-hidden="true"><div class="a3-card"></div>
+<div class="a3-ph a3-ph--a"><div class="a3-ph__in"><div class="a3-scr a3-scr--lock"><b class="a3-clock">08:00</b><ul>${map(C.NOTES.slice(0, 3), ([i, h, x, y]) => `<li><svg viewBox="0 0 24 24"><path d="${C.ICONS[i]}"/></svg><span><b>${t(x)}</b>${t(y)}</span><time>${h}</time></li>`)}</ul></div></div></div>
+<div class="a3-ph a3-ph--b"><div class="a3-ph__in"><div class="a3-scr a3-scr--plan"><p class="a3-logo">${logo}</p><p class="a3-day">Сегодня</p><ol>${map(C.NOTES.slice(0, 3), ([i, h, x], k) => `<li${k < 2 ? ' class="done"' : ''}><i></i><span><b>${t(x)}</b><time>${h}</time></span></li>`)}</ol><p class="a3-ask">Написать специалисту</p></div></div></div>
+</div>
 </section>`;
 
 const face = (id, p, root) => `<img src="${root}img/${p.img ?? `team-${id}`}.webp" alt="" width="${p.img ? 645 : 395}" height="${p.img ? 860 : 690}" loading="lazy">`;

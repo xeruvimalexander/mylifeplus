@@ -9,7 +9,7 @@ import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } fr
 
 const here = import.meta.dirname, src = p => path.join(here, 'src', p), out = p => path.join(here, 'docs', p);
 const SITE = 'https://xeruvimalexander.github.io/mylifeplus/', BASE = '/mylifeplus/';
-const MODULES = ['facts', 'text', 'checks-data', 'score', 'brain', 'ai-facts', 'ai', 'ui', 'polish', 'book', 'consult', 'checks', 'dawn', 'numbers', 'team', 'ads', 'way', 'plus', 'many', 'appad'];
+const MODULES = ['facts', 'text', 'checks-data', 'score', 'brain', 'ai-facts', 'ai', 'ui', 'polish', 'book', 'consult', 'checks', 'dawn', 'numbers', 'team', 'ads', 'way', 'plus', 'many', 'appad', 'app3'];
 
 fs.rmSync(out(''), { recursive: true, force: true }); fs.mkdirSync(out('img'), { recursive: true }); fs.mkdirSync(out('fonts'));
 for (const d of ['img', 'fonts']) for (const f of fs.readdirSync(src(d))) fs.copyFileSync(src(`${d}/${f}`), out(`${d}/${f}`));
