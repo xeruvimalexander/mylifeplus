@@ -8,7 +8,7 @@ import { FACTS as F, SERVICES } from './js/facts.js';
 import { nb } from './js/text.js';
 import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
-import { appAd, place, plaque, dock } from './extras.mjs';
+import { place, plaque, dock } from './extras.mjs';
 
 const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const map = (list, f) => list.map(f).join('\n');
@@ -129,24 +129,101 @@ const scene = S => `<section class="v13-scene x-noanim" aria-labelledby="h">
     </div>
   </section>`;
 
-// цифры центра: бегут от нуля, когда полоса появляется на экране (numbers.js из общего site.js)
-const NUMS = [C.AFTER[3], [String(Object.keys(SERVICES).length), 'направлений помощи в одном центре'], C.AFTER[0], C.AFTER[1], C.AFTER[2]];
-const nums = () => `<section class="v13-sec v13-deep v13-nums x-noanim" aria-labelledby="nums-h">
+// ===== после сцены: день в сообществе, фраза, девять месяцев плюсами, цифры карточками, близкие, услуги дорожкой =====
+// Один день в сообществе: слова из описания первых трёх месяцев (content.mjs, PATH), без часов. Светящаяся лента под ними
+// заполняется слева направо по ходу прокрутки (scroll.js). Цвета ленты — в v13.css (stop-color), в разметке только классы.
+const DAY = [['Утром', 'зарядка'], ['Днём', 'группы'], ['Потом', 'работа по дому'], ['Вечером', 'разговоры']];
+const RIB = 'M-40 250 C 140 120, 300 110, 460 190 S 760 300, 920 210 S 1220 90, 1380 170 S 1560 260, 1640 220';
+const ribbon = cls => `<svg class="v13-rib ${cls}" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="${cls}-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0"/><stop offset=".32"/><stop offset=".58"/><stop offset=".8"/><stop offset="1"/></linearGradient></defs><path d="${RIB}" stroke="url(#${cls}-g)"/></svg>`;
+const day = () => `<section class="v13-day x-noanim" aria-labelledby="day-h">
+    <div class="v13-day__pin">
+      <div class="v13-wrap v13-day__in">
+        <div class="v13-day__head">
+          <h2 id="day-h" class="v13-split">Один день в сообществе</h2>
+          <p class="v13-rise">${t(`Первые три месяца: ${C.PATH[1][1].charAt(0).toLowerCase()}${C.PATH[1][1].slice(1)}`)}</p>
+        </div>
+        <ol class="v13-day__cols">${map(DAY, ([w, x]) => `<li><span>${t(w)}</span><b>${t(x)}</b></li>`)}</ol>
+      </div>
+      <div class="v13-day__rib">${ribbon('v13-rib--base')}<div class="v13-day__win"><div class="v13-day__lit">${ribbon('v13-rib--lit')}</div></div></div>
+    </div>
+  </section>`;
+
+// Фраза на тёмном: слова центра (не отзыв), при прокрутке загораются по одному
+const say = () => `<section class="v13-say x-noanim" aria-label="Правило центра">
+    <div class="v13-say__pin"><div class="v13-wrap">
+      <p class="v13-say__t">Не осуждать — правило центра. Говорить можно прямо, а решать будете вы.</p>
+      <p class="v13-say__by">${PLUS}Так работает команда MyLife+</p>
+    </div></div>
+  </section>`;
+
+// Девять месяцев: 36 плюсов поверх фото дороги (9 месяцев по 4 клетки), справа пять этапов; этап на экране закрашивает свои клетки.
+// Группы клеток: g0 — первые дни, g1 — до третьего месяца, g3 — месяцы 4–6, g4 — 7–9 (через одну: неделя в городе, неделя в сообществе)
+const cell = i => `<i class="${i === 0 ? 'g0' : i < 12 ? 'g1' : i < 24 ? 'g3' : `g4${i % 2 ? ' v13-city' : ''}`}"></i>`;
+const weeks = (R, S, home = true) => `<section class="v13-sec v13-white v13-weeks x-noanim" id="put" aria-labelledby="put-h">
+    <div class="v13-wrap v13-weeks__in">
+      <div class="v13-weeks__side">
+        <figure class="v13-weeks__pic" aria-hidden="true">${pic(S, 'road', '(max-width: 899px) 92vw, 46vw')}
+          <div class="v13-grid">${Array.from({ length: 36 }, (_, i) => cell(i)).join('')}<span class="v13-weeks__pause">${PLUS}</span></div>
+        </figure>
+        <p class="v13-weeks__key" aria-hidden="true"><span><i></i>в сообществе</span><span><i class="v13-city"></i>неделя в городе</span><span><i class="v13-red"></i>три дня дома</span></p>
+      </div>
+      <div class="v13-weeks__text">
+        ${head('put-h', 'Девять месяцев, пять этапов', `Терапевтическое сообщество: ${t(F.rehabPlace)}. Участие только добровольное.`)}
+        <ol class="v13-weeks__list">${map(C.PATH, ([title, sub, when, text]) => `<li><p class="v13-weeks__when">${t(when)}</p><h3>${t(title)}</h3><p class="v13-weeks__sub">${t(sub)}</p><p>${t(text)}</p></li>`)}</ol>${home ? `
+        <p class="v13-rise"><a class="v13-link" href="${R}reabilitaciya/">Как устроена программа</a></p>` : ''}
+      </div>
+    </div>
+  </section>`;
+
+// Цифры карточками: бегут от нуля (numbers.js из общего site.js); источник в той же секции
+const GAIN = [['695', 'человек завершили программу реабилитации с 2005 года'], ...[C.AFTER[0], C.AFTER[1], C.AFTER[2]], C.AFTER[3]];
+const gain = () => `<section class="v13-sec v13-pale v13-gain x-noanim" aria-labelledby="gain-h">
     <div class="v13-wrap">
-      <h2 id="nums-h" class="v13-split">С 2005 года рядом с теми, кто решил остановиться</h2>
-      <ul class="v13-nums__list">${map(NUMS, ([n, s]) => `<li class="v13-rise"><b class="x-count">${t(n)}</b><span>${t(s)}</span></li>`)}</ul>
+      ${head('gain-h', 'С 2005 года рядом с теми, кто решил остановиться')}
+      <ul class="v13-gain__list">${map(GAIN, ([n, x]) => `<li class="v13-rise"><b class="x-count">${t(n)}</b><span>${t(x)}</span></li>`)}</ul>
       <p class="v13-src v13-rise">Данные «Позитивной инициативы» и центра MyLife+</p>
     </div>
   </section>`;
 
-// С чем вы пришли: направления крупными строками в две колонки
-const rows = (R, skip = '') => `<ul class="v13-rows">${map(Object.keys(SERVICES).filter(s => s !== skip), s => `<li class="v13-rise"><a href="${svc(s, R)}"><span class="v13-rows__ic">${icon(s)}</span><span class="v13-rows__t"><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span>${t(C.PAGES[s].say)}</span>` : ''}</span>${GO}</a></li>`)}</ul>`;
-const menu = R => `<section class="v13-sec v13-white v13-menu x-noanim" id="uslugi" aria-labelledby="uslugi-h">
-    <div class="v13-wrap">
-      ${head('uslugi-h', 'С чем вы пришли?', `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.`)}
-      ${rows(R)}
+// Близкие: фото раскрывается на весь экран по ходу прокрутки, текст на небе
+const kin = (R, S) => `<section class="v13-kin x-noanim" aria-labelledby="kin-h">
+    <div class="v13-kin__box">
+      <div class="v13-kin__img" aria-hidden="true">${pic(S, 'trees', '100vw')}</div>
+      <div class="v13-wrap v13-kin__in">
+        <h2 id="kin-h" class="v13-split">Близким тоже нужна поддержка</h2>
+        <p class="v13-rise">${t(FEARS[3][1])}</p>
+        <p class="v13-rise"><a class="v13-pill" href="${svc('psiholog', R)}">Консультация психолога${GO}</a></p>
+      </div>
     </div>
   </section>`;
+
+// С чем вы пришли: на широком экране карточки едут вбок, пока страница прокручивается; на телефоне листаются пальцем
+const card = (R, s) => `<li><a href="${svc(s, R)}"><span class="v13-card__ic">${icon(s)}</span><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span class="v13-card__t">${t(C.PAGES[s].say)}</span>` : ''}<span class="v13-card__go">Подробнее${GO}</span></a></li>`;
+const svcs = R => `<section class="v13-svc x-noanim" id="uslugi" aria-labelledby="uslugi-h">
+    <div class="v13-svc__pin">
+      <div class="v13-wrap">${head('uslugi-h', 'С чем вы пришли?', `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.`)}</div>
+      <div class="v13-svc__view"><ul class="v13-svc__track">${map(Object.keys(SERVICES), s => card(R, s))}</ul></div>
+    </div>
+  </section>`;
+
+// строки направлений на подстраницах
+const rows = (R, skip = '') => `<ul class="v13-rows">${map(Object.keys(SERVICES).filter(s => s !== skip), s => `<li class="v13-rise"><a href="${svc(s, R)}"><span class="v13-rows__ic">${icon(s)}</span><span class="v13-rows__t"><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span>${t(C.PAGES[s].say)}</span>` : ''}</span>${GO}</a></li>`)}</ul>`;
+
+// Приложение: два телефона из версии 3 (экраны нарисованы кодом, движение — app3.js из общего site.js)
+const STORES = [['https://apps.apple.com/md/app/mylife/id6479359654', 'app-store', 'Загрузить в App Store'], ['https://play.google.com/store/apps/details?id=md.com.patientcabinetsi', 'google-play', 'Скачать в Google Play']];
+const NOTE_IC = { pill: C.ICONS.pill, chat: C.ICONS.chat, cam: C.ICONS.cam };
+const phones = S => { const N = C.NOTES.slice(0, 3); return `<section class="v13-sec v13-pale v13-app a3 x-noanim" id="prilozhenie" aria-labelledby="app-h">
+    <div class="v13-wrap v13-app__in">
+      <div class="a3-text">
+        ${head('app-h', 'Врач на расстоянии сообщения', 'Приложение MyLife+ напомнит про приём и лекарство и передаст ответ специалиста.')}
+        <div class="v13-app__get v13-rise"><img class="v13-app__qr" src="${S}img/app-qr.svg" alt="QR-код приложения MyLife+" width="180" height="180" loading="lazy"><div><p>Наведите камеру или скачайте</p><p class="v13-app__stores">${map(STORES, ([u, i, n]) => `<a href="${u}" rel="noopener noreferrer"><img src="${S}img/${i}-ru.svg" alt="${n}" width="156" height="47" loading="lazy"></a>`)}</p></div></div>
+      </div>
+      <div class="a3-stage" aria-hidden="true"><div class="a3-card"></div>
+        <div class="a3-ph a3-ph--a"><div class="a3-ph__in"><div class="a3-scr a3-scr--lock"><b class="a3-clock">${N.map(([, h], k) => `<span${k ? '' : ' class="on"'}>${h}</span>`).join('')}</b><ul>${map(N, ([i, h, x, y]) => `<li><svg viewBox="0 0 24 24"><path d="${NOTE_IC[i]}"/></svg><span><b>${t(x)}</b>${t(y)}</span><time>${h}</time></li>`)}</ul></div></div></div>
+        <div class="a3-ph a3-ph--b"><div class="a3-ph__in"><div class="a3-scr a3-scr--plan"><p class="a3-logo">${logo}</p><p class="a3-day">Сегодня</p><ol>${map(N, ([, h, x], k) => `<li${k < 2 ? ' class="done"' : ''}><i></i><span><b>${t(x)}</b><time>${h}</time></span></li>`)}</ol><p class="a3-ask">Написать специалисту</p></div></div></div>
+      </div>
+    </div>
+  </section>`; };
 
 // «Проверка»: тот же опрос, что в версиях 3 и 12 (разметку и поведение берёт общий checks.js)
 const check = () => `<section class="v13-sec v13-pale v13-check x-noanim" id="proverka" aria-labelledby="proverka-h">
@@ -174,22 +251,6 @@ const fears = () => `<section class="v13-sec v13-deep v13-fears x-noanim" aria-l
     <div class="v13-wrap">
       ${head('fears-h', 'Что мешает прийти', 'Так часто думают перед первым звонком. Вот что можно с этим сделать.')}
       <ul class="v13-fears__list">${map(FEARS, ([q, a, step]) => `<li class="v13-rise"><h3>${t(q)}</h3><div><p>${t(a)}</p><p class="v13-fears__step">${PLUS}${t(step)}</p></div></li>`)}</ul>
-    </div>
-  </section>`;
-
-// «Путь»: дорога открывается из плюса, линия рядом с этапами дорисовывается при прокрутке
-const path = (R, S, more = true) => `<section class="v13-sec v13-white v13-path x-noanim" id="put" aria-labelledby="put-h">
-    <div class="v13-wrap">
-      <figure class="v13-road v13-open" aria-hidden="true"><div class="v13-open__in">${pic(S, 'road', '(max-width: 1376px) 92vw, 1280px')}</div></figure>
-      <div class="v13-path__in">
-        <div class="v13-path__side">${head('put-h', 'Реабилитация: девять месяцев, пять этапов', `Терапевтическое сообщество: ${t(F.rehabPlace)}. Участие только добровольное.`)}
-          <p class="v13-big v13-rise"><b class="x-count">695</b><span>человек завершили программу с 2005 года</span></p>
-          <p class="v13-src">Данные «Позитивной инициативы»</p>${more ? `\n          <p class="v13-rise"><a class="v13-link" href="${R}reabilitaciya/">Как устроена программа</a></p>` : ''}</div>
-        <div class="v13-path__run">
-          <svg class="v13-thread" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 0 C 36 60, 4 140, 20 200 S 36 340, 20 400 S 4 540, 20 600 S 36 740, 20 800 S 4 940, 20 1000"/></svg>
-          <ol class="v13-path__list">${map(C.PATH, ([title, , when, text]) => `<li class="v13-rise"><span class="v13-path__dot" aria-hidden="true">${PLUS}</span><p class="v13-path__when">${t(when)}</p><h3>${t(title)}</h3><p>${t(text)}</p></li>`)}</ol>
-        </div>
-      </div>
     </div>
   </section>`;
 
@@ -287,15 +348,18 @@ const more = (R, skip) => `<section class="v13-sec v13-white v13-menu x-noanim" 
 
 // главная версии 13
 export const home13 = (R = '', S = '../') => `${scene(S)}
-  ${nums()}
-  ${menu(R)}
+  ${day()}
+  ${say()}
+  ${weeks(R, S)}
+  ${gain()}
+  ${kin(R, S)}
+  ${svcs(R)}
   ${check()}
   ${fears()}
-  ${path(R, S)}
   ${team(R)}
   ${ask()}
   ${zapis()}`;
-const HOME_PICS = [...LAYERS.map(([k]) => k), 'road'];
+const HOME_PICS = [...LAYERS.map(([k]) => k), 'road', 'trees'];
 
 export function service13(slug, R, S) {
   const p = C.PAGES[slug], [name, to] = SERVICES[slug];
@@ -310,7 +374,8 @@ export function service13(slug, R, S) {
 export function rehab13(R, S) {
   const p = C.PAGES.reabilitaciya;
   return `${top({ S, h1: 'Реабилитация', lead: t(p.lead), act: 'Записаться на встречу', mark: 'reabilitaciya' })}
-  ${path(R, S, false)}
+  ${day()}
+  ${weeks(R, S, false)}
   ${said(p.when, 'С чем приходят')}
   ${faqSec(p.faq)}
   ${zapis('reabilitaciya')}
@@ -366,7 +431,7 @@ export function shell13({ v, w, R, S, title, desc, body, photos, zapisHref = '#z
 </header>
 <main id="top">
   ${body}
-  ${appAd(S, false)}
+  ${phones(S)}
   ${place(S, 'map-cuza', false)}
 </main>
 <footer class="v13-foot">

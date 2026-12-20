@@ -3,6 +3,7 @@
 // Ни сети, ни хранилища, ни вставки разметки: заголовки делятся на слова через createElement и textContent (Trusted Types).
 // При «уменьшить движение» или без библиотек ничего не делает: страница стоит в покое, как без скриптов.
 // Широкий экран: первый экран закреплён, плюс из девиза растёт и открывает четыре фото. Телефон: без закрепления, фото блоками.
+// Дальше: лента дня, фраза по словам, плюсы девяти месяцев по этапам, фото для близких раскрывается, услуги едут вбок.
 (() => {
   const html = document.documentElement, g = window.gsap, ST = window.ScrollTrigger;
   if (!g || !ST || !html.classList.contains('v13-move')) { html.classList.remove('v13-move'); return; }
@@ -36,8 +37,9 @@
   };
 
   // плавная прокрутка только мышью и тачпадом; отступ под шапку Lenis берёт из scroll-padding-top в CSS; колёсико внутри чата и опроса крутит их самих
+  let lenis = null;
   if (window.Lenis && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const lenis = new window.Lenis({ lerp: .1, anchors: true, allowNestedScroll: true,
+    lenis = new window.Lenis({ lerp: .1, anchors: true, allowNestedScroll: true,
       prevent: n => !!(n.closest && n.closest('.route, .quiz, .chips, textarea, select')) });
     lenis.on('scroll', ST.update);
     g.ticker.add(time => lenis.raf(time * 1000));
@@ -152,32 +154,109 @@
     if (el.closest('.v13-scene') || el.matches('h1')) return;
     const w = split(el); if (!w.length) return;
     g.set(w, { yPercent: 115 });
-    ST.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => g.to(w, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .045 }) });
+    ST.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => el.getBoundingClientRect().bottom < 0 ? g.set(w, { yPercent: 0 }) : g.to(w, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .045 }) });
   });
   const rise = $$('.v13-rise');
   g.set(rise, { y: 40, autoAlpha: 0 });
-  ST.batch(rise, { start: 'top 92%', once: true, onEnter: b => g.to(b, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: .07, overwrite: true }) });
+  // после прыжка по якорю в пачку попадает всё, что выше: то, что уже над экраном, встаёт сразу, а волна не длиннее полсекунды
+  ST.batch(rise, { start: 'top 92%', once: true, onEnter: b => {
+    const up = b.filter(e => e.getBoundingClientRect().bottom < 0), seen = b.filter(e => !up.includes(e));
+    if (up.length) g.set(up, { y: 0, autoAlpha: 1, overwrite: true });
+    if (seen.length) g.to(seen, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: Math.min(.07, .5 / seen.length), overwrite: true });
+  } });
 
-  // дорога: на широком экране окно-плюс раскрывается вместе с прокруткой, на телефоне — один раз при появлении
-  $$('.v13-open').forEach(el => {
-    const box = $('.v13-open__in', el) || el, img = $('img', el);
-    mm.add({ wide: '(min-width: 900px)', narrow: '(max-width: 899px)' }, ctx => {
-      if (ctx.conditions.wide) {
-        g.fromTo(box, { '--s': 7, '--t': 2.4 }, { '--s': 60, '--t': 60, ease: 'none', scrollTrigger: { trigger: el, start: 'top 92%', end: 'center 50%', scrub: true } });
-        g.fromTo(img, { yPercent: -7, scale: 1.18 }, { yPercent: 7, scale: 1.06, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-      } else {
-        g.set(box, { '--s': 7, '--t': 2.4 });
-        ST.create({ trigger: el, start: 'top 80%', once: true, onEnter: () => g.to(box, { '--s': 60, '--t': 60, duration: 1.5, ease: 'expo.inOut' }) });
-      }
-    });
+  // ===== после сцены: день, фраза, девять месяцев, близкие, услуги =====
+  // слова фразы в отдельные span (createElement и textContent), чтобы загорались по одному
+  const lights = el => {
+    if (!el) return [];
+    if (!el.dataset.v13) {
+      const parts = el.textContent.split(/([ \t\n]+)/); el.textContent = '';
+      for (const w of parts) { if (!w) continue; if (/^[ \t\n]+$/.test(w)) { el.append(' '); continue; } const o = document.createElement('span'); o.className = 'v13-lit'; o.textContent = w; el.append(o); }
+      el.dataset.v13 = '1';
+    }
+    return $$('.v13-lit', el);
+  };
+  // девять месяцев: каждой клетке своя задержка внутри группы, чтобы плюсы загорались волной
+  const pic9 = $('.v13-weeks__pic');
+  if (pic9) { const seen = {}; $$('.v13-grid i', pic9).forEach(c => { const k = c.className.split(' ')[0]; seen[k] = (seen[k] || 0) + 1; c.style.setProperty('--d', seen[k] - 1); }); }
+
+  mm.add({ wide: '(min-width: 900px) and (min-height: 560px)', narrow: '(max-width: 899px), (max-height: 559px)' }, ctx => {
+    const wide = ctx.conditions.wide, undo = [];
+    if (wide) html.classList.add('v13-wide');
+    const at = () => `top ${headH()}px`;
+
+    // Один день: цветная лента открывается слева направо, подписи загораются, когда лента до них дошла
+    const dayEl = $('.v13-day');
+    if (dayEl) {
+      const win = $('.v13-day__win', dayEl), lit = $('.v13-day__lit', dayEl), cols = $$('.v13-day__cols li', dayEl);
+      const draw = p => { const e = eio(p);
+        win.style.transform = `translateX(${((e - 1) * 100).toFixed(2)}%)`; lit.style.transform = `translateX(${((1 - e) * 100).toFixed(2)}%)`;
+        cols.forEach((c, i) => c.classList.toggle('on', e >= (i + .3) / cols.length * .96)); };
+      draw(0);
+      ST.create({ trigger: dayEl, start: wide ? at : 'top 70%', end: wide ? 'bottom bottom' : 'bottom 45%', invalidateOnRefresh: true, onUpdate: self => draw(self.progress), onRefresh: self => draw(self.progress) });
+      undo.push(win, lit, ...cols);
+    }
+
+    // Фраза: слова загораются по ходу прокрутки
+    const sayEl = $('.v13-say');
+    if (sayEl) {
+      const w = lights($('.v13-say__t', sayEl)), n = w.length;
+      const draw = p => w.forEach((x, i) => { x.style.opacity = (.16 + .84 * clamp(p * n * 1.15 - i)).toFixed(3); });
+      draw(0);
+      ST.create({ trigger: sayEl, start: wide ? at : 'top 75%', end: wide ? () => `+=${Math.round(innerHeight * .8)}` : 'bottom 55%', invalidateOnRefresh: true, onUpdate: self => draw(self.progress), onRefresh: self => draw(self.progress) });
+      undo.push(...w);
+    }
+
+    // Девять месяцев: этап, который сейчас на линии чтения, закрашивает свои плюсы
+    const list = $$('.v13-weeks__list li');
+    if (pic9 && list.length) {
+      const set = k => { list.forEach((li, i) => li.classList.toggle('on', i === k)); for (let i = 0; i < 5; i++) pic9.classList.toggle(`s${i}`, i === k); };
+      set(-1);
+      list.forEach((li, i) => ST.create({ trigger: li, start: 'top 62%', end: 'bottom 62%', onEnter: () => set(i), onEnterBack: () => set(i), onLeaveBack: () => { if (!i) set(-1); } }));
+      undo.push(() => { list.forEach(li => li.classList.remove('on')); for (let i = 0; i < 5; i++) pic9.classList.remove(`s${i}`); });
+    }
+
+    // Близкие: фото раскрывается до краёв экрана
+    const kinEl = $('.v13-kin__box');
+    if (kinEl) {
+      const img = $('img', kinEl);
+      const draw = p => { const q = 1 - eo(p);
+        kinEl.style.clipPath = `inset(${(q * 4).toFixed(2)}% ${(q * 6).toFixed(2)}% 0 round ${(q * 36).toFixed(1)}px)`;
+        if (img) img.style.transform = `scale(${(1 + .16 * q).toFixed(4)})`; };
+      draw(0);
+      ST.create({ trigger: kinEl, start: 'top bottom', end: wide ? at : 'top 20%', invalidateOnRefresh: true, onUpdate: self => draw(self.progress), onRefresh: self => draw(self.progress) });
+      undo.push(kinEl, img);
+    }
+
+    // Услуги: на широком экране карточки едут влево, пока секция прилипла под шапкой
+    const svcEl = $('.v13-svc');
+    if (svcEl && wide) {
+      const view = $('.v13-svc__view', svcEl), track = $('.v13-svc__track', svcEl);
+      let dist = 0, st = null;
+      const size = () => { const cs = getComputedStyle(view), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+        dist = Math.max(0, Math.round(track.scrollWidth + pl + pr - view.clientWidth));
+        svcEl.style.height = `${Math.round(innerHeight - headH() + dist)}px`; };
+      size();
+      st = ST.create({ trigger: svcEl, start: at, end: () => `+=${dist}`, invalidateOnRefresh: true, onRefreshInit: size,
+        onUpdate: self => { track.style.transform = `translateX(${(-self.progress * dist).toFixed(1)}px)`; } });
+      // клавиатура: карточка, до которой дошёл Tab, должна быть на экране — страница прыгает к ней сразу, без плавности
+      const onFocus = e => {
+        const li = e.target.closest && e.target.closest('li');
+        if (!li || !st || !e.target.matches(':focus-visible')) return;
+        const cs = getComputedStyle(view), pl = parseFloat(cs.paddingLeft) || 0;
+        const want = clamp((li.offsetLeft + li.offsetWidth / 2 - (view.clientWidth / 2 - pl)) / (dist || 1)) * dist;
+        const y = Math.round(st.start + want);
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' });
+      };
+      track.addEventListener('focusin', onFocus);
+      undo.push(() => track.removeEventListener('focusin', onFocus), svcEl, track);
+    }
+
+    return () => {
+      html.classList.remove('v13-wide');
+      undo.forEach(x => typeof x === 'function' ? x() : x && x.removeAttribute('style'));
+    };
   });
-
-  // путь реабилитации: линия рядом с этапами дорисовывается прокруткой
-  const thread = $('.v13-thread path');
-  if (thread) {
-    thread.style.strokeDasharray = '1';
-    g.fromTo(thread, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.v13-path__run', start: 'top 72%', end: 'bottom 62%', scrub: true } });
-  }
 
   // шрифты и картинки меняют высоты: пересчитать точки срабатывания
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());

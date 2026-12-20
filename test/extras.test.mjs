@@ -29,10 +29,11 @@ test('общие страницы версии 3 ведут меню и лого
 test('версии 7 и 10: на каждой странице реклама приложения и «Как нас найти» со своей картой', () => {
   for (const v of ['v7', 'v10', 'v12', 'v13']) for (const f of all.filter(x => x.startsWith(`${v}/`))) {
     const s = read(f);
-    assert.equal((s.match(/class="x-sec x-app"/g) || []).length, 1, `${f}: приложение`);
+    // в версии 13 вместо общей рекламы — телефоны версии 3 (проверяет test/v13.test.mjs)
+    if (v !== 'v13') assert.equal((s.match(/class="x-sec x-app"/g) || []).length, 1, `${f}: приложение`);
     assert.equal((s.match(/class="x-sec x-place"/g) || []).length, 1, `${f}: адрес`);
     assert.match(s, new RegExp(`img/${MAPS[v].replace('.', '\\.')}"`), `${f}: карта`);
-    assert.match(s, /class="x-app__phone" aria-hidden="true"/, `${f}: телефон только картинка`);
+    if (v !== 'v13') assert.match(s, /class="x-app__phone" aria-hidden="true"/, `${f}: телефон только картинка`);
     for (const m of s.matchAll(/<a href="https:[^"]*"[^>]*>/g)) if (!/meteo\.md/.test(m[0])) assert.match(m[0], /rel="noopener noreferrer"/, `${f}: ${m[0]}`);
     assert.ok(!/9:00|17:30|24\s*\/\s*7|круглосуточно/.test(s.replace(/<[^>]+>/g, ' ')), `${f}: непроверенные часы`);
   }

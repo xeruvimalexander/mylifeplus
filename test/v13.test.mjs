@@ -137,16 +137,52 @@ test('версия 13: первый экран целиком в разметк�
   assert.equal((sc.match(/class="v13-layer v13-layer--\d"/g) || []).length, 4, 'четыре фото');
   assert.equal((sc.match(/fetchpriority="high"/g) || []).length, 2, 'первое фото и окно телефона грузятся сразу');
   assert.match(sc, /href="#zapis"/);
-  const nums = part(h, 'nums-h');
-  const got = [...nums.matchAll(/<b class="x-count">([^<]+)<\/b>/g)].map(m => m[1].replace(/\s/g, ' '));
-  assert.deepEqual(got, ['19 000', '12', '108', '57', '105']);
+});
+test('версия 13: после сцены — день, фраза, девять месяцев плюсами, цифры с источником, близкие, услуги карточками', () => {
+  const order = ['class="v13-scene', 'class="v13-day', 'class="v13-say', 'id="put"', 'class="v13-sec v13-pale v13-gain', 'class="v13-kin', 'id="uslugi"', 'id="proverka"', 'id="konsultant"', 'id="zapis"', 'id="prilozhenie"', 'class="x-sec x-place"'];
+  const at = order.map(x => h.indexOf(x));
+  at.forEach((i, k) => assert.ok(i > 0, order[k]));
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'порядок секций');
+  const sec = id => h.slice(h.indexOf(id), h.indexOf('</section>', h.indexOf(id)));
+  const gain = sec('class="v13-sec v13-pale v13-gain');
+  assert.deepEqual([...gain.matchAll(/<b class="x-count">([^<]+)<\/b>/g)].map(m => m[1].replace(/\s/g, ' ')), ['695', '108', '57', '105', '19 000']);
+  assert.match(gain, /class="v13-src v13-rise">Данные «Позитивной\sинициативы» и\sцентра MyLife\+</, 'источник цифр в той же секции');
+  const wk = sec('id="put"');
+  assert.equal((wk.match(/<i class="g/g) || []).length, 36, '36 клеток');
+  assert.equal((wk.match(/<li><p class="v13-weeks__when">/g) || []).length, 5, 'пять этапов текстом');
+  assert.match(wk, /<figure class="v13-weeks__pic" aria-hidden="true">/);
+  const day = sec('class="v13-day');
+  assert.ok(!/\d{1,2}:\d{2}/.test(day.replace(/<[^>]+>/g, ' ')), 'в дне нет часов');
+  const kin = sec('class="v13-kin');
+  assert.match(kin, /<h2 id="kin-h" class="v13-split">Близким тоже нужна поддержка<\/h2>/);
+  assert.ok(!/бесплатн|перезвон|в\sтечение|гарант/i.test(kin.replace(/<[^>]+>/g, ' ')), 'без обещаний у близких');
+  const svc = sec('id="uslugi"');
+  assert.equal((svc.match(/<li><a href="(uslugi\/[a-z]+|reabilitaciya)\/">/g) || []).length, 12, 'двенадцать направлений');
+  assert.ok(!/лей|MDL|€|\$|цен/i.test(svc.replace(/<[^>]+>/g, ' ')), 'в карточках нет цен');
+});
+test('версия 13: приложение — два телефона из версии 3, экраны только картинка, QR и магазины как в версии 3', () => {
+  for (const f of pages) {
+    const s = read(f), app = s.slice(s.indexOf('id="prilozhenie"'), s.indexOf('</section>', s.indexOf('id="prilozhenie"')));
+    assert.equal((s.match(/id="prilozhenie"/g) || []).length, 1, `${f}: приложение`);
+    assert.ok(!/class="x-sec x-app"/.test(s), `${f}: старая реклама`);
+    assert.equal((app.match(/class="a3-ph a3-ph--[ab]"/g) || []).length, 2, `${f}: два телефона`);
+    assert.match(app, /<div class="a3-stage" aria-hidden="true">/, `${f}: экраны скрыты от чтения вслух`);
+    assert.match(app, /<img class="v13-app__qr" src="(\.\.\/)+img\/app-qr\.svg"/, `${f}: QR из версии 3`);
+    const stores = [...app.matchAll(/<a href="([^"]+)" rel="noopener noreferrer">/g)].map(m => m[1]);
+    assert.deepEqual(stores, ['https://apps.apple.com/md/app/mylife/id6479359654', 'https://play.google.com/store/apps/details?id=md.com.patientcabinetsi'], `${f}: магазины`);
+    const scr = app.slice(app.indexOf('a3-stage')).replace(/<[^>]+>/g, ' ');
+    assert.ok(!/лей|MDL|результат|диагноз|[А-Я][а-я]+ов[аи]?\s[А-Я]/.test(scr), `${f}: на экранах нет имён, цен и результатов`);
+  }
+});
+test('версия 13: встроенные SVG без стилей, обработчиков и внешних ссылок', () => {
+  for (const f of pages) for (const m of read(f).matchAll(/<svg\b[\s\S]*?<\/svg>/g)) assert.ok(!/<style|\sstyle=|\son[a-z]+=|foreignObject|href=|<script/i.test(m[0]), `${f}: ${m[0].slice(0, 80)}`);
 });
 test('версия 13: прячут только классы движения — без скриптов и при «уменьшить движение» видно всё', () => {
   const css = read('v13.css');
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!/opacity:\s*0[;\s]|visibility:\s*hidden/.test(m[2])) continue;
     const sel = m[1].trim();
-    if (/v13-win__red|v13-layer__red|html\.gone|\.tiles|q4-|@keyframes|\.x-|\.v13-skip/.test(sel) || /^(from|to|[\d.%, ]+)$/.test(sel)) continue;
+    if (/v13-win__red|v13-layer__red|html\.gone|\.tiles|q4-|a3-|@keyframes|\.x-|\.v13-skip/.test(sel) || /^(from|to|[\d.%, ]+)$/.test(sel)) continue;
     assert.match(sel, /\.v13-(move|pin)\b/, sel);
   }
   assert.match(css, /\.v13-move \.v13-intro \{ opacity: 0; animation: v13-failsafe 0s 2\.6s forwards; \}/);
