@@ -155,8 +155,11 @@ const kin = R => `<section class="v13-sec v14-kin x-noanim" aria-labelledby="kin
 export const home14 = (R = '', S = '../') => `${hero()}
   ${what(R, S)}
   ${know(S)}
+  <div class="v14-flow">
+  <div class="v14-stage" aria-hidden="true"><canvas class="v14-stage__c"></canvas></div>
   ${pillars(R, S)}
   ${path(R, S)}
+  </div>
   ${fears()}
   ${team(R, S)}
   ${check()}

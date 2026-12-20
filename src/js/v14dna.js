@@ -1,14 +1,19 @@
 // ===== v14: модель ДНК в блоке «Всё нужное в одном месте» — свой WebGL2, без библиотек =====
 // Сферы и капсулы рисуются лучом в пикселе (точная форма при любой плотности экрана), края сглаживает MSAA с alpha-to-coverage.
 // Дальше: глубина резкости и свечение в половинном и четвертном разрешении, тонкомпрессия, виньетка, шум против полос.
+// Широкий экран: холст-сцена под содержимым «услуг» и «пути», окно (clip-path) переезжает из панели в стеклянный квадрат и делится на круг и квадрат.
 // Без WebGL2, без движения или без JS остаётся статичный кадр той же модели (img под холстом).
 (() => {
   const html = document.documentElement, body = document.body;
   if (!html.classList.contains('v13-move') || !body || !body.classList.contains('v14')) return;
   const sec = document.querySelector('.v14-pillars'), side = sec && sec.querySelector('.v14-pillars__side');
-  const box = side && side.querySelector('.v14-dna'), cv = box && box.querySelector('.v14-dna__c');
-  if (!cv) return;
-  let gl = null;
+  const box = side && side.querySelector('.v14-dna'), pcv = box && box.querySelector('.v14-dna__c');
+  if (!pcv) return;
+  // широкий экран: один холст-сцена под содержимым «услуг» и «пути»; ДНК видна в окне (clip-path), окно уходит из панели в следующую секцию
+  const flow = sec.closest('.v14-flow'), scv = flow && flow.querySelector('.v14-stage__c');
+  const pth = flow && flow.querySelector('.v14-path'), glass = pth && pth.querySelector('.v14-glass'), pin = pth && pth.querySelector('.v14-path__in');
+  const stageOk = !!(scv && glass && pin);
+  let gl = null, cv = pcv;
 
   // ---- цвета берём из токенов страницы (линейное пространство) ----
   const css = getComputedStyle(html);
@@ -182,10 +187,10 @@ void main() {
 in vec2 a_q; out vec2 v_uv;
 void main() { v_uv = a_q * 0.5 + 0.5; gl_Position = vec4(a_q, 0.0, 1.0); }`;
   const F_BG = HEAD + `
-in vec2 v_uv; uniform vec3 u_bg, u_bg2, u_glow; uniform vec2 u_res;
+in vec2 v_uv; uniform vec3 u_bg, u_bg2, u_glow; uniform vec4 u_win;
 out vec4 o[2];
 void main() {
-  vec2 d = (v_uv - vec2(0.56, 0.5)) * vec2(u_res.x / u_res.y, 1.0);
+  vec2 d = ((gl_FragCoord.xy - u_win.xy) / u_win.zw - vec2(0.56, 0.5)) * vec2(u_win.z / u_win.w, 1.0);
   vec3 c = mix(u_bg2, u_bg, smoothstep(0.0, 0.95, length(d)));
   c += u_glow * 0.022 * exp(-dot(d, d) * 2.6);
   o[0] = vec4(c, 1.0); o[1] = vec4(1.0);
@@ -216,7 +221,7 @@ void main() {
     + (texture(u_s, v_uv + u_d * 3.2307692308) + texture(u_s, v_uv - u_d * 3.2307692308)) * 0.0702702703;
 }`;
   const F_COMP = HEAD + `
-in vec2 v_uv; uniform sampler2D u_s, u_z, u_h, u_q, u_g; uniform float u_far, u_focus, u_ap, u_t, u_glow; uniform vec2 u_res;
+in vec2 v_uv; uniform sampler2D u_s, u_z, u_h, u_q, u_g; uniform float u_far, u_focus, u_ap, u_t, u_glow, u_dim; uniform vec4 u_win;
 out vec4 o;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -226,8 +231,8 @@ void main() {
   float coc = clamp(abs(z - u_focus) * u_ap, 0.0, 1.0);
   vec3 c = coc < 0.5 ? mix(sharp, h, smoothstep(0.02, 0.5, coc) * smoothstep(0.0, 0.08, h4.a)) : mix(h, q, smoothstep(0.5, 1.0, coc) * smoothstep(0.0, 0.08, q4.a));
   c += texture(u_g, v_uv).rgb * u_glow;
-  vec2 d = (v_uv - 0.5) * vec2(u_res.x / u_res.y, 1.0);
-  c *= 1.0 - 0.38 * smoothstep(0.3, 1.05, length(d));
+  vec2 d = ((gl_FragCoord.xy - u_win.xy) / u_win.zw - 0.5) * vec2(u_win.z / u_win.w, 1.0);
+  c *= (1.0 - 0.38 * smoothstep(0.3, 1.05, length(d))) * (1.0 - 0.62 * u_dim);
   c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
   c = pow(c, vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy + fract(u_t) * 91.0) - 0.5) / 255.0;
   o = vec4(c, 1.0);
@@ -247,7 +252,7 @@ void main() {
 
   // ---- состояние GL ----
   const ATTR = ['a_q', 'a_s', 'a_c', 'a_m', 'a_a', 'a_b', 'a_k'];
-  let G = null, dead = false, lost = false, raf = 0, vis = false, last = 0, T = 0, W = 0, H = 0, scale = 1, slow = 0, frames = 0, dirty = true, shown = false;
+  let G = null, dead = false, lost = false, raf = 0, vis = false, last = 0, T = 0, W = 0, H = 0, CW = 1, CH = 1, scale = 1, slow = 0, frames = 0, dirty = true, shown = false;
   const st = { spin: 0, prog: -1, y: null, act: [0.6, 0, 0, 0] };
   const FAR = 40, FOV = 0.52;
 
@@ -301,6 +306,7 @@ void main() {
   }
   function size() {
     const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2) * scale;
+    CW = Math.max(1, r.width); CH = Math.max(1, r.height);
     let w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
     const k = Math.sqrt(Math.min(1, 2.6e6 / (w * h))); w = Math.round(w * k); h = Math.round(h * k);
     if (w === W && h === H && G.fb) return;
@@ -323,6 +329,39 @@ void main() {
 
   // ---- кадр ----
   const ease = (a, b, k) => a + (b - a) * k;
+  const cl = x => Math.min(1, Math.max(0, x));
+  const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const lr = (A, B, k) => ({ x: ease(A.x, B.x, k), y: ease(A.y, B.y, k), w: ease(A.w, B.w, k), h: ease(A.h, B.h, k) });
+  const CAM0 = { D: 11.5, lean: 0.4, tilt: -0.42, x: -0.32, fov: FOV, fo: -0.6, ap: 0.34, ya: 0 };
+  const V = { frame: null, shapes: null, cam: CAM0, dim: 0, op: 1, mix: 0 };
+  let RP = 36;
+  const rel = (el, sr) => { const r = el.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; };
+  // окно на сцене: панель → стеклянный квадрат под заголовком «пути» → круг и квадрат расходятся (как «двойное стекло»)
+  function stage() {
+    const sr = cv.getBoundingClientRect(), Hs = Math.max(1, sr.height), Ws = sr.width;
+    const P = rel(box, sr), GR = rel(glass, sr), pr = pth.getBoundingClientRect(), I = pin.getBoundingClientRect();
+    const a = cl((sr.bottom - pr.top) / Hs), y1 = Math.max(0, sr.top - pr.top) / Hs, out = cl((sr.bottom - I.top) / (Hs * 0.7));
+    const k = eio(a);
+    V.mix = k;
+    const w = lr(P, GR, k), rad = ease(RP, GR.w * 0.24, k), s = eio(cl((y1 - 0.3) / 0.55)), e = cl((y1 - 0.85) / 0.5), q = s + e * 0.7;
+    const cx = w.x + w.w / 2, cy = w.y + w.h / 2, c1 = w.w * ease(1, 0.8, s), c2 = w.w * ease(1, 0.64, s), hw = w.h / w.w;
+    V.shapes = [
+      { x: cx - w.w * 0.31 * q - c1 / 2, y: cy - w.h * 0.05 * q - c1 * hw / 2, w: c1, h: c1 * hw, rt: ease(rad / w.w, 0.5, s) * c1, rb: ease(rad / w.w, 0.5, s) * c1 },
+      { x: cx + w.w * 0.31 * q - c2 / 2, y: cy + w.h * 0.05 * q - c2 * hw / 2, w: c2, h: c2 * hw, rt: rad * c2 / w.w, rb: rad * c2 / w.w },
+    ];
+    const s1 = V.shapes[0];
+    V.frame = lr(w, { x: s1.x - s1.w * 0.1, y: s1.y - s1.h * 0.1, w: s1.w * 1.2, h: s1.h * 1.2 }, s);
+    V.dim = 0.42 * k - 0.12 * s; V.op = (1 - out) * (1 - e);
+    V.cam = CAM0;
+    const n = x => Math.round(x * 10) / 10;
+    cv.style.clipPath = 'path(\'' + V.shapes.map(o => {
+      const { x, y, w, h } = o, t = Math.min(o.rt, w / 2, h / 2), b = Math.min(o.rb, w / 2, h / 2);
+      return `M${n(x + t)} ${n(y)}H${n(x + w - t)}A${n(t)} ${n(t)} 0 0 1 ${n(x + w)} ${n(y + t)}V${n(y + h - b)}A${n(b)} ${n(b)} 0 0 1 ${n(x + w - b)} ${n(y + h)}H${n(x + b)}A${n(b)} ${n(b)} 0 0 1 ${n(x)} ${n(y + h - b)}V${n(y + t)}A${n(t)} ${n(t)} 0 0 1 ${n(x + t)} ${n(y)}Z`;
+    }).join('') + '\')';
+    cv.style.opacity = String(Math.round(cl(V.op) * 1000) / 1000);
+    const bb = V.shapes.reduce((m, o) => [Math.min(m[0], o.x), Math.min(m[1], o.y), Math.max(m[2], o.x + o.w), Math.max(m[3], o.y + o.h)], [1e9, 1e9, -1e9, -1e9]);
+    return V.op > 0.004 && bb[2] > 0 && bb[0] < Ws && bb[3] > 0 && bb[1] < Hs ? bb : null;
+  }
   function update(dt) {
     const r = sec.getBoundingClientRect(), vh = window.innerHeight || 1;
     const prog = Math.min(1, Math.max(0, (vh - r.top) / (r.height + vh)));
@@ -330,25 +369,30 @@ void main() {
     const cls = ['k-doc', 'k-lab', 'k-care', 'k-reh'], k = cls.findIndex(c => side.classList.contains(c));
     const g = Math.max(0, k), yt = focusY(g);
     st.y = st.y === null ? yt : ease(st.y, yt, 1 - Math.exp(-dt * 2.6));
-    for (let i = 0; i < 4; i++) st.act[i] = ease(st.act[i], i === g ? (k < 0 ? 0.7 : 1) : 0, 1 - Math.exp(-dt * 3.2));
+    for (let i = 0; i < 4; i++) st.act[i] = ease(st.act[i], ease(i === g ? (k < 0 ? 0.7 : 1) : 0, 0.5, V.mix), 1 - Math.exp(-dt * 3.2));
     st.spin += dt * 0.11;
   }
-  function draw() {
+  function draw(bb) {
     size();
-    const fb = G.fb, asp = W / H, D = 11.5, tilt = -0.42, lean = 0.4;
-    const spin = st.spin + st.prog * Math.PI * 2.2;
-    const proj = persp(FOV, asp, 0.1, FAR), px = 2 * Math.tan(FOV / 2) / H;
-    const sway = Math.sin(T * 0.23) * 0.06, bob = Math.cos(T * 0.19) * 0.05;
-    const base = mul(tr(-0.32 + sway, bob, -D), mul(rot(0, lean), rot(2, tilt)));
-    const mv = mul(base, mul(rot(1, spin), tr(0, -st.y, 0)));
-    const pm = mul(base, mul(rot(1, spin * 0.3), tr(0, -st.y * 0.55 + Y0 * 0.45 * 0, 0)));
-    const inv = rigidInv(mv), focus = D - 0.6, ap = 0.34;
+    const fb = G.fb, kx = W / CW, ky = H / CH, F = V.frame || { x: 0, y: 0, w: CW, h: CH }, cam = V.cam;
+    const fw = F.w * kx, fh = F.h * ky, fx = F.x * kx, fy = H - (F.y + F.h) * ky;
+    const spin = st.spin + st.prog * Math.PI * 2.2, D = cam.D;
+    const off = id(); off[0] = fw / W; off[5] = fh / H; off[12] = 2 * (fx + fw / 2) / W - 1; off[13] = 2 * (fy + fh / 2) / H - 1;
+    const proj = mul(off, persp(cam.fov, fw / fh, 0.1, FAR)), px = 2 * Math.tan(cam.fov / 2) / fh;
+    const sway = Math.sin(T * 0.23) * 0.06, bob = Math.cos(T * 0.19) * 0.05, yy = st.y + cam.ya;
+    const base = mul(tr(cam.x + sway, bob, -D), mul(rot(0, cam.lean), rot(2, cam.tilt)));
+    const mv = mul(base, mul(rot(1, spin), tr(0, -yy, 0)));
+    const pm = mul(base, mul(rot(1, spin * 0.3), tr(0, -yy * 0.55, 0)));
+    const inv = rigidInv(mv), focus = D + cam.fo, ap = cam.ap, win = [fx, fy, fw, fh];
     const bg = C.deep, sky = mixc(C.mint, C.on, 0.35).map(x => x * 1.1), key = [1.05, 1.02, 0.96], rimc = C.mint.map(x => x * 1.05);
+    const sc = bb ? [Math.max(0, Math.floor((bb[0] - 24) * kx)), Math.max(0, Math.floor(H - (bb[3] + 24) * ky)), Math.ceil((bb[2] - bb[0] + 48) * kx), Math.ceil((bb[3] - bb[1] + 48) * ky)] : null;
+    const scis = on => { if (sc && on) { gl.enable(gl.SCISSOR_TEST); gl.scissor(sc[0], sc[1], sc[2], sc[3]); } else gl.disable(gl.SCISSOR_TEST); };
 
+    scis(true);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.ms.f); gl.viewport(0, 0, W, H);
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-    gl.useProgram(G.bg.p); gl.uniform3fv(G.bg.u.u_bg, C.night); gl.uniform3fv(G.bg.u.u_bg2, mixc(C.deep2, C.deep, 0.25)); gl.uniform3fv(G.bg.u.u_glow, C.mint); gl.uniform2f(G.bg.u.u_res, W, H);
+    gl.useProgram(G.bg.p); gl.uniform3fv(G.bg.u.u_bg, C.night); gl.uniform3fv(G.bg.u.u_bg2, mixc(C.deep2, C.deep, 0.25)); gl.uniform3fv(G.bg.u.u_glow, C.mint); gl.uniform4fv(G.bg.u.u_win, win);
     gl.bindVertexArray(G.vFull); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true); gl.clearBufferfv(gl.DEPTH, 0, [1]);   // маска глубины должна быть открыта до очистки
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
@@ -372,6 +416,7 @@ void main() {
       gl.readBuffer(gl.COLOR_ATTACHMENT0 + i); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, r.f); gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
       gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     }
+    scis(false);
     gl.bindVertexArray(G.vFull);
     const pass = (pg, to, w, h, set) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, w, h); gl.useProgram(pg.p); set(pg.u); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     const bind = (u, name, unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], unit); };
@@ -385,36 +430,55 @@ void main() {
     blur(fb.q0, fb.q1, fb.qw, fb.qh, 1.6); blur(fb.q0, fb.q1, fb.qw, fb.qh, 2.4);
     pass(G.bright, fb.g0, fb.qw, fb.qh, u => { bind(u, 'u_s', 0, fb.r0.t); gl.uniform2f(u.u_ts, 1 / W, 1 / H); });
     blur(fb.g0, fb.g1, fb.qw, fb.qh, 1.4); blur(fb.g0, fb.g1, fb.qw, fb.qh, 2.6);
+    scis(true);
     pass(G.comp, null, W, H, u => {
       bind(u, 'u_s', 0, fb.r0.t); bind(u, 'u_z', 1, fb.r1.t); bind(u, 'u_h', 2, fb.h0.t); bind(u, 'u_q', 3, fb.q0.t); bind(u, 'u_g', 4, fb.g0.t);
-      gl.uniform1f(u.u_far, FAR); gl.uniform1f(u.u_focus, focus); gl.uniform1f(u.u_ap, ap); gl.uniform1f(u.u_t, T); gl.uniform1f(u.u_glow, 0.6); gl.uniform2f(u.u_res, W, H);
+      gl.uniform1f(u.u_far, FAR); gl.uniform1f(u.u_focus, focus); gl.uniform1f(u.u_ap, ap); gl.uniform1f(u.u_t, T); gl.uniform1f(u.u_glow, 0.6); gl.uniform4fv(u.u_win, win); gl.uniform1f(u.u_dim, V.dim);
     });
+    scis(false);
     gl.bindVertexArray(null);
   }
 
   // ---- цикл: только пока блок на экране и вкладка видна; медленный компьютер — меньше пикселей ----
+  const seen = new Set();
+  const wide = () => stageOk && html.classList.contains('v14-wide');
+  const isVis = () => seen.has(box) || (wide() && seen.has(pth));
+  const drop = () => {
+    if (raf) cancelAnimationFrame(raf); raf = 0; G = null; gl = null; W = H = 0; shown = false;
+    html.classList.remove('v14-stage-on'); box.classList.remove('is-on'); cv.style.opacity = ''; cv.style.clipPath = '';
+  };
   const loop = now => {
-    raf = 0; if (!vis || document.hidden || lost) return;
+    raf = 0; vis = isVis(); if (!vis || document.hidden || lost || dead) return;
+    const want = wide() ? scv : pcv;
+    if (want !== cv) { drop(); cv = want; boot(); if (!G) return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; T += dt;
-    try { update(dt); draw(); } catch (e) { stop(); return; }
-    if (!shown) { shown = true; box.classList.add('is-on'); }
+    try {
+      update(dt);
+      if (cv === scv) { const bb = stage(); if (bb) draw(bb); }
+      else { V.frame = null; V.shapes = null; V.cam = CAM0; V.dim = 0; V.mix = 0; draw(null); }
+    } catch (e) { stop(); return; }
+    if (!shown) { shown = true; if (cv === scv) html.classList.add('v14-stage-on'); else box.classList.add('is-on'); }
     if (dt > 0.026) slow++; if (++frames % 45 === 0) { if (slow > 30 && scale > 0.55) { scale *= 0.8; } slow = 0; }
     raf = requestAnimationFrame(loop);
   };
-  const go = () => { if (!raf && vis && !document.hidden && !lost && !dead && G) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; lost = true; dead = true; box.classList.remove('is-on'); cv.style.display = 'none'; };
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (raf) cancelAnimationFrame(raf); raf = 0; lost = true; G = null; W = H = 0; });
-  cv.addEventListener('webglcontextrestored', () => { if (++tries > 1) { stop(); return; } try { init(); lost = false; go(); } catch (e) { stop(); } });
+  const go = () => { if (!raf && isVis() && !document.hidden && !lost && !dead && G) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; lost = true; dead = true; html.classList.remove('v14-stage-on'); box.classList.remove('is-on'); cv.style.display = 'none'; };
+  for (const c of stageOk ? [pcv, scv] : [pcv]) {
+    c.addEventListener('webglcontextlost', e => { if (e.target !== cv) return; e.preventDefault(); if (raf) cancelAnimationFrame(raf); raf = 0; lost = true; G = null; W = H = 0; });
+    c.addEventListener('webglcontextrestored', e => { if (e.target !== cv) return; if (++tries > 1) { stop(); return; } try { init(); lost = false; go(); } catch (x) { stop(); } });
+  }
   // WebGL поднимаем при первом показе блока, а не при загрузке страницы; после второй потери контекста — только картинка
   let tries = 0;
   const boot = () => {
     if (G || dead) return;
+    if (!gl) { cv = wide() ? scv : pcv; RP = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 36; }
     try {
       gl = gl || cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
       if (!gl) { dead = true; return; }
       init();
     } catch (e) { stop(); }
   };
-  new IntersectionObserver(es => { vis = es.some(x => x.isIntersecting); if (vis) boot(); go(); }, { rootMargin: '160px 0px' }).observe(box);
+  const io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)); vis = isVis(); if (vis) boot(); go(); }, { rootMargin: '160px 0px' });
+  io.observe(box); if (stageOk) io.observe(pth);
   document.addEventListener('visibilitychange', go);
 })();

@@ -108,7 +108,7 @@ test('версия 14: v14.css прячет только под классами
   assert.ok(!/position:\s*fixed/.test(css), 'position: fixed');
   for (const m of css.matchAll(/z-index:\s*(\d+)/g)) assert.ok(+m[1] < 40, `z-index ${m[1]}`);
   // декор (aria-hidden в разметке) можно убирать где угодно
-  const DECOR = /v14-(bubbles|dots|what__wipe|dna|tile|frame|foot__mark|know__shape|pillar__ic)/;
+  const DECOR = /v14-(bubbles|dots|what__wipe|dna|stage|tile|frame|foot__mark|know__shape|pillar__ic)/;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim(), body = m[2];
     if (/^(from|to|[\d.%, ]+)$/.test(sel) || sel.startsWith('@')) continue;
@@ -131,7 +131,10 @@ test('версия 14: scroll.js только двигает — без сети
   for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'location', 'setAttribute']) assert.ok(!s.includes(bad), `scroll.js: ${bad}`);
   // модель ДНК: только свой холст — без сети, хранилища, вставки HTML, чтения пикселей и сведений о видеокарте
   const dna = srcf('js/v14dna.js');
-  for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location', 'setAttribute', 'createElement', 'append(', 'window[', 'document[', 'globalThis', 'Reflect.', 'postMessage', 'Worker', 'Image(', '.src', 'open(', 'navigator.', 'readPixels', 'toDataURL', 'toBlob', 'WEBGL_debug_renderer_info', 'gsap', 'ScrollTrigger']) assert.ok(!dna.includes(bad), `v14dna.js: ${bad}`);
+  for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location', 'setAttribute', 'createElement', 'append(', 'window[', 'document[', 'globalThis', 'Reflect.', 'postMessage', 'Worker', 'Image(', '.src', 'open(', 'navigator.', 'readPixels', 'toDataURL', 'toBlob', 'WEBGL_debug_renderer_info', 'gsap', 'ScrollTrigger', 'URLSearchParams', 'referrer', 'window.name', "addEventListener('message'", 'dna-']) assert.ok(!dna.includes(bad), `v14dna.js: ${bad}`);
+  // сцена пишет только числа: clip-path и прозрачность собираются из округлённых координат, не из строк страницы
+  assert.ok(!/\.(textContent|innerText|getAttribute|dataset|className)\b/.test(dna), 'не читает строки со страницы');
+  assert.deepEqual([...new Set([...dna.matchAll(/\.style\.([a-zA-Z]+)\s*=/g)].map(m => m[1]))].sort(), ['clipPath', 'display', 'opacity'], 'меняет только clip-path, прозрачность и скрытие холста');
   assert.match(dna, /if \(!html\.classList\.contains\('v13-move'\)/, 'без движения модель не запускается');
   assert.match(dna, /failIfMajorPerformanceCaveat: true/, 'без видеокарты — только картинка');
   assert.match(dna, /'webglcontextlost'[^\n]+preventDefault/, 'потеря контекста');
@@ -192,7 +195,12 @@ test('версия 14: главная — круги, тёмный блок, п�
   const side = svc.slice(svc.indexOf('<div class="v14-pillars__side" aria-hidden="true">'));
   assert.ok(side.length < svc.length, 'боковая колонка скрыта от чтения с экрана');
   assert.match(side, /<div class="v14-dna">\s*<img class="v14-dna__img" src="\.\.\/img\/v14-dna-800\.webp" srcset="\.\.\/img\/v14-dna-800\.webp 800w, \.\.\/img\/v14-dna-1200\.webp 1200w" [^>]*alt="" loading="lazy"[^>]*>\s*<canvas class="v14-dna__c"><\/canvas>\s*<div class="v14-dots">(<i><\/i>){4}<\/div>/);
-  assert.equal((h.match(/<canvas\b/g) || []).length, 1, 'холст один');
+  assert.equal((h.match(/<canvas\b/g) || []).length, 2, 'холст панели и холст сцены');
+  // сцена: декор, лежит в обёртке «услуги + путь» до секций, сама не ловит нажатия (CSS), содержимое секций выше неё
+  assert.match(h, /<div class="v14-flow">\s*<div class="v14-stage" aria-hidden="true"><canvas class="v14-stage__c"><\/canvas><\/div>\s*<section class="v13-sec v13-pale v14-pillars[^"]*" id="uslugi"[\s\S]*?<section class="v13-sec v13-deep v14-path[^"]*" id="put"[\s\S]*?<\/section>\s*<\/div>/);
+  const c14 = srcf('css/v14.css');
+  assert.match(c14, /\.v14-wide \.v14-stage \{[^}]*z-index: 3;[^}]*pointer-events: none;/);
+  assert.match(c14, /\.v14-wide \.v14-flow \.v13-wrap \{ position: relative; z-index: 4; \}/, 'ссылки и текст над сценой');
   // путь: пять шагов по порядку, шаги консультации — со страницы психиатра-нарколога
   const put = sec(h, 'id="put"');
   assert.equal((put.match(/<p class="v14-path__n" aria-hidden="true">0\d<\/p>/g) || []).length, 5);
