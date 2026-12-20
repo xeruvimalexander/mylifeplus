@@ -53,7 +53,7 @@
     const stage = $('.v13-stage', scene), mark = $('.v13-motto__p', scene), hero = $('.v13-hero', scene);
     const A = $('.v13-motto__a', scene), B = $('.v13-motto__b', scene), low = $('.v13-hero__low', scene);
     const L = $$('.v13-layer', scene).map(l => ({ l, img: $('.v13-layer__img img', l), red: $('.v13-layer__red', l), inner: $('.v13-layer__in', l),
-      words: split($('.v13-layer__h', l)), rest: $$('.v13-layer__p, .v13-acts, .v13-layer__n', l) }));
+      words: split($('.v13-layer__h', l)), rest: $$('.v13-layer__p, .v13-docs, .v13-acts, .v13-layer__n', l) }));
     const I = { k: introDone ? 1 : 0 };
     let G = null, last = 0;
     const measure = () => { const r = stage.getBoundingClientRect(), q = mark.getBoundingClientRect();
@@ -113,7 +113,7 @@
   // телефон и низкий экран: четыре фото идут блоками, каждое открывается плюсом, когда доходит до экрана
   const flowScene = scene => {
     $$('.v13-layer', scene).forEach(l => {
-      const box = $('.v13-layer__img', l), img = box && $('img', box), w = split($('.v13-layer__h', l)), rest = $$('.v13-layer__p, .v13-acts, .v13-layer__n', l);
+      const box = $('.v13-layer__img', l), img = box && $('img', box), w = split($('.v13-layer__h', l)), rest = $$('.v13-layer__p, .v13-docs, .v13-acts, .v13-layer__n', l);
       const shown = box && box.getClientRects().length && getComputedStyle(box).display !== 'none';
       g.set(w, { yPercent: 115 }); g.set(rest, { y: 26, autoAlpha: 0 });
       if (shown) { g.set(box, { '--s': 7, '--t': 2.4 }); g.set(img, { scale: 1.3 }); }
@@ -228,21 +228,45 @@
       undo.push(kinEl, img);
     }
 
-    // Услуги: на широком экране карточки едут влево, пока секция прилипла под шапкой
+    // Услуги: на широком экране карточки едут влево, пока секция прилипла под шапкой, потом слетаются в таблицу выбора 4 × 3
     const svcEl = $('.v13-svc');
     if (svcEl && wide) {
-      const view = $('.v13-svc__view', svcEl), track = $('.v13-svc__track', svcEl);
-      let dist = 0, st = null;
-      const size = () => { const cs = getComputedStyle(view), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+      const view = $('.v13-svc__view', svcEl), track = $('.v13-svc__track', svcEl), lis = $$('li', track);
+      let dist = 0, hold = 0, st = null, grid = false;
+      // FLIP: запомнить, где карточки сейчас, переложить ленту в таблицу (или обратно) и долететь с прежних мест
+      const setGrid = (on, fly, tx = dist) => {
+        if (on === grid) return;
+        grid = on;
+        const was = fly ? lis.map(li => li.getBoundingClientRect()) : null;
+        g.killTweensOf(lis); g.set(lis, { x: 0, y: 0 });
+        svcEl.classList.toggle('is-grid', on);
+        track.style.transform = on ? '' : `translateX(${(-tx).toFixed(1)}px)`;
+        if (!was) return;
+        lis.forEach((li, i) => {
+          const r = li.getBoundingClientRect();
+          g.fromTo(li, { x: was[i].left - r.left, y: was[i].top - r.top },
+            { x: 0, y: 0, duration: .8, ease: 'expo.inOut', delay: (on ? i : lis.length - 1 - i) * .025, overwrite: true });
+        });
+      };
+      const size = () => {
+        const g0 = grid; setGrid(false, false);
+        const cs = getComputedStyle(view), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
         dist = Math.max(0, Math.round(track.scrollWidth + pl + pr - view.clientWidth));
-        svcEl.style.height = `${Math.round(innerHeight - headH() + dist)}px`; };
+        hold = Math.round(innerHeight * .7);
+        svcEl.style.height = `${Math.round(innerHeight - headH() + dist + hold)}px`;
+        setGrid(g0, false); };
       size();
-      st = ST.create({ trigger: svcEl, start: at, end: () => `+=${dist}`, invalidateOnRefresh: true, onRefreshInit: size,
-        onUpdate: self => { track.style.transform = `translateX(${(-self.progress * dist).toFixed(1)}px)`; } });
+      st = ST.create({ trigger: svcEl, start: at, end: () => `+=${dist + hold}`, invalidateOnRefresh: true, onRefreshInit: size,
+        onUpdate: self => {
+          const y = self.progress * (dist + hold), on = y > dist + 40, tx = Math.min(y, dist);
+          if (on !== grid) setGrid(on, true, tx);
+          else if (!on) track.style.transform = `translateX(${(-tx).toFixed(1)}px)`;
+        } });
+      undo.push(() => { g.killTweensOf(lis); svcEl.classList.remove('is-grid'); }, ...lis);
       // клавиатура: карточка, до которой дошёл Tab, должна быть на экране — страница прыгает к ней сразу, без плавности
       const onFocus = e => {
         const li = e.target.closest && e.target.closest('li');
-        if (!li || !st || !e.target.matches(':focus-visible')) return;
+        if (!li || !st || grid || !e.target.matches(':focus-visible')) return;
         const cs = getComputedStyle(view), pl = parseFloat(cs.paddingLeft) || 0;
         const want = clamp((li.offsetLeft + li.offsetWidth / 2 - (view.clientWidth / 2 - pl)) / (dist || 1)) * dist;
         const y = Math.round(st.start + want);

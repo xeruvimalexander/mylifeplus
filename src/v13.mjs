@@ -99,15 +99,17 @@ const LAYERS = [
   ['steps', 'Шаг за шагом', 'Детокс в дневном стационаре, потом девять месяцев реабилитации рядом с людьми, которые прошли этот путь сами.'],
   ['beach', 'Новая жизнь', 'Семья, работа, планы — то, ради чего всё это.'],
 ];
-const layer = (S, [k, h, p], i) => `<div class="v13-layer v13-layer--${i + 1}">
+const DOCS = ['narkolog', 'psiholog', 'terapevt', 'gepatolog'];
+const docs = R => `<ul class="v13-docs">${map(DOCS, s => `<li><a href="${svc(s, R)}">${icon(s)}<span>${t(SERVICES[s][0])}</span></a></li>`)}</ul>`;
+const layer = (S, R, [k, h, p], i) => `<div class="v13-layer v13-layer--${i + 1}">
         <div class="v13-layer__img">${pic(S, k, '100vw', { eager: i === 0 })}<span class="v13-layer__red" aria-hidden="true"></span></div>
         <div class="v13-wrap v13-layer__in">
           <h2 class="v13-layer__h v13-split">${t(h)}</h2>
-          <p class="v13-layer__p">${t(p)}</p>${i === LAYERS.length - 1 ? `\n          ${acts()}` : ''}
+          <p class="v13-layer__p">${t(p)}</p>${i === 0 ? `\n          ${docs(R)}` : ''}${i === LAYERS.length - 1 ? `\n          ${acts()}` : ''}
           <p class="v13-layer__n" aria-hidden="true">0${i + 1} / 0${LAYERS.length}</p>
         </div>
       </div>`;
-const scene = S => `<section class="v13-scene x-noanim" aria-labelledby="h">
+const scene = (S, R) => `<section class="v13-scene x-noanim" aria-labelledby="h">
     <div class="v13-stage">
       <div class="v13-wrap v13-hero">
         <p class="v13-motto v13-intro"><span class="v13-motto__a">my life</span> <span class="v13-motto__p">${PLUS}</span> <span class="v13-motto__b">начинается</span></p>
@@ -125,22 +127,22 @@ const scene = S => `<section class="v13-scene x-noanim" aria-labelledby="h">
       </div>
     </div>
     <div class="v13-story">
-      ${LAYERS.map((l, i) => layer(S, l, i)).join('\n      ')}
+      ${LAYERS.map((l, i) => layer(S, R, l, i)).join('\n      ')}
     </div>
   </section>`;
 
 // ===== после сцены: день в сообществе, фраза, девять месяцев плюсами, цифры карточками, близкие, услуги дорожкой =====
 // Один день в сообществе: слова из описания первых трёх месяцев (content.mjs, PATH), без часов. Светящаяся лента под ними
 // заполняется слева направо по ходу прокрутки (scroll.js). Цвета ленты — в v13.css (stop-color), в разметке только классы.
-const DAY = [['Утром', 'зарядка'], ['Днём', 'группы'], ['Потом', 'работа по дому'], ['Вечером', 'разговоры']];
+const DAY = [['Первый шаг', 'звонок или заявка'], ['Потом', 'консультация психиатра-нарколога'], ['Если нужно', 'детокс в дневном стационаре'], ['Девять месяцев', 'реабилитация'], ['Дальше', 'семья, работа, планы']];
 const RIB = 'M-40 250 C 140 120, 300 110, 460 190 S 760 300, 920 210 S 1220 90, 1380 170 S 1560 260, 1640 220';
 const ribbon = cls => `<svg class="v13-rib ${cls}" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="${cls}-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0"/><stop offset=".32"/><stop offset=".58"/><stop offset=".8"/><stop offset="1"/></linearGradient></defs><path d="${RIB}" stroke="url(#${cls}-g)"/></svg>`;
 const day = () => `<section class="v13-day x-noanim" aria-labelledby="day-h">
     <div class="v13-day__pin">
       <div class="v13-wrap v13-day__in">
         <div class="v13-day__head">
-          <h2 id="day-h" class="v13-split">Один день в сообществе</h2>
-          <p class="v13-rise">${t(`Первые три месяца: ${C.PATH[1][1].charAt(0).toLowerCase()}${C.PATH[1][1].slice(1)}`)}</p>
+          <h2 id="day-h" class="v13-split">От первого звонка до новой жизни</h2>
+          <p class="v13-rise">Ко всем специалистам записывает один администратор. Без вашего согласия ничего не начнётся.</p>
         </div>
         <ol class="v13-day__cols">${map(DAY, ([w, x]) => `<li><span>${t(w)}</span><b>${t(x)}</b></li>`)}</ol>
       </div>
@@ -198,7 +200,7 @@ const kin = (R, S) => `<section class="v13-kin x-noanim" aria-labelledby="kin-h"
   </section>`;
 
 // С чем вы пришли: на широком экране карточки едут вбок, пока страница прокручивается; на телефоне листаются пальцем
-const card = (R, s) => `<li><a href="${svc(s, R)}"><span class="v13-card__ic">${icon(s)}</span><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span class="v13-card__t">${t(C.PAGES[s].say)}</span>` : ''}<span class="v13-card__go">Подробнее${GO}</span></a></li>`;
+const card = (R, s) => `<li><a href="${svc(s, R)}"><span class="v13-card__ic">${icon(s)}</span><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span class="v13-card__t">${t(C.PAGES[s].say)}</span>` : ''}<span class="v13-card__go"><span>Подробнее</span>${GO}</span></a></li>`;
 const svcs = R => `<section class="v13-svc x-noanim" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v13-svc__pin">
       <div class="v13-wrap">${head('uslugi-h', 'С чем вы пришли?', `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.`)}</div>
@@ -347,7 +349,7 @@ const more = (R, skip) => `<section class="v13-sec v13-white v13-menu x-noanim" 
   </section>`;
 
 // главная версии 13
-export const home13 = (R = '', S = '../') => `${scene(S)}
+export const home13 = (R = '', S = '../') => `${scene(S, R)}
   ${day()}
   ${say()}
   ${weeks(R, S)}
