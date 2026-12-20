@@ -98,6 +98,14 @@ test('версия 13: фото — свои файлы, пустой alt, ав�
     for (const m of s.matchAll(/<img\b[^>]*>/g)) {
       const own = m[0].match(/\ssrc="(?:\.\.\/)+img\/([a-z-]+\.svg)"/)?.[1];
       if (own) { assert.ok(EXTRA_IMG[own] && m[0].includes(` alt="${EXTRA_IMG[own]}"`), `${f}: ${m[0].slice(0, 80)}`); continue; }
+      // портреты команды: фото центра (те же, что в версиях 3, 7 и 10), подпись с именем рядом, alt пустой
+      const crew = m[0].match(/\ssrc="(?:\.\.\/)+img\/((?:doc|team)-[a-z-]+)\.webp"/)?.[1];
+      if (crew) {
+        const ok = Object.entries(PEOPLE).find(([id, p]) => (p.img ?? `team-${id}`) === crew);
+        assert.ok(ok && / alt=""/.test(m[0]) && m[0].includes(`img/${crew}-300.webp 300w`), `${f}: портрет ${crew}`);
+        for (const x of [crew, `${crew}-300`]) assert.ok(fs.existsSync(new URL(`../img/${x}.webp`, d)), `${f}: нет файла ${x}`);
+        continue;
+      }
       const k = m[0].match(/\ssrc="(?:\.\.\/)+img\/(?:v13-([a-z]+)-\d+|([a-z]+)-1600)\.webp"/);
       assert.ok(k, `${f}: чужая картинка ${m[0].slice(0, 80)}`);
       assert.match(m[0], /\salt=""/, `${f}: alt`);
@@ -260,4 +268,11 @@ test('версия 13: подстраницы в новом виде — фот�
     assert.equal((s.match(/id="([^"]+)"/g) || []).length, new Set(s.match(/id="([^"]+)"/g)).size, `${f}: id не повторяются`);
   }
   for (const id of Object.keys(PEOPLE)) { const s = read(`komanda/${id}/index.html`); assert.ok(s.indexOf('v13-when') < s.indexOf('id="komanda"'), id); }
+});
+test('версия 13: команда — портреты всех, кроме открытой страницы, каждый ведёт на свою страницу', () => {
+  const crew = s => { const i = s.indexOf('class="v13-crew"'); return s.slice(i, s.indexOf('</ul>', i)); };
+  const ids = s => [...crew(s).matchAll(/<li><a href="(?:\.\.\/)*komanda\/([a-z-]+)\/"><img /g)].map(m => m[1]);
+  assert.deepEqual(ids(h).sort(), Object.keys(PEOPLE).sort());
+  for (const id of Object.keys(PEOPLE)) { const x = ids(read(`komanda/${id}/index.html`)); assert.equal(x.length, 9, id); assert.ok(!x.includes(id), id); }
+  assert.ok(!/всех[^<]*личным опытом|Врачи[^<.]*—\s*люди с личным опытом/.test(h), 'личный опыт выздоровления — только про равных консультантов');
 });

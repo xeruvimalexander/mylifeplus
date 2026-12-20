@@ -23,7 +23,7 @@ const PLUS = '<svg class="v13-plus" viewBox="-50 -50 100 100" aria-hidden="true"
 const SAFE = /^[a-z0-9-]+$/, DIGITS = /^\+?\d+$/;
 const safe = (s, re = SAFE) => { if (!re.test(s)) throw new Error(`v13: недопустимое значение «${s}»`); return s; };
 for (const k of [...Object.keys(SERVICES), ...Object.keys(C.PEOPLE)]) safe(k);
-for (const p of Object.values(C.PEOPLE)) safe(p.to);
+for (const [id, p] of Object.entries(C.PEOPLE)) { safe(p.to); safe(p.img ?? `team-${id}`); }
 safe(F.tel, DIGITS); safe(F.deskTel, DIGITS);
 
 const svc = (s, R) => s === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${s}/`;
@@ -254,10 +254,13 @@ const fears = () => `<section class="v13-sec v13-deep v13-fears x-noanim" aria-l
   </section>`;
 
 const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
-const team = (R, skip = '') => `<section class="v13-sec v13-pale v13-team x-noanim" id="komanda" aria-labelledby="komanda-h">
-    <div class="v13-wrap v13-team__in">
-      ${head('komanda-h', skip ? 'Вся команда' : 'Команда центра', 'Врачи, психологи и равные консультанты — люди с личным опытом выздоровления.')}
-      <ul class="v13-team__list">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li class="v13-rise"><a href="${who(id, R)}"><b>${t(p.name)}</b><span>${t(p.role)}</span>${GO}</a></li>`; })}</ul>
+// Команда: портреты зигзагом в три дорожки; при прокрутке каждый проявляется из размытия и поднимается (фото те же, что в версиях 3, 7 и 10)
+const face = (S, id) => { const p = C.PEOPLE[id], f = safe(p.img ?? `team-${id}`), [w, h] = p.img ? [645, 860] : [395, 690];
+  return `<img src="${S}img/${f}.webp" srcset="${S}img/${f}-300.webp 300w, ${S}img/${f}.webp ${w}w" sizes="(max-width: 899px) 46vw, 360px" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`; };
+const team = (R, S, skip = '') => `<section class="v13-sec v13-pale v13-team x-noanim" id="komanda" aria-labelledby="komanda-h">
+    <div class="v13-wrap">
+      <div class="v13-team__head">${head('komanda-h', skip ? 'Вся команда' : 'Команда центра', 'Врачи, психологи, социальные работники и равные консультанты. Равные консультанты — люди с личным опытом выздоровления.')}</div>
+      <ul class="v13-crew">${map(ORDER.filter(id => id !== skip), id => { const p = C.PEOPLE[id]; return `<li><a href="${who(id, R)}">${face(S, id)}<span class="v13-crew__t"><b>${t(p.name)}</b><span>${t(p.role)}</span></span></a></li>`; })}</ul>
     </div>
   </section>`;
 
@@ -347,7 +350,7 @@ export const home13 = (R = '', S = '../') => `${scene(S, R)}
   ${svcs(R)}
   ${check()}
   ${fears()}
-  ${team(R)}
+  ${team(R, S)}
   ${ask()}
   ${zapis()}`;
 const HOME_PICS = [...LAYERS.map(([k]) => k), 'road', 'trees'];
@@ -377,7 +380,7 @@ export function member13(id, R, S) {
   const p = C.PEOPLE[id], [where, to] = SERVICES[p.to];
   return `${top({ S, h1: t(p.name), role: t(p.role), lead: t(p.say), act: `Записаться ${to}`, actHref: `${svc(p.to, R)}#zapis`, mark: p.to })}
   ${when('does-h', 'Чем поможет', `Первый разговор ни к чему не обязывает. Направление: <a class="v13-link" href="${svc(p.to, R)}">${t(where)}</a>.`, p.does)}
-  ${team(R, id)}`;
+  ${team(R, S, id)}`;
 }
 // какие фото v13 стоят на странице: их авторы идут в подвал
 export const photosOf = ({ home = false, mark = '' } = {}) => home ? HOME_PICS : [SUBPIC[mark], ...(mark === 'reabilitaciya' ? ['road'] : [])].filter(k => PICS[k]);
