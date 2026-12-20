@@ -317,12 +317,12 @@ html{font-size:93.75%}:root{--h2:1.6rem;--sec:44px}h1{font-size:2.1rem}h3{font-s
 .a3 .get{flex-direction:row;align-items:center}
 .a3 .get p{color:var(--ink)}
 .a3 .get .qr{box-shadow:0 0 0 1px var(--fog)}
-.a3-stage{position:relative;height:clamp(560px,46vw,700px)}
-.a3-card{position:absolute;inset:22% 0 0;border-radius:28px;background:linear-gradient(160deg,#f6b48c 0%,#f4cfae 36%,#d6ece2 70%,#a6ded6 100%)}
+.a3-stage{position:relative;height:clamp(560px,46vw,700px);clip-path:inset(-50% -30% 0 -30%)}
+.a3-card{position:absolute;inset:22% 0 0;border-radius:28px;transform-origin:50% 100%;background:linear-gradient(160deg,#f6b48c 0%,#f4cfae 36%,#d6ece2 70%,#a6ded6 100%)}
 .a3-ph{position:absolute;font-size:clamp(12px,1.05vw,16px);width:15em;height:31em;
-  transform:translateY(calc(var(--p,0) * var(--dy))) rotate(calc(var(--r) + var(--p,0) * var(--dr)))}
-.a3-ph--a{--r:22deg;--dy:-56px;--dr:5deg;left:16%;top:0}
-.a3-ph--b{--r:10deg;--dy:34px;--dr:-4deg;left:49%;top:30%}
+  transform:translateY(calc(var(--p,0) * var(--dy) + (1 - var(--q,1)) * var(--ry))) rotate(calc(var(--r) + var(--p,0) * var(--dr) + (1 - var(--q,1)) * var(--rr)))}
+.a3-ph--a{--r:22deg;--dy:-56px;--dr:5deg;--ry:22em;--rr:-18deg;left:16%;top:0}
+.a3-ph--b{--r:10deg;--dy:34px;--dr:-4deg;--ry:30em;--rr:14deg;left:49%;top:30%}
 .a3-ph__in{width:100%;height:100%;padding:.55em;border-radius:2.5em;background:#16302f;box-shadow:0 2.4em 3em -2em rgba(6,48,47,.55),inset 0 0 0 .12em #4f6f6d}
 .a3-scr{position:relative;height:100%;overflow:hidden;border-radius:2em;padding:3.1em 1em 0}
 .a3-scr::before{content:"";position:absolute;top:.7em;left:50%;width:5em;height:1.4em;margin-left:-2.5em;border-radius:1em;background:#16302f}
@@ -338,15 +338,22 @@ html{font-size:93.75%}:root{--h2:1.6rem;--sec:44px}h1{font-size:2.1rem}h3{font-s
 .a3-day{margin:.9em 0 0;font:600 1.6em/1.1 Head,Comm,sans-serif}
 .a3-scr--plan li{display:grid;grid-template-columns:1.3em minmax(0,1fr);gap:.7em;align-items:center;padding:.8em;border-radius:1em;background:#fff;box-shadow:0 0 0 1px var(--fog);font-size:.82em;line-height:1.3}
 .a3-scr--plan i{width:1.3em;height:1.3em;border-radius:50%;box-shadow:inset 0 0 0 .14em var(--sea)}
-.a3-scr--plan .done i{background:var(--teal) linear-gradient(transparent,transparent);box-shadow:none;position:relative}
-.a3-scr--plan .done i::after{content:"";position:absolute;left:.42em;top:.22em;width:.32em;height:.62em;border:solid #fff;border-width:0 .14em .14em 0;transform:rotate(45deg)}
+.a3-scr--plan i{position:relative}
+.a3-scr--plan .done i{background:var(--teal);box-shadow:none}
+.a3-scr--plan i::after{content:"";position:absolute;left:.42em;top:.22em;width:.32em;height:.62em;border:solid #fff;border-width:0 .14em .14em 0;transform:rotate(45deg)}
 .a3-scr--plan .done b{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--sea)}
 .a3-scr--plan time{display:block;font-size:.88em;color:var(--mute)}
 /* вход: один раз, только transform и opacity */
-.a3-ph__in,.a3-card,.a3-text{transition:transform 1100ms cubic-bezier(.23,1,.32,1),opacity 600ms ease-out}
-.a3-ph--b .a3-ph__in{transition-delay:140ms}
-.a3-wait:not(.a3-in) .a3-ph__in{opacity:0;transform:translate(-3em,9em) rotate(-12deg)}
-.a3-wait:not(.a3-in) .a3-card{opacity:0;transform:scale(.97)}
+.a3-card,.a3-text{transition:opacity 600ms ease-out,transform 900ms cubic-bezier(.23,1,.32,1)}
+.a3-wait:not(.a3-in) .a3-card{opacity:0}
+.a3-scrub .a3-card{transform:scale(calc(.9 + .1 * var(--q,1)))}
+/* по ходу прокрутки: часы идут, уведомления приходят по одному, пункты плана отмечаются */
+.a3-clock{display:grid}.a3-clock span{grid-area:1/1;opacity:0;transition:opacity 300ms ease-out}.a3-clock span.on{opacity:1}
+.a3-scrub .a3-scr--lock li{opacity:0;transform:translateY(-1.4em) scale(.94);transition:transform 550ms cubic-bezier(.23,1,.32,1),opacity 300ms ease-out}
+.a3-scrub .a3-scr--lock li.on{opacity:1;transform:none}
+.a3-scr--plan i,.a3-scr--plan b{transition:background-color 300ms ease-out,box-shadow 300ms ease-out,color 300ms ease-out}
+.a3-scr--plan i::after{transition:opacity 250ms ease-out}
+.a3-scr--plan li:not(.done) i::after{opacity:0}
 .a3-wait:not(.a3-in) .a3-text{opacity:0;transform:translateY(18px)}
 @media (max-width:1023px){
   .a3{grid-template-columns:minmax(0,1fr)}
@@ -356,5 +363,5 @@ html{font-size:93.75%}:root{--h2:1.6rem;--sec:44px}h1{font-size:2.1rem}h3{font-s
   .a3-ph--a{left:10%}.a3-ph--b{left:47%}
 }
 @media (max-width:560px){.a3 .get{flex-direction:row;gap:14px}.a3 .get .qr{width:104px;height:104px}}
-@media (prefers-reduced-motion:reduce){.a3-ph{transform:rotate(var(--r))}.a3-ph__in,.a3-card,.a3-text{transition:none}}
+@media (prefers-reduced-motion:reduce){.a3-ph{transform:rotate(var(--r))}.a3-card,.a3-text{transition:none}}
 .a3-ask{position:absolute;left:1em;right:1em;bottom:1.6em;margin:0;padding:.85em;border-radius:2em;background:var(--teal-t);color:#fff;text-align:center;font-weight:700;font-size:.85em}
