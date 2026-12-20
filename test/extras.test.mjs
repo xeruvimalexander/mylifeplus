@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import { csp } from '../src/pages.mjs';
 const d = new URL('../docs/', import.meta.url), read = f => fs.readFileSync(new URL(f, d), 'utf8');
 const all = fs.readdirSync(d, { recursive: true }).map(f => String(f).replaceAll(String.fromCharCode(92), '/')).filter(f => f.endsWith('.html'));
-const MAPS = { v7: 'map-cuza-night.svg', v10: 'map-cuza.svg', v12: 'map-cuza.svg', v13: 'map-cuza.svg' };
+const MAPS = { v7: 'map-cuza-night.svg', v10: 'map-cuza.svg', v13: 'map-cuza.svg' };
 
 test('главная — выбор версий: 112 и «Скрыть сайт» первыми, без меню разделов, CSP на месте', () => {
   const s = read('index.html'), body = s.slice(s.indexOf('<body'));
@@ -12,12 +12,12 @@ test('главная — выбор версий: 112 и «Скрыть сайт
   const sos = body.indexOf('href="tel:112"'), exit = body.indexOf('class="exit"'), main = body.indexOf('<main');
   assert.ok(sos > 0 && exit > sos && exit < main, '112 и «Скрыть сайт» до содержимого');
   assert.ok(!/<nav class="nav"|<details class="menu"/.test(s), 'без меню разделов');
-  for (const v of ['v3', 'v7', 'v10', 'v12', 'v13']) assert.ok(s.includes(`<a href="${v}/"><b>`), v);
+  for (const v of ['v3', 'v7', 'v10', 'v13']) assert.ok(s.includes(`<a href="${v}/"><b>`), v);
   assert.ok(!s.includes('href="v6/"'), 'версии 6 нет в списке');
 });
-test('версий 4, 5, 6, 8 и 9 нет, и на них никто не ссылается', () => {
-  for (const v of ['v4', 'v5', 'v6', 'v8', 'v9']) assert.ok(!fs.existsSync(new URL(`${v}/`, d)), `docs/${v}`);
-  for (const f of all) assert.ok(!/href="(\.\.\/)*v[45689]\//.test(read(f)), `${f}: ссылка на удалённую версию`);
+test('версий 4, 5, 6, 8, 9, 11 и 12 нет, и на них никто не ссылается', () => {
+  for (const v of ['v4', 'v5', 'v6', 'v8', 'v9', 'v11', 'v12']) assert.ok(!fs.existsSync(new URL(`${v}/`, d)), `docs/${v}`);
+  for (const f of all) assert.ok(!/href="(\.\.\/)*v([45689]|1[12])\//.test(read(f)), `${f}: ссылка на удалённую версию`);
 });
 test('общие страницы версии 3 ведут меню и логотип в /v3/', () => {
   for (const f of ['uslugi/narkolog/index.html', 'reabilitaciya/index.html', 'komanda/mironov/index.html']) {
@@ -27,7 +27,7 @@ test('общие страницы версии 3 ведут меню и лого
   }
 });
 test('версии 7 и 10: на каждой странице реклама приложения и «Как нас найти» со своей картой', () => {
-  for (const v of ['v7', 'v10', 'v12', 'v13']) for (const f of all.filter(x => x.startsWith(`${v}/`))) {
+  for (const v of ['v7', 'v10', 'v13']) for (const f of all.filter(x => x.startsWith(`${v}/`))) {
     const s = read(f);
     // в версии 13 вместо общей рекламы — телефоны версии 3 (проверяет test/v13.test.mjs)
     if (v !== 'v13') assert.equal((s.match(/class="x-sec x-app"/g) || []).length, 1, `${f}: приложение`);

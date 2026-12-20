@@ -4,7 +4,6 @@ import { layout, home3, chooser, service, rehab, member, notFound, FAVICON } fro
 import { recolor } from './src/extras.mjs';
 import { page7, shell7, service7, rehab7, member7 } from './src/v7.mjs';
 import { page10, shell10, service10, rehab10, member10 } from './src/v10.mjs';
-import { page12, shell12, service12, rehab12, member12 } from './src/v12.mjs';
 import { page13, shell13, service13, rehab13, member13, photosOf } from './src/v13.mjs';
 import { PAGES, PEOPLE } from './src/content.mjs'; import { SERVICES, FACTS } from './src/js/facts.js';
 
@@ -55,17 +54,6 @@ for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolo
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell10({ v, w: w10, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab10(R, S) : service10(s, R, S) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell10({ v, w: w10, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member10(id, R, S), zapisHref: `${to}#zapis` })); } }
-// версия 12: «Отказ», свои стили, шрифт Manrope, head.js (ранний «Быстрый выход») и wave.js (волна при прокрутке); общий site.js
-{ const v12 = p => out(`v12/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v12(f)), { recursive: true }); fs.writeFileSync(v12(f), s); };
-  for (const f of fs.readdirSync(src('v12fonts')).filter(f => f.endsWith('.woff2'))) put(`fonts/${f}`, fs.readFileSync(src(`v12fonts/${f}`)));
-  const css12 = `${fs.readFileSync(src('css/v12.css'), 'utf8')}\n${extras}`, head12 = fs.readFileSync(src('js/v12head.js'), 'utf8'), wave12 = fs.readFileSync(src('js/v12wave.js'), 'utf8');
-  put('v12.css', css12); put('head.js', head12); put('wave.js', wave12);
-  const w12 = crypto.createHash('sha1').update(css12 + head12 + wave12).digest('hex').slice(0, 8);
-  put('index.html', page12({ v, w: w12 }));
-  for (const s of Object.keys(PAGES)) { const r = s === 'reabilitaciya', R = r ? '../' : '../../', S = `${R}../`;
-    put(`${r ? s : `uslugi/${s}`}/index.html`, shell12({ v, w: w12, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab12(R) : service12(s, R) })); }
-  for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
-    put(`komanda/${id}/index.html`, shell12({ v, w: w12, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member12(id, R), zapisHref: `${to}#zapis` })); } }
 // версия 13: «Плюс», свои стили, шрифт Commissioner из общих docs/fonts, head.js (ранний «Быстрый выход»), GSAP + ScrollTrigger + Lenis
 // (файлы из src/v13vendor без изменений) и scroll.js (сцена с плюсом и появление блоков); общий site.js
 { const v13 = p => out(`v13/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v13(f)), { recursive: true }); fs.writeFileSync(v13(f), s); };
@@ -78,6 +66,6 @@ for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolo
     put(`${r ? s : `uslugi/${s}`}/index.html`, shell13({ v, w: w13, R, S, title: `${SERVICES[s][0]} в Кишинёве, центр MyLife+`, desc: `${PAGES[s].lead} Телефон ${FACTS.phone}.`, body: r ? rehab13(R, S) : service13(s, R, S), photos: photosOf({ mark: s }) })); }
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell13({ v, w: w13, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member13(id, R, S), photos: photosOf({ mark: p.to }), zapisHref: `${to}#zapis` })); } }
-// версии 4, 5, 6, 8, 9 и 11 удалены по просьбе пользователя
+// версии 4, 5, 6, 8, 9, 11 и 12 удалены по просьбе пользователя
 page('404.html', { root: BASE, home: BASE, title: 'Такой страницы нет', desc: 'MyLife+ в Кишинёве', body: notFound(BASE) });
 console.log('docs', v, fs.readdirSync(out(''), { recursive: true }).filter(f => fs.statSync(out(f)).isFile()).length, 'files');

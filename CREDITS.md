@@ -27,7 +27,6 @@
 
 Версия 9: 3D-сцена на three.js r170 (three@0.170.0, лицензия MIT, © 2010-2024 three.js authors), файл three.module.min.js из npm-пакета без изменений в `src/v9vendor/`. Шрифты Literata (TypeTogether) и Commissioner (Kostas Bartsokas), SIL Open Font License 1.1, файлы из пакетов @fontsource-variable 5.3.0 в `src/v9fonts/`.
 Версия 10: шрифт Geologica (Monokrom), SIL Open Font License 1.1, файлы из npm-пакета @fontsource/geologica 5.3.1 в `src/v10fonts/` (текст лицензии там же, OFL.txt).
-Версия 12: шрифт Manrope (Mikhail Sharanda), SIL Open Font License 1.1, файлы из npm-пакета @fontsource/manrope 5.2.8 в `src/v12fonts/` (текст лицензии там же, OFL.txt). Рисунки предметов и волна первого экрана нарисованы для сайта.
 
 ## Версия 13
 
