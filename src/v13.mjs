@@ -137,14 +137,15 @@ const scene = (S, R) => `<section class="v13-scene x-noanim" aria-labelledby="h"
 const DAY = [['Первый шаг', 'звонок или заявка'], ['Потом', 'консультация психиатра-нарколога'], ['Если нужно', 'детокс в дневном стационаре'], ['Девять месяцев', 'реабилитация'], ['Дальше', 'семья, работа, планы']];
 const RIB = 'M-40 250 C 140 120, 300 110, 460 190 S 760 300, 920 210 S 1220 90, 1380 170 S 1560 260, 1640 220';
 const ribbon = cls => `<svg class="v13-rib ${cls}" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="${cls}-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0"/><stop offset=".32"/><stop offset=".58"/><stop offset=".8"/><stop offset="1"/></linearGradient></defs><path d="${RIB}" stroke="url(#${cls}-g)"/></svg>`;
-const day = () => `<section class="v13-day x-noanim" aria-labelledby="day-h">
+// пункты: [подпись, главное] или [подпись, главное, пояснение]; весь текст проходит через t()
+const day = ({ id = 'day-h', h = 'От первого звонка до новой жизни', lead = 'Ко всем специалистам записывает один администратор. Без вашего согласия ничего не начнётся.', items = DAY } = {}) => `<section class="v13-day v13-day--${items.length} x-noanim" aria-labelledby="${id}">
     <div class="v13-day__pin">
       <div class="v13-wrap v13-day__in">
         <div class="v13-day__head">
-          <h2 id="day-h" class="v13-split">От первого звонка до новой жизни</h2>
-          <p class="v13-rise">Ко всем специалистам записывает один администратор. Без вашего согласия ничего не начнётся.</p>
+          <h2 id="${id}" class="v13-split">${t(h)}</h2>
+          <p class="v13-rise">${t(lead)}</p>
         </div>
-        <ol class="v13-day__cols">${map(DAY, ([w, x]) => `<li><span>${t(w)}</span><b>${t(x)}</b></li>`)}</ol>
+        <ol class="v13-day__cols">${map(items, ([w, x, more]) => `<li><span>${t(w)}</span><b>${t(x)}</b>${more ? `<p>${t(more)}</p>` : ''}</li>`)}</ol>
       </div>
       <div class="v13-day__rib">${ribbon('v13-rib--base')}<div class="v13-day__win"><div class="v13-day__lit">${ribbon('v13-rib--lit')}</div></div></div>
     </div>
@@ -201,17 +202,13 @@ const kin = (R, S) => `<section class="v13-kin x-noanim" aria-labelledby="kin-h"
 
 // С чем вы пришли: на широком экране карточки едут вбок, пока страница прокручивается; на телефоне листаются пальцем
 const card = (R, s) => `<li><a href="${svc(s, R)}"><span class="v13-card__ic">${icon(s)}</span><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span class="v13-card__t">${t(C.PAGES[s].say)}</span>` : ''}<span class="v13-card__go"><span>Подробнее</span>${GO}</span></a></li>`;
-const svcs = R => `<section class="v13-svc x-noanim" id="uslugi" aria-labelledby="uslugi-h">
+const svcs = (R, { skip = '', id = 'uslugi', h = 'С чем вы пришли?', lead = `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.` } = {}) => `<section class="v13-svc x-noanim" id="${id}" aria-labelledby="${id}-h">
     <div class="v13-svc__pin">
-      <div class="v13-wrap">${head('uslugi-h', 'С чем вы пришли?', `Выберите направление — откроется страница о том, как проходит приём. Ко всем специалистам записывает один администратор: ${tel()}.`)}</div>
-      <div class="v13-svc__view"><ul class="v13-svc__track">${map(Object.keys(SERVICES), s => card(R, s))}</ul></div>
+      <div class="v13-wrap">${head(`${id}-h`, h, lead)}</div>
+      <div class="v13-svc__view"><ul class="v13-svc__track">${map(Object.keys(SERVICES).filter(s => s !== skip), s => card(R, s))}</ul></div>
     </div>
   </section>`;
 
-// строки направлений на подстраницах
-const rows = (R, skip = '') => `<ul class="v13-rows">${map(Object.keys(SERVICES).filter(s => s !== skip), s => `<li class="v13-rise"><a href="${svc(s, R)}"><span class="v13-rows__ic">${icon(s)}</span><span class="v13-rows__t"><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span>${t(C.PAGES[s].say)}</span>` : ''}</span>${GO}</a></li>`)}</ul>`;
-
-// Приложение: два телефона из версии 3 (экраны нарисованы кодом, движение — app3.js из общего site.js)
 const STORES = [['https://apps.apple.com/md/app/mylife/id6479359654', 'app-store', 'Загрузить в App Store'], ['https://play.google.com/store/apps/details?id=md.com.patientcabinetsi', 'google-play', 'Скачать в Google Play']];
 const NOTE_IC = { pill: C.ICONS.pill, chat: C.ICONS.chat, cam: C.ICONS.cam };
 const phones = S => { const N = C.NOTES.slice(0, 3); return `<section class="v13-sec v13-pale v13-app a3 x-noanim" id="prilozhenie" aria-labelledby="app-h">
@@ -309,44 +306,36 @@ const zapis = (pick = '') => `<section class="v13-sec v13-white v13-zapis x-noan
 
 // ===== подстраницы: текст слева, справа окно-плюс с фото направления (вырастает из маленького красного плюса) =====
 const urgent = u => u ? `<p class="v13-urgent v13-intro">${t(u[0])} <a href="tel:${safe(u[1], DIGITS)}">${t(u[2])}</a></p>` : '';
+// шапка подстраницы: фото на всю ширину в скруглённой рамке, текст поверх затемнения (на телефоне — под фото); фото открывается плюсом
 const top = ({ S, h1, lead, act, actHref = '#zapis', mark, role = '', note = '' }) => {
-  const k = SUBPIC[mark], img = PICS[k] ? pic(S, k, '(max-width: 899px) 78vw, 42vw', { eager: true }) : oldPic(S, k, '(max-width: 899px) 78vw, 42vw');
+  const k = SUBPIC[mark], img = PICS[k] ? pic(S, k, '(max-width: 899px) 100vw, 98vw', { eager: true }) : oldPic(S, k, '(max-width: 899px) 100vw, 98vw');
   return `<section class="v13-sub x-noanim" aria-labelledby="h">
-    <div class="v13-wrap v13-sub__in">
-      <div class="v13-sub__text">
+    <div class="v13-cover">
+      <div class="v13-cover__img" aria-hidden="true">${img}</div>
+      <div class="v13-wrap v13-cover__in">
         <h1 id="h" class="v13-intro v13-split">${h1}</h1>${role ? `\n        <p class="v13-role v13-intro">${role}</p>` : ''}
         <p class="v13-lead v13-intro">${lead}</p>${note}
         <div class="v13-intro">${acts(actHref, act)}
         <p class="v13-sos">Экстренная ситуация — <a href="tel:112">112</a></p></div>
       </div>
-      <div class="v13-win v13-win--sub v13-intro" aria-hidden="true">${img}<span class="v13-win__red"></span></div>
     </div>
   </section>`;
 };
-const said = (list, h) => `<section class="v13-sec v13-pale v13-said x-noanim" aria-labelledby="said-h">
-    <div class="v13-wrap v13-split2">
-      ${head('said-h', h, 'Так обычно начинают разговор. Если узнали себя или близкого, этого достаточно, чтобы позвонить.')}
-      <ul class="v13-said__list">${map(list, x => `<li class="v13-rise">${PLUS}<span>${t(x)}</span></li>`)}</ul>
+// крупные фразы: загораются по одной, пока страница прокручивается; без движения видны сразу все
+const when = (id, h, lead, list) => `<section class="v13-sec v13-white v13-when x-noanim" aria-labelledby="${id}">
+    <div class="v13-wrap v13-when__in">
+      ${head(id, h, lead)}
+      <ul class="v13-when__list">${map(list, x => `<li>${PLUS}<span>${t(x)}</span></li>`)}</ul>
     </div>
   </section>`;
-const steps = list => `<section class="v13-sec v13-white v13-steps x-noanim" aria-labelledby="steps-h">
-    <div class="v13-wrap">
-      ${head('steps-h', 'Как это проходит', 'Без вашего согласия ничего не начнётся.')}
-      <ol class="v13-steps__list">${map(list, ([a, b], i) => `<li class="v13-rise"><span class="v13-steps__n" aria-hidden="true">${i + 1}</span><h3>${t(a)}</h3><p>${t(b)}</p></li>`)}</ol>
-    </div>
-  </section>`;
+const SAID = 'Так обычно начинают разговор. Если узнали себя или близкого, этого достаточно, чтобы позвонить.';
 const faqSec = list => `<section class="v13-sec v13-pale v13-faqsec x-noanim" aria-labelledby="faq-h">
     <div class="v13-wrap v13-split2">
       ${head('faq-h', 'Частые вопросы', `Не нашли свой вопрос — позвоните ${tel()}.`)}
       ${qa(list)}
     </div>
   </section>`;
-const more = (R, skip) => `<section class="v13-sec v13-white v13-menu x-noanim" aria-labelledby="more-h">
-    <div class="v13-wrap">
-      ${head('more-h', 'Что ещё есть в центре', `Если понадобится другой специалист, записывает тот же администратор: ${tel()}.`)}
-      ${rows(R, skip)}
-    </div>
-  </section>`;
+const more = (R, skip) => svcs(R, { skip, id: 'more', h: 'Что ещё есть в центре', lead: `Если понадобится другой специалист, записывает тот же администратор: ${tel()}.` });
 
 // главная версии 13
 export const home13 = (R = '', S = '../') => `${scene(S, R)}
@@ -366,8 +355,8 @@ const HOME_PICS = [...LAYERS.map(([k]) => k), 'road', 'trees'];
 export function service13(slug, R, S) {
   const p = C.PAGES[slug], [name, to] = SERVICES[slug];
   return `${top({ S, h1: t(name), lead: t(p.lead), act: `Записаться ${to}`, note: urgent(p.urgent), mark: slug })}
-  ${said(p.when, 'С чем приходят')}
-  ${steps(p.steps)}
+  ${when('said-h', 'С чем приходят', SAID, p.when)}
+  ${day({ id: 'steps-h', h: 'Как это проходит', lead: 'Без вашего согласия ничего не начнётся.', items: p.steps.map(([a, b], i) => [`Шаг ${i + 1}`, a, b]) })}
   ${faqSec(p.faq)}
   ${zapis(slug)}
   ${more(R, slug)}`;
@@ -378,7 +367,7 @@ export function rehab13(R, S) {
   return `${top({ S, h1: 'Реабилитация', lead: t(p.lead), act: 'Записаться на встречу', mark: 'reabilitaciya' })}
   ${day()}
   ${weeks(R, S, false)}
-  ${said(p.when, 'С чем приходят')}
+  ${when('said-h', 'С чем приходят', SAID, p.when)}
   ${faqSec(p.faq)}
   ${zapis('reabilitaciya')}
   ${more(R, 'reabilitaciya')}`;
@@ -387,12 +376,7 @@ export function rehab13(R, S) {
 export function member13(id, R, S) {
   const p = C.PEOPLE[id], [where, to] = SERVICES[p.to];
   return `${top({ S, h1: t(p.name), role: t(p.role), lead: t(p.say), act: `Записаться ${to}`, actHref: `${svc(p.to, R)}#zapis`, mark: p.to })}
-  <section class="v13-sec v13-pale v13-said x-noanim" aria-labelledby="does-h">
-    <div class="v13-wrap v13-split2">
-      ${head('does-h', 'Чем поможет', `Первый разговор ни к чему не обязывает. Направление: <a class="v13-link" href="${svc(p.to, R)}">${t(where)}</a>.`)}
-      <ul class="v13-said__list">${map(p.does, x => `<li class="v13-rise">${PLUS}<span>${t(x)}</span></li>`)}</ul>
-    </div>
-  </section>
+  ${when('does-h', 'Чем поможет', `Первый разговор ни к чему не обязывает. Направление: <a class="v13-link" href="${svc(p.to, R)}">${t(where)}</a>.`, p.does)}
   ${team(R, id)}`;
 }
 // какие фото v13 стоят на странице: их авторы идут в подвал

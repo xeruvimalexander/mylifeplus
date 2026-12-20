@@ -3,7 +3,8 @@
 // Ни сети, ни хранилища, ни вставки разметки: заголовки делятся на слова через createElement и textContent (Trusted Types).
 // При «уменьшить движение» или без библиотек ничего не делает: страница стоит в покое, как без скриптов.
 // Широкий экран: первый экран закреплён, плюс из девиза растёт и открывает четыре фото. Телефон: без закрепления, фото блоками.
-// Дальше: лента дня, фраза по словам, плюсы девяти месяцев по этапам, фото для близких раскрывается, услуги едут вбок.
+// Дальше: лента дня, фраза по словам, плюсы девяти месяцев по этапам, фото для близких раскрывается, услуги едут вбок и собираются в таблицу.
+// Подстраницы: фото в шапке открывается плюсом, крупные фразы загораются по одной, шаги идут по ленте, услуги — той же таблицей.
 (() => {
   const html = document.documentElement, g = window.gsap, ST = window.ScrollTrigger;
   if (!g || !ST || !html.classList.contains('v13-move')) { html.classList.remove('v13-move'); return; }
@@ -140,7 +141,19 @@
   }
   const h1 = $('h1.v13-split');
   if (h1) tl.fromTo(split(h1), { yPercent: 115 }, { yPercent: 0, stagger: .05 }, .3);
-  tl.fromTo($$('.v13-lead.v13-intro, .v13-role.v13-intro, .v13-urgent, .v13-hero__act, .v13-sub__text > div.v13-intro'), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: .08 }, .5);
+  tl.fromTo($$('.v13-lead.v13-intro, .v13-role.v13-intro, .v13-urgent, .v13-hero__act, .v13-cover__in > div.v13-intro'), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: .08 }, .5);
+  // шапка подстраницы: фото открывается плюсом из центра — сначала растут лучи, потом плюс заполняет рамку
+  const cover = $('.v13-cover__img');
+  if (cover && cover.getClientRects().length) {
+    const I = { k: 0 }, draw = () => {
+      const r = cover.getBoundingClientRect(), big = Math.hypot(r.width, r.height), k = I.k;
+      if (k >= 1) { cover.style.clipPath = 'none'; return; }
+      cover.style.clipPath = plus(r.width / 2, r.height / 2, 28 + (big - 28) * eio(seg(k, 0, .7)), 9 + (big - 9) * eio(seg(k, .3, 1)));
+    };
+    draw();
+    tl.to(I, { k: 1, duration: 1.7, ease: 'none', onUpdate: draw, onComplete: draw }, .1)
+      .fromTo($('img', cover), { scale: 1.2 }, { scale: 1, duration: 2.2 }, .4);
+  }
   $$('.v13-win').forEach(w => {
     if (!w.getClientRects().length) return;
     tl.fromTo(w, { scale: .16, rotation: -90 }, { scale: 1, rotation: 0, duration: 1.6, ease: 'expo.inOut' }, .15)
@@ -184,6 +197,18 @@
     const wide = ctx.conditions.wide, undo = [];
     if (wide) html.classList.add('v13-wide');
     const at = () => `top ${headH()}px`;
+
+    // Крупные фразы: каждая загорается, когда доходит до нижней трети экрана, и гаснет при прокрутке назад
+    const whenLis = $$('.v13-when__list li');
+    whenLis.forEach(li => ST.create({ trigger: li, start: 'top 74%', onEnter: () => li.classList.add('on'), onLeaveBack: () => li.classList.remove('on') }));
+    undo.push(() => whenLis.forEach(li => li.classList.remove('on')));
+
+    // Шапка подстраницы на широком экране: фото отстаёт от прокрутки (только внутри своей рамки)
+    const coverImg = $('.v13-cover__img img');
+    if (coverImg && wide) {
+      ST.create({ trigger: '.v13-cover', start: 'top top', end: 'bottom top', onUpdate: self => g.set(coverImg, { yPercent: self.progress * 14 }) });
+      undo.push(() => g.set(coverImg, { yPercent: 0 }));
+    }
 
     // Один день: цветная лента открывается слева направо, подписи загораются, когда лента до них дошла
     const dayEl = $('.v13-day');

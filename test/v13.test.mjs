@@ -238,3 +238,26 @@ test('версия 13: шрифт Commissioner из общих файлов, wof
   for (const f of [...css.matchAll(/url\(\.\.\/fonts\/([a-z-]+\.woff2)\)/g)].map(m => m[1])) assert.equal(fs.readFileSync(new URL(`../docs/fonts/${f}`, import.meta.url)).subarray(0, 4).toString('latin1'), 'wOF2', f);
   assert.match(fs.readFileSync(new URL('../src/fonts/OFL.txt', import.meta.url), 'utf8'), /Commissioner/);
 });
+test('версия 13: подстраницы в новом виде — фото-шапка с 112, крупные фразы, шаги на ленте, таблица остальных услуг', () => {
+  const sec = (s, k) => { const i = s.indexOf(k); return s.slice(i, s.indexOf('</section>', i)); };
+  for (const f of pages.filter(f => f !== 'index.html')) {
+    const s = read(f), cover = sec(s, 'class="v13-sub');
+    assert.match(cover, /class="v13-cover__img" aria-hidden="true"/, `${f}: фото в шапке`);
+    assert.match(cover, /<p class="v13-sos">Экстренная\sситуация\s—\s<a href="tel:112">112<\/a><\/p>/, `${f}: 112 в шапке`);
+    assert.ok(!/class="[^"]*\b(v13-said|v13-steps|v13-rows|v13-win--sub)/.test(s), `${f}: остались старые блоки`);
+    const when = sec(s, 'class="v13-sec v13-white v13-when');
+    assert.ok(when.length > 0 && (when.match(/<li>/g) || []).length >= 3, `${f}: крупные фразы`);
+  }
+  for (const [slug, p] of Object.entries(PAGES)) {
+    const f = slug === 'reabilitaciya' ? 'reabilitaciya/index.html' : `uslugi/${slug}/index.html`, s = read(f);
+    const order = slug === 'reabilitaciya' ? ['class="v13-sub', 'class="v13-day', 'id="put"', 'v13-when', 'v13-faqsec', 'id="zapis"', 'id="more"', 'id="prilozhenie"'] : ['class="v13-sub', 'v13-when', 'class="v13-day v13-day--3', 'v13-faqsec', 'id="zapis"', 'id="more"', 'id="prilozhenie"'];
+    const at = order.map(k => s.indexOf(k));
+    assert.ok(at.every((x, i) => x > 0 && (!i || x > at[i - 1])), `${f}: порядок секций ${at}`);
+    if (p.steps) { const day = sec(s, 'class="v13-day'); assert.equal((day.match(/<li><span>Шаг \d<\/span><b>/g) || []).length, p.steps.length, `${f}: шаги`); }
+    const more = sec(s, 'id="more"');
+    assert.equal((more.match(/<li><a href="/g) || []).length, 11, `${f}: одиннадцать других направлений`);
+    assert.ok(!more.includes(slug === 'reabilitaciya' ? 'href="./"' : `uslugi/${slug}/"`) && !/\d+\s*(лей|lei|MDL|€)/i.test(more), `${f}: без себя и без цен`);
+    assert.equal((s.match(/id="([^"]+)"/g) || []).length, new Set(s.match(/id="([^"]+)"/g)).size, `${f}: id не повторяются`);
+  }
+  for (const id of Object.keys(PEOPLE)) { const s = read(`komanda/${id}/index.html`); assert.ok(s.indexOf('v13-when') < s.indexOf('id="komanda"'), id); }
+});
