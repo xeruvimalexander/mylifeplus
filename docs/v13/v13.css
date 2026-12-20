@@ -233,7 +233,7 @@ html.lenis { scroll-behavior: auto; }
 
 /* Близкие: фото на весь экран, текст на небе */
 .v13-kin { position: relative; background: var(--pale); }
-.v13-kin__box { position: relative; isolation: isolate; display: flex; min-height: 100svh; overflow: hidden; color: var(--white); }
+.v13-kin__box { position: relative; isolation: isolate; display: flex; min-height: 100svh; overflow: hidden; background: var(--deep); color: var(--white); }
 .v13-kin__img { position: absolute; inset: 0; z-index: -1; }
 .v13-kin__img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
 .v13-kin__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--scrim) 0%, var(--scrim) 30%, var(--scrim-0) 74%); }
