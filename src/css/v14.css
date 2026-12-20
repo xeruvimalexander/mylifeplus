@@ -115,20 +115,16 @@
 .v14-pillar a .v13-go { grid-column: 3; grid-row: 1 / span 2; color: var(--teal-ink); }
 .v14-pillar a:hover { background: var(--sea); }
 .v14-pillar a:hover .v13-go { transform: translateX(4px); }
-.v14-pillars__side { display: grid; justify-items: center; align-content: center; gap: var(--space-7); perspective: 1400px; }
-.v14-helix { position: relative; width: 340px; height: 480px; transform-style: preserve-3d; transform: rotateX(-14deg) rotateY(-20deg); }
-.v14-helix i { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 28%;
-  background: linear-gradient(150deg, var(--white), var(--sea)); box-shadow: inset 0 0 0 1px var(--glass-edge), 0 18px 36px -22px var(--glass-shade);
-  transform: rotateY(calc(var(--i) * 34deg)) translateZ(160px) translateY(calc((var(--i) - 5.5) * 34px)); transition: background-color var(--dur-3) var(--ease-out); }
-.v14-helix i:nth-child(1) { --i: 0; } .v14-helix i:nth-child(2) { --i: 1; } .v14-helix i:nth-child(3) { --i: 2; } .v14-helix i:nth-child(4) { --i: 3; }
-.v14-helix i:nth-child(5) { --i: 4; } .v14-helix i:nth-child(6) { --i: 5; } .v14-helix i:nth-child(7) { --i: 6; } .v14-helix i:nth-child(8) { --i: 7; }
-.v14-helix i:nth-child(9) { --i: 8; } .v14-helix i:nth-child(10) { --i: 9; } .v14-helix i:nth-child(11) { --i: 10; } .v14-helix i:nth-child(12) { --i: 11; }
-.v14-helix .v13-plus { width: 38%; height: 38%; fill: var(--teal); transition: fill var(--dur-3) var(--ease-out); }
-.v14-pillars__side:is(.k-doc) .v14-g-doc, .v14-pillars__side:is(.k-lab) .v14-g-lab, .v14-pillars__side:is(.k-care) .v14-g-care, .v14-pillars__side:is(.k-reh) .v14-g-reh { background: var(--deep); }
-.v14-pillars__side:is(.k-doc) .v14-g-doc .v13-plus, .v14-pillars__side:is(.k-lab) .v14-g-lab .v13-plus, .v14-pillars__side:is(.k-care) .v14-g-care .v13-plus, .v14-pillars__side:is(.k-reh) .v14-g-reh .v13-plus { fill: var(--red); }
-.v14-dots { display: flex; gap: var(--space-4); }
-.v14-dots i { width: 12px; height: 12px; border: 1.5px solid var(--teal-ink); border-radius: 30%; transform: rotate(45deg); transition: background-color var(--dur-2) var(--ease-out); }
-.k-doc .v14-dots i:nth-child(1), .k-lab .v14-dots i:nth-child(2), .k-care .v14-dots i:nth-child(3), .k-reh .v14-dots i:nth-child(4) { background: var(--teal-ink); }
+.v14-pillars__side { display: grid; justify-items: center; align-content: center; }
+/* модель ДНК: тёмная панель, под холстом WebGL — статичный кадр той же модели (без JS, без движения, без WebGL2) */
+.v14-dna { position: relative; width: 100%; max-width: 600px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-3); background: var(--night); isolation: isolate; }
+.v14-dna__img, .v14-dna__c { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.v14-dna__img { object-fit: cover; }
+.v14-dna__c { opacity: 0; transition: opacity var(--dur-3) var(--ease-out); }
+.v14-dna.is-on .v14-dna__c { opacity: 1; }
+.v14-dots { position: absolute; left: 50%; bottom: var(--space-5); display: flex; gap: var(--space-4); padding: 9px 14px; border-radius: 999px; background: var(--scrim); translate: -50% 0; }
+.v14-dots i { width: 10px; height: 10px; border: 1.5px solid var(--mint); border-radius: 30%; transform: rotate(45deg); transition: background-color var(--dur-2) var(--ease-out); }
+.k-doc .v14-dots i:nth-child(1), .k-lab .v14-dots i:nth-child(2), .k-care .v14-dots i:nth-child(3), .k-reh .v14-dots i:nth-child(4) { background: var(--mint); }
 
 /* ===== 5. путь ===== */
 .v14-path__top { display: grid; place-items: center; }
@@ -211,7 +207,8 @@
 .v14-wide .v14-know__item { grid-area: 1 / 1; }
 .v14-wide .v14-know__item + .v14-know__item { margin-top: 0; }
 .v14-wide .v14-pillar { min-height: 62svh; }
-.v14-wide .v14-pillars__side { position: sticky; top: var(--head); height: calc(100svh - var(--head)); }
+.v14-wide .v14-pillars__side { position: sticky; top: var(--head); height: calc(100svh - var(--head)); padding-block: var(--space-5); grid-template-rows: minmax(0, 1fr); align-content: stretch; align-items: center; }
+.v14-wide .v14-dna { width: auto; height: min(100%, 760px); max-width: 100%; }
 .v14-wide .v14-path__side { position: sticky; top: calc(var(--head) + 8svh); }
 .v14-wide .v14-path__list > li { min-height: 44svh; }
 .v14-wide .v14-path__list > li:not(.on) { opacity: .42; }
@@ -221,8 +218,6 @@
   .v14-wide .v14-what__nums { grid-column: auto; }
   .v14-wide .v14-what__nums ul { display: block; }
 }
-@media (max-height: 760px), (max-width: 1199px) { .v14-wide .v14-helix { scale: .8; } }
-@media (max-height: 640px) { .v14-wide .v14-helix { scale: .66; } }
 @media (max-height: 760px) {
   .v14-wide .v14-what__docs span { display: none; }
   .v14-wide .v14-what__docs a { padding-block: 12px; }
@@ -246,9 +241,8 @@
   .v14-what__nums li:first-child { grid-column: 1 / -1; }
   .v14-know__shape { top: 0; bottom: 46%; width: 86%; }
   .v14-know__pic { width: 78%; }
-  .v14-pillars__side { order: -1; height: 280px; gap: var(--space-4); }
-  .v14-helix { transform: rotateX(-14deg) rotateY(-20deg) scale(.5); }
-  .v14-dots { display: none; }
+  .v14-pillars__side { order: -1; }
+  .v14-dna { max-width: none; aspect-ratio: 1; }
   .v14-path__side { justify-self: center; width: 70%; }
   .v14-crew { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 }
@@ -281,7 +275,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v14-pillar a, .v14-pillar h3::before, .v14-helix i, .v14-helix .v13-plus, .v14-dots i, .v14-path__list > li, .v14-crew a, .v14-what__docs a { transition: none !important; }
+  .v14-pillar a, .v14-pillar h3::before, .v14-dots i, .v14-path__list > li, .v14-crew a, .v14-what__docs a { transition: none !important; }
 }
 @media print {
   .v14-hero__main, .v14-hero__two, .v14-hero__say, .v14-tile, .v14-what__text, .v14-what__nums, .v14-frame, .v14-know__item, .v14-know__pic img, .v14-crew__face, .v14-crew__face img, .v14-final__img, .v14-final__img img, .v14-path__list > li { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }

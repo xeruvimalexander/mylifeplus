@@ -37,9 +37,9 @@ test('версия 14: GSAP, Lenis и шрифт Literata — те самые ф
   for (const m of css.matchAll(/url\(([^)]+)\)/g)) assert.match(m[1], /^(\.\.\/fonts\/[a-z-]+\.woff2|fonts\/literata-(cyrillic|latin)-opsz-normal\.woff2|"data:image\/svg\+xml,[^"]+")$/, m[1].slice(0, 60));
   assert.match(fs.readFileSync(new URL('../CREDITS.md', import.meta.url), 'utf8'), /Версия 14[\s\S]*Literata[\s\S]*Open Font License/);
 });
-test('версия 14: head.js — тот же, что у версии 13; scroll.js — v13 и v14 подряд, без изменений', () => {
+test('версия 14: head.js — тот же, что у версии 13; scroll.js — v13, v14 и модель ДНК подряд, без изменений', () => {
   assert.equal(read('head.js'), srcf('js/v13head.js'));
-  assert.equal(read('scroll.js'), `${srcf('js/v13scroll.js')}\n${srcf('js/v14scroll.js')}`);
+  assert.equal(read('scroll.js'), `${srcf('js/v13scroll.js')}\n${srcf('js/v14scroll.js')}\n${srcf('js/v14dna.js')}`);
 });
 test('версия 14: guard.js первый, head.js до site.js, библиотеки и scroll.js последними, нет встроенных скриптов и стилей', () => {
   for (const f of pages) {
@@ -108,7 +108,7 @@ test('версия 14: v14.css прячет только под классами
   assert.ok(!/position:\s*fixed/.test(css), 'position: fixed');
   for (const m of css.matchAll(/z-index:\s*(\d+)/g)) assert.ok(+m[1] < 40, `z-index ${m[1]}`);
   // декор (aria-hidden в разметке) можно убирать где угодно
-  const DECOR = /v14-(bubbles|dots|what__wipe|helix|tile|frame|foot__mark|know__shape|pillar__ic)/;
+  const DECOR = /v14-(bubbles|dots|what__wipe|dna|tile|frame|foot__mark|know__shape|pillar__ic)/;
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim(), body = m[2];
     if (/^(from|to|[\d.%, ]+)$/.test(sel) || sel.startsWith('@')) continue;
@@ -129,6 +129,13 @@ test('версия 14: scroll.js только двигает — без сети
   const s = read('scroll.js'), v = srcf('js/v14scroll.js');
   for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location', 'markers', 'smoothKeyboard', 'setAttribute', 'createElement', 'append(']) assert.ok(!v.includes(bad), `v14scroll.js: ${bad}`);
   for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'location', 'setAttribute']) assert.ok(!s.includes(bad), `scroll.js: ${bad}`);
+  // модель ДНК: только свой холст — без сети, хранилища, вставки HTML, чтения пикселей и сведений о видеокарте
+  const dna = srcf('js/v14dna.js');
+  for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location', 'setAttribute', 'createElement', 'append(', 'window[', 'document[', 'globalThis', 'Reflect.', 'postMessage', 'Worker', 'Image(', '.src', 'open(', 'navigator.', 'readPixels', 'toDataURL', 'toBlob', 'WEBGL_debug_renderer_info', 'gsap', 'ScrollTrigger']) assert.ok(!dna.includes(bad), `v14dna.js: ${bad}`);
+  assert.match(dna, /if \(!html\.classList\.contains\('v13-move'\)/, 'без движения модель не запускается');
+  assert.match(dna, /failIfMajorPerformanceCaveat: true/, 'без видеокарты — только картинка');
+  assert.match(dna, /'webglcontextlost'[^\n]+preventDefault/, 'потеря контекста');
+  assert.ok(!/position:\s*fixed|zIndex/.test(dna), 'холст не поверх страницы');
   assert.match(v, /if \(!g \|\| !ST \|\| !html\.classList\.contains\('v13-move'\) \|\| !document\.body\.classList\.contains\('v14'\)\) return;/);
   const add = v.indexOf("html.classList.add('v14-wide')"), scenes = v.indexOf('finalScene(undo); html.classList.add');
   assert.ok(add > 0 && scenes > 0 && add > v.indexOf('heroScene(undo); whatScene(undo); knowScene(undo);'), 'класс после сцен');
@@ -140,7 +147,7 @@ test('версия 14: scroll.js только двигает — без сети
 // фото: только снимки v13 с автором в подвале, старые снимки направлений на подстраницах и портреты команды
 const EXTRA_IMG = { 'app-qr.svg': 'QR-код приложения MyLife+', 'app-store-ru.svg': 'Загрузить в App Store', 'google-play-ru.svg': 'Скачать в Google Play', 'map-cuza.svg': 'Карта: центр MyLife+ на бульваре Куза-Водэ 1/5, район Ботаника' };
 const OLD = ['psiholog', 'terapevt', 'gepatolog', 'detoks', 'kapelnicy'];
-const AUTHOR = { dawn: 'Caleb Riston', table: 'Wilfredor', steps: 'Basile Morin', beach: 'Ferdous', road: 'Vyacheslav Argenberg', fog: 'Thomas Bresson', hills: 'Caleb Riston', seed: 'Timothy A. Gonsalves', river: 'George Chernilevsky', trees: 'Dietmar Rabich', forest: 'Pudelek (Marcin Szala)' };
+const AUTHOR = { dawn: 'Caleb Riston', table: 'Wilfredor', steps: 'Basile Morin', beach: 'Ferdous', road: 'Vyacheslav Argenberg', fog: 'Thomas Bresson', hills: 'Caleb Riston', seed: 'Timothy A. Gonsalves', river: 'George Chernilevsky', trees: 'Dietmar Rabich', forest: 'Pudelek (Marcin Szala)', bloom: 'Holly Victoria Norval', pier: 'Dietmar Rabich', family: 'Andre Hunter' };
 test('версия 14: фото — свои файлы, пустой alt, автор и лицензия каждого снимка в подвале той же страницы', () => {
   for (const f of pages) {
     const s = read(f), foot = s.slice(s.indexOf('<footer')), used = new Set();
@@ -153,6 +160,7 @@ test('версия 14: фото — свои файлы, пустой alt, ав�
         assert.ok(ok && / alt=""/.test(m[0]) && m[0].includes(`img/${crew}-300.webp 300w`), `${f}: портрет ${crew}`);
         continue;
       }
+      if (/\ssrc="(?:\.\.\/)+img\/v14-dna-800\.webp"/.test(m[0])) { assert.ok(f === 'index.html' && / class="v14-dna__img"/.test(m[0]) && / alt=""/.test(m[0]) && s.slice(0, m.index).lastIndexOf('<div class="v14-dna">') > s.slice(0, m.index).lastIndexOf('</div>'), `${f}: кадр модели`); continue; }
       const k = m[0].match(/\ssrc="(?:\.\.\/)+img\/(?:v13-([a-z]+)-\d+|([a-z]+)-1600)\.webp"/);
       assert.ok(k, `${f}: чужая картинка ${m[0].slice(0, 80)}`);
       assert.match(m[0], /\salt=""/, `${f}: alt`);
@@ -180,8 +188,11 @@ test('версия 14: главная — круги, тёмный блок, п�
   const svc = sec(h, 'id="uslugi"');
   assert.equal((svc.match(/<li class="v14-pillar">/g) || []).length, 4);
   assert.equal((svc.match(/<li><a href="(uslugi\/[a-z]+|reabilitaciya)\/">/g) || []).length, Object.keys(SERVICES).length);
-  assert.equal((svc.match(/<i class="v14-g-(doc|lab|care|reh)">/g) || []).length, Object.keys(SERVICES).length, 'плюс спирали на каждое направление');
-  assert.match(svc, /<div class="v14-pillars__side" aria-hidden="true">/);
+  // сбоку — модель ДНК: декор (aria-hidden), холст из разметки, под ним статичный кадр, четыре метки групп
+  const side = svc.slice(svc.indexOf('<div class="v14-pillars__side" aria-hidden="true">'));
+  assert.ok(side.length < svc.length, 'боковая колонка скрыта от чтения с экрана');
+  assert.match(side, /<div class="v14-dna">\s*<img class="v14-dna__img" src="\.\.\/img\/v14-dna-800\.webp" srcset="\.\.\/img\/v14-dna-800\.webp 800w, \.\.\/img\/v14-dna-1200\.webp 1200w" [^>]*alt="" loading="lazy"[^>]*>\s*<canvas class="v14-dna__c"><\/canvas>\s*<div class="v14-dots">(<i><\/i>){4}<\/div>/);
+  assert.equal((h.match(/<canvas\b/g) || []).length, 1, 'холст один');
   // путь: пять шагов по порядку, шаги консультации — со страницы психиатра-нарколога
   const put = sec(h, 'id="put"');
   assert.equal((put.match(/<p class="v14-path__n" aria-hidden="true">0\d<\/p>/g) || []).length, 5);

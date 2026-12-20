@@ -69,3 +69,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 Шрифт Literata (TypeTogether, The Literata Project Authors), SIL Open Font License 1.1: файлы literata-cyrillic-opsz-normal.woff2 и literata-latin-opsz-normal.woff2 из npm-пакета @fontsource-variable/literata 5.3.0 без изменений в `src/v14fonts/`, текст лицензии там же (OFL.txt). SHA-256: a9054771acc03576b03c0f18daf6f4785dfd65f1427863d14610be7a647a4373 и 29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c.
 
 GSAP 3.15.1, ScrollTrigger и Lenis 1.3.32 — те же файлы, что у версии 13 (`src/v13vendor/`, лицензии выше). Фотографии — снимки версии 13 с Wikimedia Commons, авторы и лицензии указаны в подвале каждой страницы.
+
+Новые снимки главной версии 14 (Wikimedia Commons, обрезаны и сжаты в WebP без метаданных скриптом tools/v14photos.mjs):
+
+- `v13-bloom-*.webp` — «Dandelion sunset (14292205986)», Holly Victoria Norval, CC BY 2.0: https://commons.wikimedia.org/wiki/File:Dandelion_sunset_(14292205986).jpg
+- `v13-pier-*.webp` — «Münster, Aasee, Pier -- 2020 -- 9215-7», Dietmar Rabich, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Aasee,_Pier_--_2020_--_9215-7.jpg
+- `v13-family-*.webp` — «Family standing by lake (Unsplash)», Andre Hunter, CC0: https://commons.wikimedia.org/wiki/File:Family_standing_by_lake_(Unsplash).jpg
+
+Модель ДНК в блоке услуг (`src/js/v14dna.js`) нарисована кодом: своя программа на WebGL2 без библиотек, без чужих текстур, моделей и файлов освещения; цвета берутся из токенов страницы. Статичный кадр той же модели (`v14-dna-800.webp`, `v14-dna-1200.webp`) снят с неё скриптом tools/v14dnaimg.mjs и показывается без JS, без движения или без WebGL2.

@@ -92,12 +92,11 @@
   // ===== 4. «Всё нужное в одном месте»: спираль из плюсов поворачивается, группа на линии чтения подсвечивает свои плюсы и точку =====
   const pillarsScene = (wide, undo) => {
     const sec = $('.v14-pillars'); if (!sec) return;
-    const side = $('.v14-pillars__side', sec), helix = $('.v14-helix', sec), list = $$('.v14-pillar', sec), K = ['doc', 'lab', 'care', 'reh'];
+    const side = $('.v14-pillars__side', sec), list = $$('.v14-pillar', sec), K = ['doc', 'lab', 'care', 'reh'];
+    if (!side) return;
     const set = k => { list.forEach((li, i) => li.classList.toggle('on', i === k)); K.forEach((x, i) => side.classList.toggle(`k-${x}`, i === k)); };
-    const tilt = wide ? '' : ' scale(.5)';
-    const st = ST.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: self => { helix.style.transform = `rotateX(-14deg) rotateY(${(-20 - self.progress * 420).toFixed(2)}deg)${tilt}`; } });
     const sts = list.map((li, i) => ST.create({ trigger: li, start: 'top 62%', end: 'bottom 62%', onEnter: () => set(i), onEnterBack: () => set(i), onLeaveBack: () => { if (!i) set(-1); } }));
-    undo.push(() => { st.kill(); sts.forEach(s => s.kill()); set(-1); }, helix);
+    undo.push(() => { sts.forEach(s => s.kill()); set(-1); });
   };
 
   // ===== 5. путь: стеклянный квадрат раскрывается, шаг на линии чтения светлее остальных, круг в рамке растёт по ходу пути =====

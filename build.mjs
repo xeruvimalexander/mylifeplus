@@ -68,12 +68,12 @@ for (const k of ['night']) fs.writeFileSync(out(`img/map-cuza-${k}.svg`), recolo
   for (const [id, p] of Object.entries(PEOPLE)) { const R = '../../', S = '../../../', to = p.to === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${p.to}/`;
     put(`komanda/${id}/index.html`, shell13({ v, w: w13, R, S, title: `${p.name}, центр MyLife+`, desc: `${p.role}. ${p.say}`, body: member13(id, R, S), photos: photosOf({ mark: p.to }), zapisHref: `${to}#zapis` })); } }
 // версия 14: «Стекло», стили v13 + v14 (шрифт Literata в docs/v14/fonts), тот же head.js и те же GSAP, ScrollTrigger и Lenis из src/v13vendor;
-// scroll.js = v13scroll.js + v14scroll.js (сцены со стеклянными кругами, рамкой и спиралью); подстраницы — блоки версии 13 в оболочке версии 14
+// scroll.js = v13scroll.js + v14scroll.js (сцены со стеклянными кругами и рамкой) + v14dna.js (модель ДНК на WebGL2); подстраницы — блоки версии 13 в оболочке версии 14
 { const v14 = p => out(`v14/${p}`), put = (f, s) => { fs.mkdirSync(path.dirname(v14(f)), { recursive: true }); fs.writeFileSync(v14(f), s); };
   for (const f of ['gsap.min.js', 'ScrollTrigger.min.js', 'lenis.min.js']) put(`vendor/${f}`, fs.readFileSync(src(`v13vendor/${f}`)));
   for (const f of ['literata-cyrillic-opsz-normal.woff2', 'literata-latin-opsz-normal.woff2']) put(`fonts/${f}`, fs.readFileSync(src(`v14fonts/${f}`)));
   const css14 = `${fs.readFileSync(src('css/v13.css'), 'utf8')}\n${extras}\n${fs.readFileSync(src('css/v14.css'), 'utf8')}`, head14 = fs.readFileSync(src('js/v13head.js'), 'utf8');
-  const scroll14 = `${fs.readFileSync(src('js/v13scroll.js'), 'utf8')}\n${fs.readFileSync(src('js/v14scroll.js'), 'utf8')}`;
+  const scroll14 = ['v13scroll', 'v14scroll', 'v14dna'].map(n => fs.readFileSync(src(`js/${n}.js`), 'utf8')).join('\n');
   put('v14.css', css14); put('head.js', head14); put('scroll.js', scroll14);
   const w14 = crypto.createHash('sha1').update(css14 + head14 + scroll14).digest('hex').slice(0, 8);
   put('index.html', page14({ v, w: w14 }));

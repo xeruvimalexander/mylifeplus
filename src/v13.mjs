@@ -35,13 +35,15 @@ const PICS = {
   dawn: [[1200, 1800, 2400], 1600], table: [[1200, 1800, 2400], 1600], steps: [[1200, 1800, 2200], 1487], beach: [[1200, 1800, 2400], 1236],
   road: [[1000, 1800], 1196], fog: [[800, 1600], 1045], hills: [[800, 1600], 1067], seed: [[800, 1600], 2000], river: [[800, 1600], 1027],
   trees: [[800, 1600], 1067], forest: [[800, 1600], 1067],
+  // версия 14 (tools/v14photos.mjs): круг «С чем приходят», круг пути, арка «Правило центра»
+  bloom: [[1200, 1800, 2200], 2200], pier: [[1000, 1800], 1800], family: [[800, 1200, 1600], 2000],
 };
 // снимки направлений из прошлых версий (CC0, подписаны в CREDITS.md): ширина и высота файла -1600
 const OLD = { psiholog: 982, terapevt: 1063, gepatolog: 1067, detoks: 1067, kapelnicy: 1063 };
 // подписи авторов: простой текст, ссылки проверяются при сборке (лицензии CC BY и CC BY-SA требуют автора, ссылку и лицензию)
 const LIC = {
   'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'Public domain': 'https://commons.wikimedia.org/wiki/Commons:Public_domain',
-  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/', 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
 };
 const BY = {
@@ -55,12 +57,16 @@ const BY = {
   seed: ['Timothy A. Gonsalves', 'CC BY-SA 4.0', 'Adenium_Seedling_18day_Uthandi_Aug21_D72_20806.jpg'],
   river: ['George Chernilevsky', 'Public domain', 'Desna_river_Vinn_meadow_2016_G9.jpg'],
   trees: ['Dietmar Rabich', 'CC BY-SA 4.0', 'D%C3%BClmen,_Umland_--_2014_--_7056.jpg'],
+  // четвёртое поле — название снимка: CC BY 2.0 требует его, автор пирса просит указывать
+  bloom: ['Holly Victoria Norval', 'CC BY 2.0', 'Dandelion_sunset_(14292205986).jpg', 'Dandelion sunset'],
+  pier: ['Dietmar Rabich', 'CC BY-SA 4.0', 'M%C3%BCnster,_Aasee,_Pier_--_2020_--_9215-7.jpg', 'Münster, Aasee, Pier -- 2020 -- 9215-7'],
+  family: ['Andre Hunter', 'CC0', 'Family_standing_by_lake_(Unsplash).jpg'],
   forest: ['Pudelek (Marcin Szala)', 'CC BY-SA 4.0', 'Slezsk%C3%A9_Beskydy_-_Ryt%C3%AD%C5%99sk%C3%A1_stezka_(cesta_N%C3%BDdek_-_Velk%C3%A1_%C4%8Cantoryje).JPG'],
 };
 const COMMONS = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[A-Za-z0-9%._,()-]+$/;
 for (const k of Object.keys(PICS)) { if (!BY[k] || !LIC[BY[k][1]]) throw new Error(`v13: нет подписи у фото ${k}`); safe(`https://commons.wikimedia.org/wiki/File:${BY[k][2]}`, COMMONS); }
 const ext = (href, text) => `<a href="${href}" rel="noopener noreferrer">${t(text)}</a>`;
-export const credit = k => { const [a, l, f] = BY[k]; return `${ext(`https://commons.wikimedia.org/wiki/File:${f}`, a)}, ${ext(LIC[l], l)}`; };
+export const credit = k => { const [a, l, f, title] = BY[k]; return `${title ? `«${t(title)}», ` : ''}${ext(`https://commons.wikimedia.org/wiki/File:${f}`, a)}, ${ext(LIC[l], l)}`; };
 
 export const pic = (S, k, sizes, { eager = false, cls = 'v13-img' } = {}) => {
   const [ws, h] = PICS[k], big = ws.at(-1);

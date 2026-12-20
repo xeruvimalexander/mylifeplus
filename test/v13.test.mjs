@@ -123,10 +123,10 @@ test('версия 13: фото — свои файлы, пустой alt, ав�
   assert.equal((menu.match(/class="v13-ic"/g) || []).length, Object.keys(SERVICES).length, 'значок у каждой услуги');
 });
 test('версия 13: снимки v13 без метаданных (EXIF, XMP, цветовой профиль), оригиналы в репозиторий не попали', () => {
-  const dir = new URL('../src/img/', import.meta.url), files = fs.readdirSync(dir).filter(f => f.startsWith('v13-'));
+  const dir = new URL('../src/img/', import.meta.url), files = fs.readdirSync(dir).filter(f => f.startsWith('v13-') || f.startsWith('v14-dna-'));
   assert.ok(files.length >= 20);
   for (const f of files) {
-    assert.match(f, /^v13-[a-z]+-\d{3,4}\.webp$/, f);
+    assert.match(f, /^(v13-[a-z]+|v14-dna)-\d{3,4}\.webp$/, f);
     const b = fs.readFileSync(new URL(f, dir));
     assert.equal(b.subarray(0, 4).toString('latin1') + b.subarray(8, 12).toString('latin1'), 'RIFFWEBP', f);
     for (let i = 12; i + 8 <= b.length;) {

@@ -50,7 +50,7 @@ const what = (R, S) => `<section class="v14-what x-noanim" aria-labelledby="what
           <h2 id="what-h" class="v13-split">С чем приходят</h2>
           <ul class="v14-what__docs">${map(DOCS, s => `<li><a href="${svc(s, R)}"><b>${t(SERVICES[s][0])}</b><span>${t(C.PAGES[s].say)}</span>${GO}</a></li>`)}</ul>
         </div>
-        ${frame(S, 'dawn', '(max-width: 899px) 80vw, 34vw', 'v14-frame--what')}
+        ${frame(S, 'bloom', '(max-width: 899px) 80vw, 34vw', 'v14-frame--what')}
         <div class="v14-what__nums">
           <ul>${map(NUMS, ([n, x]) => `<li><b class="x-count">${t(n)}</b><span>${t(x)}</span></li>`)}</ul>
           <p class="v13-src">Данные «Позитивной инициативы» и центра MyLife+</p>
@@ -69,7 +69,7 @@ const know = S => `<section class="v14-know x-noanim" aria-labelledby="know-h">
     <div class="v14-know__pin">
       <div class="v14-know__shape" aria-hidden="true"></div>
       <div class="v13-wrap v14-know__in">
-        <figure class="v14-know__pic" aria-hidden="true">${pic(S, 'steps', '(max-width: 899px) 92vw, 40vw')}</figure>
+        <figure class="v14-know__pic" aria-hidden="true">${pic(S, 'family', '(max-width: 899px) 92vw, 40vw')}</figure>
         <div class="v14-know__text">${map(KNOW, ([w, p], i) => `<div class="v14-know__item"><h2 class="v14-know__w"${i ? '' : ' id="know-h"'}>${t(w)}</h2><p class="v14-know__p">${t(p)}</p></div>`)}</div>
       </div>
     </div>
@@ -80,7 +80,7 @@ const PILLARS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты 
 const groupOf = s => s === 'reabilitaciya' ? 'reh' : SERVICES[s][2];
 const KEYS = Object.keys(SERVICES);
 for (const [g] of PILLARS) if (!KEYS.some(s => groupOf(s) === g)) throw new Error(`v14: пустая группа ${g}`);
-const pillars = R => `<section class="v13-sec v13-pale v14-pillars x-noanim" id="uslugi" aria-labelledby="uslugi-h">
+const pillars = (R, S) => `<section class="v13-sec v13-pale v14-pillars x-noanim" id="uslugi" aria-labelledby="uslugi-h">
     <div class="v13-wrap">
       ${head('uslugi-h', 'Всё нужное в одном месте', `Ко всем специалистам записывает один администратор: ${tel()}.`)}
       <div class="v14-pillars__in">
@@ -89,8 +89,11 @@ const pillars = R => `<section class="v13-sec v13-pale v14-pillars x-noanim" id=
           <ul>${map(KEYS.filter(s => groupOf(s) === g), s => `<li><a href="${svc(s, R)}"><span class="v14-pillar__ic">${icon(s)}</span><b>${t(SERVICES[s][0])}</b>${C.PAGES[s] && C.PAGES[s].say ? `<span>${t(C.PAGES[s].say)}</span>` : ''}${GO}</a></li>`)}</ul>
         </li>`)}</ul>
         <div class="v14-pillars__side" aria-hidden="true">
-          <div class="v14-helix">${map(KEYS, s => `<i class="v14-g-${groupOf(s)}">${PLUS}</i>`)}</div>
-          <div class="v14-dots">${'<i></i>'.repeat(PILLARS.length)}</div>
+          <div class="v14-dna">
+            <img class="v14-dna__img" src="${S}img/v14-dna-800.webp" srcset="${S}img/v14-dna-800.webp 800w, ${S}img/v14-dna-1200.webp 1200w" sizes="(max-width: 899px) 92vw, 40vw" width="1200" height="1500" alt="" loading="lazy" decoding="async">
+            <canvas class="v14-dna__c"></canvas>
+            <div class="v14-dots">${'<i></i>'.repeat(PILLARS.length)}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -113,7 +116,7 @@ const path = (R, S) => `<section class="v13-sec v13-deep v14-path x-noanim" id="
       </div>
     </div>
     <div class="v13-wrap v14-path__in">
-      <div class="v14-path__side">${frame(S, 'road', '(max-width: 899px) 80vw, 36vw', 'v14-frame--path')}</div>
+      <div class="v14-path__side">${frame(S, 'pier', '(max-width: 899px) 80vw, 36vw', 'v14-frame--path')}</div>
       <ol class="v14-path__list">${map(PATH5, ([k, h, body], i) => `<li><p class="v14-path__n" aria-hidden="true">0${i + 1}</p><div><p class="v14-path__k">${t(k)}</p><h3>${t(h)}</h3>${body}</div></li>`)}</ol>
     </div>
     <div class="v13-wrap v14-path__more"><a class="v13-link" href="${R}reabilitaciya/">Как устроена программа</a></div>
@@ -152,7 +155,7 @@ const kin = R => `<section class="v13-sec v14-kin x-noanim" aria-labelledby="kin
 export const home14 = (R = '', S = '../') => `${hero()}
   ${what(R, S)}
   ${know(S)}
-  ${pillars(R)}
+  ${pillars(R, S)}
   ${path(R, S)}
   ${fears()}
   ${team(R, S)}
@@ -160,7 +163,7 @@ export const home14 = (R = '', S = '../') => `${hero()}
   ${ask()}
   ${kin(R)}
   ${zapis()}`;
-const HOME_PICS = ['dawn', 'steps', 'road', 'beach'];
+const HOME_PICS = ['bloom', 'family', 'pier', 'beach'];
 
 // последний экран перед подвалом: тёмный призыв и фото, которое раскрывается до краёв
 const final = (S, zapisHref) => `<section class="v14-final x-noanim" aria-labelledby="final-h">
