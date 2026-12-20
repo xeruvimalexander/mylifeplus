@@ -10,24 +10,24 @@ import * as C from './content.mjs';
 import { LOGO, csp } from './pages.mjs';
 import { place, plaque, dock } from './extras.mjs';
 
-const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const map = (list, f) => list.map(f).join('\n');
-const tel = (cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="tel:${F.tel}">${F.phone}</a>`;
-const logo = `<svg class="v13-logo__svg" viewBox="0 0 282 100" width="100" height="36" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO.word}"/><path class="v13-logo__plus" d="${LOGO.plus}"/></svg>`;
-const PHONE = '<svg class="v13-phone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
-const GO = '<svg class="v13-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+export const t = s => nb(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+export const map = (list, f) => list.map(f).join('\n');
+export const tel = (cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="tel:${F.tel}">${F.phone}</a>`;
+export const logo = `<svg class="v13-logo__svg" viewBox="0 0 282 100" width="100" height="36" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO.word}"/><path class="v13-logo__plus" d="${LOGO.plus}"/></svg>`;
+export const PHONE = '<svg class="v13-phone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+export const GO = '<svg class="v13-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 // плюс бренда: размах 100, толщина плеча 34 (те же пропорции, что у окон-плюсов в v13.css и scroll.js)
-const PLUS = '<svg class="v13-plus" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="M-17-50H17V-17H50V17H17V50H-17V17H-50V-17H-17Z"/></svg>';
+export const PLUS = '<svg class="v13-plus" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="M-17-50H17V-17H50V17H17V50H-17V17H-50V-17H-17Z"/></svg>';
 
 // имена файлов, страниц и телефоны идут в пути и атрибуты как есть: проверяем их при сборке
 const SAFE = /^[a-z0-9-]+$/, DIGITS = /^\+?\d+$/;
-const safe = (s, re = SAFE) => { if (!re.test(s)) throw new Error(`v13: недопустимое значение «${s}»`); return s; };
+export const safe = (s, re = SAFE) => { if (!re.test(s)) throw new Error(`v13: недопустимое значение «${s}»`); return s; };
 for (const k of [...Object.keys(SERVICES), ...Object.keys(C.PEOPLE)]) safe(k);
 for (const [id, p] of Object.entries(C.PEOPLE)) { safe(p.to); safe(p.img ?? `team-${id}`); }
 safe(F.tel, DIGITS); safe(F.deskTel, DIGITS);
 
-const svc = (s, R) => s === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${s}/`;
-const who = (id, R) => `${R}komanda/${id}/`;
+export const svc = (s, R) => s === 'reabilitaciya' ? `${R}reabilitaciya/` : `${R}uslugi/${s}/`;
+export const who = (id, R) => `${R}komanda/${id}/`;
 
 // ===== фото =====
 // v13-<имя>-<ширина>.webp сделаны tools/v13photos.mjs из снимков Wikimedia Commons; ширины и высота самого большого файла
@@ -60,9 +60,9 @@ const BY = {
 const COMMONS = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[A-Za-z0-9%._,()-]+$/;
 for (const k of Object.keys(PICS)) { if (!BY[k] || !LIC[BY[k][1]]) throw new Error(`v13: нет подписи у фото ${k}`); safe(`https://commons.wikimedia.org/wiki/File:${BY[k][2]}`, COMMONS); }
 const ext = (href, text) => `<a href="${href}" rel="noopener noreferrer">${t(text)}</a>`;
-const credit = k => { const [a, l, f] = BY[k]; return `${ext(`https://commons.wikimedia.org/wiki/File:${f}`, a)}, ${ext(LIC[l], l)}`; };
+export const credit = k => { const [a, l, f] = BY[k]; return `${ext(`https://commons.wikimedia.org/wiki/File:${f}`, a)}, ${ext(LIC[l], l)}`; };
 
-const pic = (S, k, sizes, { eager = false, cls = 'v13-img' } = {}) => {
+export const pic = (S, k, sizes, { eager = false, cls = 'v13-img' } = {}) => {
   const [ws, h] = PICS[k], big = ws.at(-1);
   return `<img class="${cls}" src="${S}img/v13-${k}-${ws[1]}.webp" srcset="${ws.map(w => `${S}img/v13-${k}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" width="${big}" height="${h}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
@@ -84,13 +84,13 @@ const ICONS = {
   reabilitaciya: 'M5 19L19 5M9 5h10v10',
 };
 for (const s of Object.keys(SERVICES)) if (!ICONS[s]) throw new Error(`v13: нет значка у услуги ${s}`);
-const icon = s => `<svg class="v13-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICONS[s]}"/></svg>`;
+export const icon = s => `<svg class="v13-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ICONS[s]}"/></svg>`;
 // фото в шапке страницы направления: старые снимки, где они есть, иначе новые из набора v13
 const SUBPIC = { narkolog: 'fog', psiholog: 'psiholog', terapevt: 'terapevt', gepatolog: 'gepatolog', testy: 'seed', analizy: 'river', obsledovanie: 'trees', stacionar: 'forest', detoks: 'detoks', kapelnicy: 'kapelnicy', konsultaciya: 'hills', reabilitaciya: 'steps' };
 for (const s of Object.keys(SERVICES)) if (!PICS[SUBPIC[s]] && !OLD[SUBPIC[s]]) throw new Error(`v13: нет фото у услуги ${s}`);
 
-const head = (id, h, lead = '') => `<div class="v13-head"><h2 id="${id}" class="v13-split">${h}</h2>${lead ? `<p class="v13-head__lead v13-rise">${lead}</p>` : ''}</div>`;
-const acts = (href = '#zapis', label = 'Записаться на консультацию') => `<p class="v13-acts"><a class="v13-btn" href="${href}">${t(label)}${GO}</a>${tel('v13-tel')}</p>`;
+export const head = (id, h, lead = '') => `<div class="v13-head"><h2 id="${id}" class="v13-split">${h}</h2>${lead ? `<p class="v13-head__lead v13-rise">${lead}</p>` : ''}</div>`;
+export const acts = (href = '#zapis', label = 'Записаться на консультацию') => `<p class="v13-acts"><a class="v13-btn" href="${href}">${t(label)}${GO}</a>${tel('v13-tel')}</p>`;
 
 // ===== первый экран и четыре фото =====
 const LAYERS = [
@@ -211,7 +211,7 @@ const svcs = (R, { skip = '', id = 'uslugi', h = 'С чем вы пришли?',
 
 const STORES = [['https://apps.apple.com/md/app/mylife/id6479359654', 'app-store', 'Загрузить в App Store'], ['https://play.google.com/store/apps/details?id=md.com.patientcabinetsi', 'google-play', 'Скачать в Google Play']];
 const NOTE_IC = { pill: C.ICONS.pill, chat: C.ICONS.chat, cam: C.ICONS.cam };
-const phones = S => { const N = C.NOTES.slice(0, 3); return `<section class="v13-sec v13-pale v13-app a3 x-noanim" id="prilozhenie" aria-labelledby="app-h">
+export const phones = S => { const N = C.NOTES.slice(0, 3); return `<section class="v13-sec v13-pale v13-app a3 x-noanim" id="prilozhenie" aria-labelledby="app-h">
     <div class="v13-wrap v13-app__in">
       <div class="a3-text">
         ${head('app-h', 'Врач на расстоянии сообщения', 'Приложение MyLife+ напомнит про приём и лекарство и передаст ответ специалиста.')}
@@ -225,7 +225,7 @@ const phones = S => { const N = C.NOTES.slice(0, 3); return `<section class="v13
   </section>`; };
 
 // «Проверка»: тот же опрос, что в версиях 3 и 12 (разметку и поведение берёт общий checks.js)
-const check = () => `<section class="v13-sec v13-pale v13-check x-noanim" id="proverka" aria-labelledby="proverka-h">
+export const check = () => `<section class="v13-sec v13-pale v13-check x-noanim" id="proverka" aria-labelledby="proverka-h">
     <div class="v13-wrap v13-check__in">
       ${head('proverka-h', 'Узнайте своё состояние за пару минут', 'Вопросы, которыми пользуются врачи. Ответы остаются на вашем экране и нигде не сохраняются.')}
       <div class="tiles q4-box v13-q js-only v13-rise"><div class="q4-in">
@@ -238,14 +238,14 @@ const check = () => `<section class="v13-sec v13-pale v13-check x-noanim" id="pr
   </section>`;
 
 // «Что мешает прийти» — на тёмном: сомнение и ответ. Без медицины, гарантий и цен.
-const FEARS = [
+export const FEARS = Object.freeze([
   ['Стыдно, вдруг осудят', 'Не осуждать — правило центра. Вы точно не первый, кто пришёл с этим. Говорить можно своими словами.', 'Начать с короткого разговора'],
   ['А вдруг не поможет', 'Чуда никто не обещает. Есть понятный путь, врачи и люди, которые сами его прошли.', 'Разговор с равным консультантом'],
   ['Боюсь бросать резко', 'Это вопрос к врачу, и его стоит задать до того, как бросать. Если пьёте каждый день, резко бросать без врача бывает опасно.', 'Консультация психиатра-нарколога'],
   ['Близкий не хочет лечиться', 'Уговаривать в одиночку не нужно. Начните с консультации для себя: психолог поможет понять, что можно сделать и где ваши границы.', 'Консультация для семьи'],
   ['Нет времени, потом', 'Первый шаг — это разговор, он ни к чему не обязывает. Чем раньше, тем проще.', 'Записаться на удобный день'],
   ['Сколько это стоит', `Стоимость администратор назовёт по телефону ${F.phone}, ещё до записи.`, 'Позвонить и спросить'],
-];
+]);
 const fears = () => `<section class="v13-sec v13-deep v13-fears x-noanim" aria-labelledby="fears-h">
     <div class="v13-wrap">
       ${head('fears-h', 'Что мешает прийти', 'Так часто думают перед первым звонком. Вот что можно с этим сделать.')}
@@ -253,9 +253,9 @@ const fears = () => `<section class="v13-sec v13-deep v13-fears x-noanim" aria-l
     </div>
   </section>`;
 
-const ORDER = ['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev'];
+export const ORDER = Object.freeze(['mironov', 'avdeeva', 'kiriakov', 'dodon', 'kozhokari', 'stolyarenko', 'modyrka-y', 'modyrka-a', 'pavlenko', 'korotaev']);
 // Команда: портреты зигзагом в три дорожки; при прокрутке каждый проявляется из размытия и поднимается (фото те же, что в версиях 3, 7 и 10)
-const face = (S, id) => { const p = C.PEOPLE[id], f = safe(p.img ?? `team-${id}`), [w, h] = p.img ? [645, 860] : [395, 690];
+export const face = (S, id) => { const p = C.PEOPLE[id], f = safe(p.img ?? `team-${id}`), [w, h] = p.img ? [645, 860] : [395, 690];
   return `<img src="${S}img/${f}.webp" srcset="${S}img/${f}-300.webp 300w, ${S}img/${f}.webp ${w}w" sizes="(max-width: 899px) 46vw, 360px" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`; };
 const team = (R, S, skip = '') => `<section class="v13-sec v13-pale v13-team x-noanim" id="komanda" aria-labelledby="komanda-h">
     <div class="v13-wrap">
@@ -271,8 +271,8 @@ const CHIPS = [
   ['Панические атаки', 'Накрывает паника. К кому идти?'],
   ['После срыва', 'Был срыв, и стыдно возвращаться. Что делать?'],
 ];
-const qa = list => `<div class="v13-qa">${map(list, ([q, a]) => `<details class="v13-rise"><summary><span>${t(q)}</span><i aria-hidden="true"></i></summary><div class="v13-qa__a"><p>${t(a)}</p></div></details>`)}</div>`;
-const ask = () => `<section class="v13-sec v13-deep v13-ask x-noanim" id="konsultant" aria-labelledby="konsultant-h">
+export const qa = list => `<div class="v13-qa">${map(list, ([q, a]) => `<details class="v13-rise"><summary><span>${t(q)}</span><i aria-hidden="true"></i></summary><div class="v13-qa__a"><p>${t(a)}</p></div></details>`)}</div>`;
+export const ask = () => `<section class="v13-sec v13-deep v13-ask x-noanim" id="konsultant" aria-labelledby="konsultant-h">
     <div class="v13-wrap v13-ask__in">
       <div class="v13-chat v13-rise">
         <div class="v13-chat__bar"><h2 id="konsultant-h">Вопрос без имени и телефона</h2><p>Ответ сформирует ИИ-ассистент на основе материалов центра. Это не врач.</p></div>
@@ -290,7 +290,7 @@ const ask = () => `<section class="v13-sec v13-deep v13-ask x-noanim" id="konsul
 
 const GROUPS = [['doc', 'Врачи и психолог'], ['lab', 'Тесты и обследования'], ['care', 'Лечение и поддержка']];
 const WHEN = ['Сегодня', 'Завтра утром', 'Завтра после обеда', 'На этой неделе'];
-const zapis = (pick = '') => `<section class="v13-sec v13-white v13-zapis x-noanim" id="zapis" aria-labelledby="zapis-h">
+export const zapis = (pick = '') => `<section class="v13-sec v13-white v13-zapis x-noanim" id="zapis" aria-labelledby="zapis-h">
     <div class="v13-wrap v13-zapis__in">
       <div>${head('zapis-h', 'Записаться на консультацию', 'Оставьте телефон, администратор перезвонит и предложит время. Можно назвать только имя или псевдоним.')}<p class="v13-zapis__tel v13-rise">Или позвоните: ${tel()}</p></div>
       <form class="req v13-form v13-rise" autocomplete="off">

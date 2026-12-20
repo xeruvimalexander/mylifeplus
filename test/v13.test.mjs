@@ -203,7 +203,8 @@ test('версия 13: scroll.js только двигает — без сети
   const s = read('scroll.js');
   for (const bad of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'EventSource', 'import(', 'Function(', 'eval(', 'document.write', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'history.', 'location', 'markers', 'smoothKeyboard', 'setAttribute']) assert.ok(!s.includes(bad), `scroll.js: ${bad}`);
   assert.match(s, /if \(!g \|\| !ST \|\| !html\.classList\.contains\('v13-move'\)\) \{ html\.classList\.remove\('v13-move'\); return; \}/);
-  for (const f of fs.readdirSync(new URL('..', d))) if (f !== 'v13' && fs.statSync(new URL(`../${f}`, d)).isDirectory()) for (const g of fs.readdirSync(new URL(`../${f}`, d), { recursive: true })) assert.ok(!/(^|[\\/])(scroll|lenis\.min|gsap\.min|ScrollTrigger\.min)\.js$/.test(String(g)), `вне v13: ${f}/${g}`);
+  // те же файлы есть только у версии 14: она дописывает свои сцены в scroll.js (проверяет test/v14.test.mjs)
+  for (const f of fs.readdirSync(new URL('..', d))) if (f !== 'v13' && f !== 'v14' && fs.statSync(new URL(`../${f}`, d)).isDirectory()) for (const g of fs.readdirSync(new URL(`../${f}`, d), { recursive: true })) assert.ok(!/(^|[\\/])(scroll|lenis\.min|gsap\.min|ScrollTrigger\.min)\.js$/.test(String(g)), `вне v13: ${f}/${g}`);
 });
 test('версия 13: head.js держит ранний «Быстрый выход» без сети и вставки HTML', () => {
   const s = read('head.js');

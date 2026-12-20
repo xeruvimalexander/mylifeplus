@@ -63,3 +63,9 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 - forest: Pudelek (Marcin Szala), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Slezsk%C3%A9_Beskydy_-_Ryt%C3%AD%C5%99sk%C3%A1_stezka_(cesta_N%C3%BDdek_-_Velk%C3%A1_%C4%8Cantoryje).JPG, https://creativecommons.org/licenses/by-sa/4.0/
 
 Изменённые версии снимков под CC BY-SA распространяются на тех же условиях. Окно в форме плюса, анимации и вёрстка нарисованы для сайта.
+
+## Версия 14
+
+Шрифт Literata (TypeTogether, The Literata Project Authors), SIL Open Font License 1.1: файлы literata-cyrillic-opsz-normal.woff2 и literata-latin-opsz-normal.woff2 из npm-пакета @fontsource-variable/literata 5.3.0 без изменений в `src/v14fonts/`, текст лицензии там же (OFL.txt). SHA-256: a9054771acc03576b03c0f18daf6f4785dfd65f1427863d14610be7a647a4373 и 29de894c768689feef6ab4ef274a9a16d19bfc5b0c3cbfcdac80ef220816210c.
+
+GSAP 3.15.1, ScrollTrigger и Lenis 1.3.32 — те же файлы, что у версии 13 (`src/v13vendor/`, лицензии выше). Фотографии — снимки версии 13 с Wikimedia Commons, авторы и лицензии указаны в подвале каждой страницы.
