@@ -1,7 +1,7 @@
 // ===== v14: модель ДНК в блоке «Всё нужное в одном месте» — свой WebGL2, без библиотек =====
 // Сферы и капсулы рисуются лучом в пикселе (точная форма при любой плотности экрана), края сглаживает MSAA с alpha-to-coverage.
 // Дальше: глубина резкости и свечение в половинном и четвертном разрешении, тонкомпрессия, виньетка, шум против полос.
-// Широкий экран: холст-сцена под содержимым «услуг» и «пути», окно (clip-path) переезжает из панели в стеклянный квадрат и делится на круг и квадрат.
+// Широкий экран: холст-сцена под содержимым «услуг» и «пути», окно (clip-path) раскрывается из панели в фон «пути», бусины ДНК сворачиваются в кольцо вокруг заголовка.
 // Без WebGL2, без движения или без JS остаётся статичный кадр той же модели (img под холстом).
 (() => {
   const html = document.documentElement, body = document.body;
@@ -70,7 +70,7 @@
   // ---- шейдеры (без layout-квалификаторов: входы привязываются из JS, выходы — массивом) ----
   const HEAD = '#version 300 es\nprecision highp float;\n';
   const SHADE = `
-uniform mat4 u_p, u_inv; uniform mat3 u_rot, u_nm; uniform vec4 u_act; uniform vec3 u_bg, u_sky, u_key, u_rim; uniform vec2 u_fog; uniform float u_px, u_far;
+uniform mat4 u_p, u_inv; uniform mat3 u_rot, u_nm; uniform vec4 u_act; uniform vec3 u_bg, u_sky, u_key, u_rim; uniform vec2 u_fog; uniform float u_px, u_far, u_morph;
 out vec4 o[2];
 vec3 shade(vec3 p, vec3 n, vec3 rd, vec3 base, vec4 m) {
   vec3 op = (u_inv * vec4(p, 1.0)).xyz;
@@ -84,6 +84,7 @@ vec3 shade(vec3 p, vec3 n, vec3 rd, vec3 base, vec4 m) {
   vec3 on = u_nm * n;
   vec2 rad = op.xz / max(length(op.xz), 1e-4);
   float ao = m.z > 0.9 ? mix(0.55, 1.0, smoothstep(0.0, 0.9, length(op.xz))) : mix(0.38, 1.0, smoothstep(-0.9, 0.55, dot(on.xz, rad)));
+  ao = mix(ao, 0.9, u_morph);
   vec3 alb = m.z > 0.9 ? mix(mix(base, vec3(dot(base, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 1.0, 0.97), 0.55) * 0.72, base, act) : base * (0.8 + 0.28 * act);
   vec3 v = -rd;
   vec3 L1 = normalize(vec3(-0.55, 0.75, 0.55)), L2 = normalize(vec3(0.8, -0.3, 0.3));
@@ -106,10 +107,18 @@ void put(vec3 p, vec3 col, float cov) {
 }`;
   const V_SPH = HEAD + `
 in vec2 a_q; in vec4 a_s; in vec3 a_c; in vec4 a_m;
-uniform mat4 u_mv, u_p; uniform float u_px;
+uniform mat4 u_mv, u_p; uniform float u_px, u_morph, u_rt, u_nb; uniform vec4 u_ring;
 out vec3 v_p, v_c, v_col; out float v_r; out vec4 v_m;
 void main() {
-  vec3 c = (u_mv * vec4(a_s.xyz, 1.0)).xyz; float r = a_s.w, d = length(c);
+  vec3 c = (u_mv * vec4(a_s.xyz, 1.0)).xyz; float r = a_s.w;
+  if (u_morph > 0.0) {
+    float id = float(gl_InstanceID), h1 = fract(sin(id * 12.9898) * 43758.5453), h2 = fract(sin(id * 78.233) * 43758.5453);
+    float k = smoothstep(h1 * 0.45, h1 * 0.45 + 0.55, u_morph); k = k * k * (3.0 - 2.0 * k);
+    float an = id / u_nb * 12.56637 + u_rt, rr = u_ring.w * (1.0 + (h2 - 0.5) * 0.07);
+    vec3 tg = u_ring.xyz + vec3(cos(an) * rr, sin(an) * rr, (h1 - 0.5) * 0.35 + sin(an * 3.0 + u_rt) * 0.1);
+    c = mix(c, tg, k); r *= mix(1.0, 0.55, k);
+  }
+  float d = length(c);
   vec3 w = c / d, u = normalize(cross(w, abs(w.y) > 0.99 ? vec3(1, 0, 0) : vec3(0, 1, 0))), v = cross(u, w);
   float s = r * d / sqrt(max(d * d - r * r, 1e-4)) + 2.0 * u_px * d;
   v_p = c + (u * a_q.x + v * a_q.y) * s; v_c = c; v_r = r; v_col = a_c; v_m = a_m;
@@ -128,10 +137,11 @@ void main() {
 }`;
   const V_CAP = HEAD + `
 in vec2 a_q; in vec4 a_a; in vec3 a_b; in vec3 a_c; in vec4 a_m;
-uniform mat4 u_mv, u_p; uniform float u_px;
+uniform mat4 u_mv, u_p; uniform float u_px, u_morph;
 out vec3 v_p, v_a, v_b, v_col; out float v_r; out vec4 v_m;
 void main() {
-  vec3 A = (u_mv * vec4(a_a.xyz, 1.0)).xyz, B = (u_mv * vec4(a_b, 1.0)).xyz; float r = a_a.w;
+  vec3 A = (u_mv * vec4(a_a.xyz, 1.0)).xyz, B = (u_mv * vec4(a_b, 1.0)).xyz; float r = a_a.w * (1.0 - smoothstep(0.0, 0.45, u_morph));
+  if (r < 0.002) { v_p = vec3(0.0); v_a = A; v_b = B; v_r = 0.0; v_col = a_c; v_m = a_m; gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
   float zm = -(A.z + B.z) * 0.5;
   vec3 A2 = A * (zm / -A.z), B2 = B * (zm / -B.z);
   vec2 ax = B2.xy - A2.xy; float len = length(ax); vec2 al = len > 1e-5 ? ax / len : vec2(1, 0), pe = vec2(-al.y, al.x);
@@ -333,26 +343,23 @@ void main() {
   const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const lr = (A, B, k) => ({ x: ease(A.x, B.x, k), y: ease(A.y, B.y, k), w: ease(A.w, B.w, k), h: ease(A.h, B.h, k) });
   const CAM0 = { D: 11.5, lean: 0.4, tilt: -0.42, x: -0.32, fov: FOV, fo: -0.6, ap: 0.34, ya: 0 };
-  const V = { frame: null, shapes: null, cam: CAM0, dim: 0, op: 1, mix: 0 };
+  const V = { frame: null, shapes: null, cam: CAM0, dim: 0, op: 1, mix: 0, morph: 0, ring: [0, 0, -11.5, 2] };
   let RP = 36;
   const rel = (el, sr) => { const r = el.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; };
-  // окно на сцене: панель → стеклянный квадрат под заголовком «пути» → круг и квадрат расходятся (как «двойное стекло»)
+  // окно на сцене: панель раскрывается в фон тёмной секции «путь», бусины спирали сворачиваются в кольцо вокруг стеклянного квадрата с заголовком
   function stage() {
     const sr = cv.getBoundingClientRect(), Hs = Math.max(1, sr.height), Ws = sr.width;
     const P = rel(box, sr), GR = rel(glass, sr), pr = pth.getBoundingClientRect(), I = pin.getBoundingClientRect();
-    const a = cl((sr.bottom - pr.top) / Hs), y1 = Math.max(0, sr.top - pr.top) / Hs, out = cl((sr.bottom - I.top) / (Hs * 0.7));
-    const k = eio(a);
-    V.mix = k;
-    const w = lr(P, GR, k), rad = ease(RP, GR.w * 0.24, k), s = eio(cl((y1 - 0.3) / 0.55)), e = cl((y1 - 0.85) / 0.5), q = s + e * 0.7;
-    const cx = w.x + w.w / 2, cy = w.y + w.h / 2, c1 = w.w * ease(1, 0.8, s), c2 = w.w * ease(1, 0.64, s), hw = w.h / w.w;
-    V.shapes = [
-      { x: cx - w.w * 0.31 * q - c1 / 2, y: cy - w.h * 0.05 * q - c1 * hw / 2, w: c1, h: c1 * hw, rt: ease(rad / w.w, 0.5, s) * c1, rb: ease(rad / w.w, 0.5, s) * c1 },
-      { x: cx + w.w * 0.31 * q - c2 / 2, y: cy + w.h * 0.05 * q - c2 * hw / 2, w: c2, h: c2 * hw, rt: rad * c2 / w.w, rb: rad * c2 / w.w },
-    ];
-    const s1 = V.shapes[0];
-    V.frame = lr(w, { x: s1.x - s1.w * 0.1, y: s1.y - s1.h * 0.1, w: s1.w * 1.2, h: s1.h * 1.2 }, s);
-    V.dim = 0.42 * k - 0.12 * s; V.op = (1 - out) * (1 - e);
-    V.cam = CAM0;
+    const a = cl((sr.bottom - pr.top) / Hs), y1 = Math.max(0, sr.top - pr.top) / Hs, out = cl((sr.bottom - I.top) / (Hs * 0.7)), e = cl((y1 - 1) / 0.5);
+    const k = eio(a), top = Math.max(0, pr.top - sr.top);
+    const AREA = { x: 0, y: top, w: Ws, h: Math.max(1, Hs - top) }, F = lr(P, { x: 0, y: 0, w: Ws, h: Hs }, k);
+    V.shapes = [Object.assign(lr(P, AREA, k), { rt: RP, rb: ease(RP, 0, k) })];
+    V.frame = F; V.mix = k;
+    V.cam = Object.assign({}, CAM0, { x: ease(CAM0.x, 0, k) });
+    V.morph = eio(cl((a - 0.25) / 0.75));
+    const t2 = 2 * Math.tan(CAM0.fov / 2) * CAM0.D;
+    V.ring = [(GR.x + GR.w / 2 - F.x - F.w / 2) / F.h * t2, -(GR.y + GR.h / 2 - F.y - F.h / 2) / F.h * t2, -CAM0.D, 0.455 * GR.w / F.h * t2];
+    V.dim = 0.15 * V.morph; V.op = (1 - out) * (1 - e);
     const n = x => Math.round(x * 10) / 10;
     cv.style.clipPath = 'path(\'' + V.shapes.map(o => {
       const { x, y, w, h } = o, t = Math.min(o.rt, w / 2, h / 2), b = Math.min(o.rb, w / 2, h / 2);
@@ -402,6 +409,7 @@ void main() {
       gl.uniformMatrix3fv(u.u_rot, false, m3(mv)); gl.uniformMatrix3fv(u.u_nm, false, m3t(mv));
       gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_far, FAR); gl.uniform4fv(u.u_act, st.act);
       gl.uniform3fv(u.u_bg, bg); gl.uniform3fv(u.u_sky, sky); gl.uniform3fv(u.u_key, key); gl.uniform3fv(u.u_rim, rimc); gl.uniform2f(u.u_fog, D + 0.6, D + 9);
+      gl.uniform1f(u.u_morph, V.morph); if (u.u_rt) { gl.uniform1f(u.u_rt, T * 0.12); gl.uniform1f(u.u_nb, G.nSph); gl.uniform4fv(u.u_ring, V.ring); }
       gl.bindVertexArray(va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
     }
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -455,7 +463,7 @@ void main() {
     try {
       update(dt);
       if (cv === scv) { const bb = stage(); if (bb) draw(bb); }
-      else { V.frame = null; V.shapes = null; V.cam = CAM0; V.dim = 0; V.mix = 0; draw(null); }
+      else { V.frame = null; V.shapes = null; V.cam = CAM0; V.dim = 0; V.mix = 0; V.morph = 0; draw(null); }
     } catch (e) { stop(); return; }
     if (!shown) { shown = true; if (cv === scv) html.classList.add('v14-stage-on'); else box.classList.add('is-on'); }
     if (dt > 0.026) slow++; if (++frames % 45 === 0) { if (slow > 30 && scale > 0.55) { scale *= 0.8; } slow = 0; }
